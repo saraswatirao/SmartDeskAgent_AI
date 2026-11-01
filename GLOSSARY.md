@@ -1,0 +1,117 @@
+# SmartDesk AI
+
+A first-line IT and HR help desk agent: it answers employee questions from a curated knowledge base, escalates questions it can't answer as support tickets, and reports the status of an employee's tickets.
+
+## Language
+
+### People
+
+**Employee**:
+The person talking to SmartDesk, identified only by the email address they give.
+_Avoid_: User, customer, requester, reporter
+
+**Support Team**:
+The human IT or HR staff who work Tickets on the ticketing platform.
+_Avoid_: Agent (reserved for SmartDesk itself), admin
+
+### Questions
+
+**Knowledge Base**:
+The curated set of general IT, HR, Onboarding and Payroll policy and how-to documents of NovaTech Solutions (the fictional company) that SmartDesk answers from.
+_Avoid_: KB docs, wiki, corpus
+
+**Citation**:
+A reference in an answer to the specific retrieved Knowledge Base passage that supports the claim it accompanies.
+_Avoid_: Source link, reference, footnote
+
+**Partial Answer**:
+An answer to an In-Scope Question where the Knowledge Base supports some parts but not others; the unsupported parts are stated explicitly and may be escalated.
+_Avoid_: Incomplete answer, best-effort answer
+
+**Answer Coverage**:
+How much of an In-Scope Question the Knowledge Base supports: answered, partially answered or unanswered.
+_Avoid_: Confidence, certainty, score
+
+**Evaluation Set**:
+The labelled collection of example questions, each with its expected Answer Coverage or handling, used to calibrate and test SmartDesk.
+_Avoid_: Golden set, test data, benchmark
+
+**Company Fact Sheet**:
+The single source of truth for NovaTech's numbers, names, contacts and URLs that every Knowledge Base document must agree with.
+_Avoid_: Config, master data
+
+**Coverage Matrix**:
+The mapping from each IK-required Knowledge Base topic to the document that covers it, representative questions, and expected answerability.
+_Avoid_: Topic list, traceability table
+
+**Gap Register**:
+The list of topics the Knowledge Base deliberately leaves out or only partly covers, each with its expected handling.
+_Avoid_: Missing topics, exclusions list
+
+**Chunk**:
+A retrievable passage of a Knowledge Base document (a section, part of a long section, or one FAQ entry) with a stable identifier; the unit that Citations point to.
+_Avoid_: Snippet, fragment, node
+
+**In-Scope Question**:
+A question about general IT, HR, Onboarding or Payroll policy or procedure, whether or not the Knowledge Base covers it.
+_Avoid_: Valid question, supported query
+
+**Unanswered Question**:
+An In-Scope Question the Knowledge Base can't answer; the only kind of question that leads to an offer to create a Ticket.
+_Avoid_: Unknown query, fallback, low-confidence query
+
+**Personal Request**:
+An In-Scope request that needs an individual Employee's records or an action SmartDesk can't perform; answered with self-service guidance first, and a Ticket offer if that doesn't resolve it.
+_Avoid_: Account request, private query
+
+**Sensitive Disclosure**:
+An Employee describing harassment, discrimination, a whistleblowing concern, a sensitive health matter or a serious grievance; routed to Confidential Reporting Channels, never to a Ticket.
+_Avoid_: Complaint, sensitive ticket, confidential request
+
+**Confidential Reporting Channel**:
+An official NovaTech route for Sensitive Disclosures (e.g. the Internal Committee, ethics line, HR business partner), as documented in the Knowledge Base.
+_Avoid_: Hotline, private ticket
+
+**Safety Emergency**:
+A message indicating immediate risk to someone's safety; answered first with a fixed, pre-approved safety response.
+_Avoid_: Crisis, urgent ticket
+
+**Out-of-Scope Request**:
+A request outside SmartDesk's job, answered with an explanation and a redirection, never a Ticket offer.
+_Avoid_: Off-topic query, invalid question
+
+### Conversation
+
+**Session**:
+One conversation between an Employee and SmartDesk, from start until New Conversation or idle expiry; nothing carries over to the next Session.
+_Avoid_: Chat, thread, context
+
+### Tickets
+
+**Ticket**:
+A support request on the external ticketing platform, created by SmartDesk on an Employee's behalf or by the Support Team.
+_Avoid_: Issue, case, incident, request
+
+**Ticket Draft**:
+The proposed Ticket (email, title, description, category, priority) shown to the Employee for confirmation, editing or cancellation before anything is created.
+_Avoid_: Preview, ticket summary, pending ticket
+
+**SmartDesk Reference**:
+A unique identifier SmartDesk assigns to each Ticket creation attempt and stores on the Ticket, used to reconcile uncertain outcomes.
+_Avoid_: Request ID, correlation ID, idempotency key
+
+**Creation-Request Ledger**:
+The persistent record of every Ticket creation attempt and its state, keyed by SmartDesk Reference, used to prevent duplicates and reconcile uncertain outcomes.
+_Avoid_: Request log, outbox, idempotency table
+
+**Escalation**:
+Turning an Unanswered Question into a Ticket, which always requires the Employee's explicit confirmation.
+_Avoid_: Handoff, fallback
+
+**Employee-Visible Update**:
+A Support Team comment on a Ticket that is explicitly marked as intended for the Employee; the only kind of comment SmartDesk shows.
+_Avoid_: Public comment, reply, note
+
+**Ticket Status Check**:
+Looking up the current state of an Employee's Tickets, and their Employee-Visible Updates, by the Employee's email.
+_Avoid_: Ticket lookup, ticket query

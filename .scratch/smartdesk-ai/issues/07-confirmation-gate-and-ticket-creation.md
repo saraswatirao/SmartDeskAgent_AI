@@ -1,0 +1,18 @@
+# 07: Confirmation gate and Ticket creation
+
+**Priority:** P0 · **Spec:** AC-C1, AC-C3, AC-C4, AC-C5, AC-C6, AC-C10, AC-J3, AC-B1 (no silent creation) · **Decisions:** D-04, D-06, D-23, ADR-0002
+
+**What to build:** The Employee confirms the current Ticket Draft with the Confirm button or by typing a clear confirmation. The application-controlled confirmation gate creates the Ticket through the ticketing interface, and SmartDesk shows the ticket key and link. Stale or ambiguous confirmations never create anything.
+
+**Blocked by:** 06
+
+**Status:** ready-for-agent
+
+- [ ] The confirmation gate is the only code path that can call ticket creation; the model has no creation capability
+- [ ] Button and typed confirmation both call the same gate, bound to draft ID and version
+- [ ] Confirmation of a stale version is rejected, and the current draft is shown again
+- [ ] "Yes, but make it urgent" updates the draft, shows it again and requires a new confirmation
+- [ ] Double-clicks and repeated confirmations of the same version produce at most one Ticket
+- [ ] On success the key and link are shown; success is never reported without a confirmed key
+- [ ] Live manual check: one Ticket is created on the real Jira site through the UI
+- [ ] Automated tests assert zero unauthorised Ticket creations across the suite (a mandatory CI gate)

@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------
+# Confidential source material (D-18): never commit
+# ---------------------------------------------------------------
+docs/ik-req/
+
+# ---------------------------------------------------------------
+# Secrets and credentials (D-12, D-18)
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ---------------------------------------------------------------
+# Local runtime state (D-11, D-12): sessions, request records
+# ---------------------------------------------------------------
+var/
+*.sqlite
+*.sqlite3
+*.db
+logs/
+*.log
+
+# ---------------------------------------------------------------
+# Generated retrieval indexes (D-10: rebuilt from source documents)
+# ---------------------------------------------------------------
+index/
+indexes/
+*.faiss
+chroma/
+.chroma/
+
+# ---------------------------------------------------------------
+# Evaluation run outputs (may contain conversation text) (D-16)
+# Sanitised evaluation *cases* are committed; run outputs are not.
+# ---------------------------------------------------------------
+eval-runs/
+reports/runs/
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------
+# Tooling, OS and editor noise
+# ---------------------------------------------------------------
+tmp/
+.scratch/**/tmp/
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

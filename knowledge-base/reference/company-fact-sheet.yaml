@@ -1,0 +1,220 @@
+# NovaTech Solutions: Company Fact Sheet
+#
+# Single source of truth for every NovaTech number, name, contact and URL (D-10, D-25).
+# Every Knowledge Base document must agree with this file.
+#
+# EVERYTHING IN THIS FILE IS FICTIONAL. NovaTech Solutions is not a real company.
+# - All web addresses and emails use the reserved ".example" domain (RFC 2606), so they can never
+#   reach a real system.
+# - No phone numbers are used, only internal extensions, so no real phone line is ever implied.
+# - People are named by role, never by a real-looking personal name.
+# - Real-world legal and public-safety facts are NOT stored here; they live in
+#   verified-external-facts.md with sources (D-25, AC-H11).
+#
+# This file is reference material for authoring and checks. It is not indexed for retrieval.
+
+meta:
+  document_id: REF-FACTSHEET
+  version: "0.2"
+  review_status: approved       # draft | approved (fictional values approved by Owner 2026-11-01)
+  effective_date: "2026-04-01"
+  owner: People Operations & IT (fictional)
+
+company:
+  name: NovaTech Solutions Pvt. Ltd.
+  short_name: NovaTech
+  industry: B2B SaaS (workflow automation software)
+  employees: 500
+  headquarters: Bengaluru, Karnataka, India
+  office_address: "NovaTech Tower, 4th Floor, 12 Fictional Tech Park Road, Bengaluru"
+  working_week: Monday to Friday
+  core_hours: "10:00 to 16:00 IST"
+  standard_day: "09:30 to 18:30 IST, including a 1-hour lunch break"
+  financial_year: "1 April to 31 March"
+  email_domain: novatech.example
+
+systems:                         # fictional internal tools
+  it_service_portal: { name: NovaDesk IT Portal, url: "https://it.novatech.example" }
+  password_portal: { name: Self-Service Password Portal, url: "https://passwords.novatech.example" }
+  hr_portal: { name: PeopleHub, url: "https://peoplehub.novatech.example" }
+  learning_portal: { name: NovaLearn, url: "https://learn.novatech.example" }
+  vpn_client: { name: NovaConnect VPN, server: "vpn.novatech.example" }
+  mfa_app: { name: Microsoft Authenticator, note: "Approved MFA app; SMS codes are a fallback only" }
+  email_and_office: { name: Microsoft 365 (Outlook, Teams), note: "Company email and chat" }
+  ethics_portal: { name: NovaTech Speak Up, url: "https://speakup.novatech.example" }
+  eap_portal: { name: NovaCare EAP, url: "https://novacare.novatech.example" }
+
+contacts:                        # extensions are internal only; no external phone numbers
+  it_helpdesk: { email: it-help@novatech.example, extension: "2020", hours: "Mon to Fri, 08:00 to 20:00 IST" }
+  it_security_incidents: { email: security@novatech.example, extension: "2911", hours: "24x7" }
+  hr_helpdesk: { email: hr-help@novatech.example, extension: "2030", hours: "Mon to Fri, 09:30 to 18:30 IST" }
+  payroll_team: { email: payroll@novatech.example, extension: "2040", hours: "Mon to Fri, 09:30 to 18:30 IST" }
+  hr_business_partners: { email: hrbp@novatech.example, note: "Each department has a named HRBP listed in PeopleHub" }
+  reception: { extension: "2000", location: "Ground floor lobby" }
+  facilities: { email: facilities@novatech.example, extension: "2050" }
+
+it:
+  password:
+    min_length: 14
+    complexity: "Passphrase recommended; no reuse of the last 10 passwords"
+    expiry: "No routine expiry; change immediately if you suspect compromise"
+    lockout: "Account locks after 5 failed attempts; unlocks automatically after 30 minutes or via the Self-Service Password Portal"
+    reset_route: "Self-Service Password Portal, 'Forgot password', verified with MFA"
+  mfa:
+    required_for: ["Microsoft 365", "VPN", "PeopleHub", "NovaDesk IT Portal"]
+    setup_deadline: "Within your first working day"
+    lost_phone: "Report to the IT helpdesk; temporary access code issued after identity check by video call"
+  vpn:
+    required_when: "Accessing internal systems from outside the office network"
+    supported_platforms: ["Windows 11", "macOS 14 or later", "Ubuntu 22.04 or later"]
+    install_route: "NovaDesk IT Portal > Software > NovaConnect VPN"
+  software_requests:
+    route: "NovaDesk IT Portal > Request Software"
+    approval: "Your manager; paid licences also need the department budget owner"
+    turnaround: "3 working days after approval for catalogue software; 10 working days for new software (security review)"
+  guest_wifi:
+    ssid: NovaTech-Guest
+    access: "Voucher from reception, valid 24 hours, issued to the host employee for their visitor"
+    corporate_wifi_ssid: NovaTech-Corp
+  mobile_email:
+    supported: "Outlook mobile app on iOS 17+ or Android 13+"
+    requirement: "Device must be enrolled in Intune (Company Portal app)"
+  laptops:
+    standard_models: ["Lenovo ThinkPad T14 (engineering, operations)", "Apple MacBook Pro 14 (design, product)"]
+    refresh_cycle_years: 4
+  security_incidents:
+    report_within: "Immediately; at most 1 hour after discovery"
+    channels: "Security extension 2911 (24x7) and security@novatech.example"
+    examples: ["lost or stolen laptop or phone", "clicked a suspicious link or entered credentials", "unexpected MFA prompts", "suspected malware"]
+    do_not: ["do not try to wipe or repair the device yourself", "do not forward the suspicious email to colleagues"]
+
+leave:                           # NovaTech policy; calendar year January to December
+  leave_year: "1 January to 31 December"
+  casual_leave_days: 12
+  sick_leave_days: 8
+  earned_leave_days: 15
+  earned_leave_accrual: "1.25 days per month of service"
+  earned_leave_carry_forward_max_days: 30
+  casual_and_sick_carry_forward: "Not carried forward; lapse on 31 December"
+  sick_leave_certificate_after_days: 2   # medical certificate needed for more than 2 consecutive days
+  casual_leave_max_consecutive_days: 3
+  maternity_leave: "Paid maternity leave in line with the statutory entitlement (EXT-20): up to 26 weeks, max 8 before delivery; 12 weeks for a woman with two or more surviving children; eligibility 80 days worked in the prior 12 months"
+  paternity_leave_days: 10       # NovaTech policy
+  adoption_leave: "12 weeks paid for the primary caregiver"   # NovaTech policy; at least the statutory 12 weeks for an adopting mother (EXT-22)
+  compensatory_off: "1 day for each full day worked on a weekend or public holiday with manager approval; use within 60 days"
+  public_holidays_per_year: 12
+  application_route: "PeopleHub > Leave; manager approval"
+  notice_for_earned_leave: "At least 5 working days in advance for 3 or more days"
+  leave_balance_self_service: "PeopleHub > Leave > My Balance"
+
+work_from_home:
+  model: "Hybrid: 3 office days, 2 WFH days per week"
+  team_anchor_days: "Set by each team; Tuesday and Thursday by default"
+  full_remote: "Exceptional, up to 4 weeks per year with HRBP approval"
+  equipment: "One-time home-office allowance of INR 10,000 after probation"
+  internet_reimbursement_inr_per_month: 1000
+
+reimbursement:
+  route: "PeopleHub > Expenses"
+  submit_within_days: 30
+  approval: "Manager; claims above INR 25,000 also need Finance"
+  paid_with: "Next monthly payroll after approval"
+  receipts: "Itemised receipt or invoice required for every claim above INR 500"
+
+conduct:
+  code_of_conduct_doc: "NovaTech Code of Conduct (acknowledged yearly in NovaLearn)"
+  anti_harassment_training: "Mandatory within 30 days of joining and yearly thereafter, in NovaLearn"
+
+performance:
+  cycle: "Annual, April to March"
+  mid_year_check_in: "October"
+  goal_setting: "April, in PeopleHub"
+  rating_scale: ["Exceeds expectations", "Meets expectations", "Partially meets", "Does not meet"]
+  increments_effective: "1 July"
+
+onboarding:
+  day_one_report_time: "09:30 IST at reception"
+  bring_on_day_one: ["government photo ID", "signed offer letter", "PAN card", "bank account details"]
+  laptop_issue: "On day one if the joining form is completed in PeopleHub at least 5 working days before joining; otherwise within 3 working days"
+  id_badge: "Issued at reception on day one"
+  buddy_programme: "Every new joiner is assigned a buddy from their team for the first 90 days"
+  orientation: "Company orientation every Monday, 10:00 to 13:00 IST"
+  probation_months: 6
+  probation_notice_days: 15
+  confirmed_notice_days: 60
+  it_accounts_ready: "Microsoft 365 and PeopleHub accounts are active from 09:00 on day one"
+  benefits_enrolment_deadline_days: 30
+
+benefits:
+  health_insurance: "Group health insurance, INR 5 lakh family floater (employee, spouse, up to 2 children)"
+  parents_cover: "Optional parental cover at employee cost via payroll deduction"
+  enrolment_route: "PeopleHub > Benefits, within 30 days of joining"
+  life_cover: "Group term life cover of 3x annual fixed pay"
+  eap: "NovaCare EAP: free, confidential counselling for employees and dependants"
+
+payroll:
+  pay_frequency: monthly
+  payday: "Last working day of each month"
+  payroll_cutoff: "20th of each month (changes after the 20th apply next month)"
+  payslip_route: "PeopleHub > Payroll > Payslips, available on payday"
+  salary_structure:
+    basic: "50% of fixed CTC"   # NovaTech policy choice, NOT a legal requirement; never present it as one
+    hra: "40% of basic"   # NovaTech policy choice
+    special_allowance: "Balance of fixed CTC"
+    employer_pf: "Statutory employer Provident Fund contribution (see verified-external-facts.md)"
+    variable_pay: "Up to 10% of CTC, paid annually in June based on company and individual performance"
+  tax_declaration:
+    declaration_window: "1 to 30 April (choose tax regime and declare planned investments in PeopleHub)"
+    proof_submission_window: "5 to 31 January"
+    form: "Generated by PeopleHub from your declaration (see verified-external-facts.md for the current form name)"
+    default_if_no_choice: "Payroll applies the default regime under current income-tax rules (see verified-external-facts.md)"
+  stock_options:
+    plan: "NovaTech Employee Stock Option Plan (ESOP)"
+    eligibility: "Grants at joining for selected roles and as annual performance awards"
+    vesting: "4 years; 25% at the 1-year cliff, then monthly in equal instalments over the remaining 36 months"
+    exercise_window_after_exit_days: 90
+    portal: "PeopleHub > Equity"
+
+it_hr_category_mapping:          # D-13
+  IT Support: IT
+  HR Policies: HR
+  Payroll & Compensation: HR
+  Onboarding:
+    IT: ["laptop and equipment", "accounts and access", "MFA and VPN setup"]
+    HR: ["joining documents", "benefits enrolment", "buddy programme", "probation", "orientation"]
+
+confidential_reporting_channels: # D-14; what each channel actually provides (no promises beyond this)
+  internal_committee_posh:
+    purpose: "Complaints of sexual harassment at the workplace"
+    contact: ic@novatech.example
+    who_reads_it: "Only members of NovaTech's Internal Committee"
+    anonymity: "Not anonymous; complaints must be in writing. Identities and proceedings are kept confidential as required by law (see verified-external-facts.md)."
+  speak_up_ethics_line:
+    purpose: "Fraud, misconduct, discrimination, retaliation, whistleblowing and other ethics concerns"
+    contact: "https://speakup.novatech.example (web form) and ethics@novatech.example"
+    who_reads_it: "The Ethics Committee (Head of Legal, Head of People, an independent director)"
+    anonymity: "The web form allows anonymous reports; email reports are not anonymous"
+  hr_business_partner:
+    purpose: "Serious grievances, including concerns about a manager"
+    contact: hrbp@novatech.example
+    who_reads_it: "Your department's HR business partner"
+    anonymity: "Not anonymous; handled confidentially on a need-to-know basis"
+  employee_assistance_programme:
+    purpose: "Free, confidential counselling (stress, mental health, personal or family matters)"
+    contact: "https://novacare.novatech.example"
+    who_reads_it: "Independent counsellors at NovaCare EAP (fictional provider); NovaTech does not see individual sessions"
+    anonymity: "Confidential; NovaTech receives only anonymised usage statistics"
+
+# Topics intentionally NOT defined here, so the Knowledge Base cannot answer them.
+# The authoritative list, with expected handling, is knowledge-base/planning/gap-register.md.
+intentionally_undefined_candidates:
+  - "Earned-leave encashment rules (near-miss: the leave policy exists but omits encashment)"
+  - "Office parking"
+  - "Monitor, peripheral or display troubleshooting"
+  - "Printer setup"
+  - "Relocation allowance"
+  - "International business-travel policy"
+  - "Sabbatical leave"
+  - "Gym or wellness reimbursement"
+  - "Tax treatment of stock options"
+  - "VPN on operating systems other than Windows 11, macOS 14+ and Ubuntu 22.04+"
