@@ -5,7 +5,9 @@ description = "SmartDesk AI: an IT & HR help desk agent for NovaTech Solutions (
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "httpx2>=2.16",
     "langgraph>=0.6",
+    "openai>=1.60",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
     "qdrant-client>=1.12",

@@ -335,7 +335,15 @@ _Schedule specifics are intentionally kept out of the repository._
 6. **Embeddings:** the embedding model is selected and configured independently. Changing it may require rebuilding the vector index; this is documented.
 7. **Evaluation:** track quality, latency, token usage and estimated cost per model (D-16). A cheaper model is never assumed sufficient without testing.
 
-**Pending:** exact model IDs, until API-key access and compatibility are verified.
+**Model IDs (approved 2026-11-01, VT-02 / OQ-29):** verified with the on-demand access check (`smartdesk.tools.check_models --smoke`) against the IK-provided key, which can see `gpt-4o-mini`, `gpt-4o`, `gpt-5`, `text-embedding-3-small`, `text-embedding-3-large` and `text-embedding-ada-002`.
+
+| Setting | Model | Smoke test |
+|---|---|---|
+| Chat (`SMARTDESK_CHAT_MODEL`) | `gpt-4o-mini`: cost-effective, structured output | OK, 1.5 s |
+| Fallback (`SMARTDESK_FALLBACK_MODEL`) | `gpt-4o`: same family, structured output | OK, 0.7 s |
+| Embeddings (`SMARTDESK_EMBEDDING_MODEL`) | `text-embedding-3-small`: 1,536 dimensions | OK, 2.6 s |
+
+Upgrades (`gpt-4o` or `gpt-5` as primary; `text-embedding-3-large`) are considered only if evaluation shows they're needed (D-19 §4, ticket 22). Changing the embedding model requires re-indexing.
 
 ### D-20 — Orchestration and routing (approved 2026-10-31; checkpoint backend open) → [ADR-0006](adr/0006-langgraph-structured-routing.md)
 
@@ -562,7 +570,7 @@ Ordered roughly by the sequence they will be asked. Behaviour and scope come bef
 | OQ-26 | Knowledge Base authoring and review workflow | **Decided → D-25** |
 | OQ-27 | Timing of Jira validation (implementation phase vs earlier feasibility test); Jira project layout | **Decided → D-26** |
 | OQ-28 | Submission deliverables: README structure, architecture diagram format, demo video length | Deferred by owner: decide before submission preparation (doesn't block specs or implementation) |
-| OQ-29 | Exact model IDs (after verifying IK key access) | Validation task VT-02 |
+| OQ-29 | Exact model IDs (after verifying IK key access) | **Decided → D-19** (gpt-4o-mini / gpt-4o / text-embedding-3-small; VT-02 done) |
 | OQ-11a | Ticketing platform (pulled forward: highest delivery risk, account setup can run in parallel) | **Provisional → D-05** (pending validation V1–V9) |
 | OQ-11b | Jira integration: direct REST API vs MCP server | **Decided → D-06** |
 | OQ-14 | Email mechanism in Jira (custom field vs label) and exact-match strategy | Validation task VT-01 (V2/V4) |

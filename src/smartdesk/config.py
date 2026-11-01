@@ -1,29 +1,16 @@
-"""Typed configuration from environment variables (D-12, D-17).
+"""Typed configuration from environment variables (D-12, D-17, D-19).
 
 Startup validation reports problems by setting *name* only, never by value, so secrets can't
-leak into terminals or logs.
+leak into terminals or logs. Model IDs are always configured, never hard-coded.
 """
 
+from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import Field, SecretStr, ValidationError
+from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-LLMProviderName = Literal["offline"]  # "openai" is added by ticket 05
-
-
-class Settings(BaseSettings):
-    """All SmartDesk settings. Each field reads the environment variable named in its alias."""
-
-    model_config = SettingsConfigDict(
-        extra="ignore",
-        populate_by_name=True,
-        env_file_encoding="utf-8",
-    )
-
-    llm_provider: LLMProviderName = Field(validation_alias="SMARTDESK_LLM_PROVIDER")
-    openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
-    log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
+LLMProviderName = Literal["offline", "openai"]
 
 
 class ConfigurationError(Exception):
@@ -44,10 +31,78 @@ class ConfigurationError(Exception):
         )
 
 
-def load_settings(env_file: str | None = ".env") -> Settings:
-    """Load and validate settings from the environment and, optionally, a .env file."""
+@dataclass(frozen=True)
+class OpenAISettings:
+    """The OpenAI settings, guaranteed complete."""
+
+    api_key: SecretStr
+    chat_models: tuple[str, ...]  # primary first, then the optional fallback
+    embedding_model: str
+    timeout_seconds: float
+    max_retries: int
+    backoff_seconds: float
+
+
+class Settings(BaseSettings):
+    """All SmartDesk settings. Each field reads the environment variable named in its alias."""
+
+    model_config = SettingsConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+        env_file_encoding="utf-8",
+    )
+
+    llm_provider: LLMProviderName = Field(validation_alias="SMARTDESK_LLM_PROVIDER")
+    openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
+    chat_model: str | None = Field(default=None, validation_alias="SMARTDESK_CHAT_MODEL")
+    fallback_model: str | None = Field(default=None, validation_alias="SMARTDESK_FALLBACK_MODEL")
+    embedding_model: str | None = Field(default=None, validation_alias="SMARTDESK_EMBEDDING_MODEL")
+    llm_timeout_seconds: float = Field(
+        default=30.0, gt=0, le=300, validation_alias="SMARTDESK_LLM_TIMEOUT_SECONDS"
+    )
+    llm_max_retries: int = Field(
+        default=2, ge=0, le=5, validation_alias="SMARTDESK_LLM_MAX_RETRIES"
+    )
+    llm_backoff_seconds: float = Field(
+        default=0.5, ge=0, le=10, validation_alias="SMARTDESK_LLM_BACKOFF_SECONDS"
+    )
+    log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
+
+    @field_validator(
+        "openai_api_key", "chat_model", "fallback_model", "embedding_model", mode="before"
+    )
+    @classmethod
+    def _blank_means_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    def openai(self) -> OpenAISettings:
+        """Return complete OpenAI settings, or raise `ConfigurationError` naming what's missing."""
+        key, chat, embedding = self.openai_api_key, self.chat_model, self.embedding_model
+        if key is None or chat is None or embedding is None:
+            required = {
+                "OPENAI_API_KEY": key,
+                "SMARTDESK_CHAT_MODEL": chat,
+                "SMARTDESK_EMBEDDING_MODEL": embedding,
+            }
+            missing = [name for name, value in required.items() if value is None]
+            raise ConfigurationError(missing=missing, invalid=[])
+        return OpenAISettings(
+            api_key=key,
+            chat_models=(chat,) + ((self.fallback_model,) if self.fallback_model else ()),
+            embedding_model=embedding,
+            timeout_seconds=self.llm_timeout_seconds,
+            max_retries=self.llm_max_retries,
+            backoff_seconds=self.llm_backoff_seconds,
+        )
+
+
+def load_settings(env_file: str | None = ".env", *, check_provider: bool = True) -> Settings:
+    """Load and validate settings from the environment and, optionally, a .env file.
+
+    With `check_provider`, settings required by the chosen provider are also checked.
+    """
     try:
-        return Settings(_env_file=env_file)  # type: ignore[call-arg]
+        settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
     except ValidationError as exc:
         missing: list[str] = []
         invalid: list[str] = []
@@ -55,3 +110,6 @@ def load_settings(env_file: str | None = ".env") -> Settings:
             name = str(error["loc"][0]) if error["loc"] else "unknown"
             (missing if error["type"] == "missing" else invalid).append(name)
         raise ConfigurationError(missing=missing, invalid=invalid) from None
+    if check_provider and settings.llm_provider == "openai":
+        settings.openai()
+    return settings
