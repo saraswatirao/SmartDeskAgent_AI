@@ -29,6 +29,8 @@ def kb_question(search_query: str = "") -> dict[str, object]:
 
 def answer(*parts: tuple[str, str, list[str]]) -> dict[str, object]:
     return {
+        "needs_clarification": False,
+        "clarification_labels": [],
         "components": [
             {
                 "question_part": f"part {i}",
@@ -37,7 +39,7 @@ def answer(*parts: tuple[str, str, list[str]]) -> dict[str, object]:
                 "passage_labels": labels,
             }
             for i, (status, text, labels) in enumerate(parts, start=1)
-        ]
+        ],
     }
 
 
@@ -153,6 +155,8 @@ def test_a_partial_answer_shows_only_cited_text_and_states_the_gap_in_fixed_word
         [
             kb_question(),
             {
+                "needs_clarification": False,
+                "clarification_labels": [],
                 "components": [
                     {
                         "question_part": "sick days",
@@ -166,7 +170,7 @@ def test_a_partial_answer_shows_only_cited_text_and_states_the_gap_in_fixed_word
                         "answer": "",
                         "passage_labels": [],
                     },
-                ]
+                ],
             },
         ]
     )

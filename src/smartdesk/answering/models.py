@@ -11,7 +11,9 @@ from pydantic import BaseModel
 from smartdesk.conversation import Citation
 
 AnswerStatus = Literal["answered", "partially_answered", "unanswered"]
-Outcome = Literal["answered", "no_evidence", "invalid_citation", "model_unanswered"]
+Outcome = Literal[
+    "answered", "clarification", "no_evidence", "invalid_citation", "model_unanswered"
+]
 
 
 class AnswerComponent(BaseModel):
@@ -25,6 +27,10 @@ class AnswerComponent(BaseModel):
 
 class StructuredAnswer(BaseModel):
     components: list[AnswerComponent]
+    # Set when the passages cover several different subjects and the question doesn't say which
+    # one is meant; one label per distinct option. Code builds the clarifying question from them.
+    needs_clarification: bool
+    clarification_labels: list[str]
 
 
 @dataclass(frozen=True)
@@ -32,7 +38,7 @@ class GroundedAnswer:
     """What the answer engine returns to the conversation flow."""
 
     text: str
-    coverage: AnswerStatus  # Answer Coverage, computed by code
+    coverage: AnswerStatus | None  # Answer Coverage, computed by code; None for a clarification
     outcome: Outcome
     citations: tuple[Citation, ...]
     retrieved_chunk_ids: tuple[str, ...]

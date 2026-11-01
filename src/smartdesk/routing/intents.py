@@ -16,6 +16,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from smartdesk.answering.presentation import GENERIC_CLARIFYING_QUESTION
 from smartdesk.conversation import Turn
 from smartdesk.llm.provider import LLMProvider
 
@@ -37,10 +38,7 @@ conversation. Use only words and topics that appear in the conversation. Do not 
 question, and do not add facts, numbers, names, assumptions or new topics. If the question is
 already standalone, repeat it. For other intents, return an empty string."""
 
-CLARIFYING_QUESTION = (
-    "I'd like to help, but I'm not sure what you're asking about. "
-    "Could you tell me a little more about what you need help with?"
-)
+CLARIFYING_QUESTION = GENERIC_CLARIFYING_QUESTION
 
 
 class IntentResult(BaseModel):

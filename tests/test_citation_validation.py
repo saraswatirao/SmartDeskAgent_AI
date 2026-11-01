@@ -14,7 +14,10 @@ def component(status: AnswerStatus, labels: list[str], text: str = "text") -> An
 
 
 def validated(*components: AnswerComponent) -> list[AnswerComponent] | None:
-    return validate_answer(StructuredAnswer(components=list(components)), LABELS)
+    structured = StructuredAnswer(
+        components=list(components), needs_clarification=False, clarification_labels=[]
+    )
+    return validate_answer(structured, LABELS)
 
 
 def test_valid_references_are_kept() -> None:

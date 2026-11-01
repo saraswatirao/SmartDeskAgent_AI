@@ -76,6 +76,10 @@ _Avoid_: Hotline, private ticket
 A message indicating immediate risk to someone's safety; answered first with a fixed, pre-approved safety response.
 _Avoid_: Crisis, urgent ticket
 
+**Clarifying Question**:
+The single question SmartDesk asks instead of guessing when it can't tell what an In-Scope Question refers to; it is never followed by a Ticket offer.
+_Avoid_: Follow-up question, disambiguation prompt
+
 **Out-of-Scope Request**:
 A request outside SmartDesk's job, answered with an explanation and a redirection, never a Ticket offer.
 _Avoid_: Off-topic query, invalid question

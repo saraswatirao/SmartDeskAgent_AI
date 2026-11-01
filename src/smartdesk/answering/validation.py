@@ -1,6 +1,7 @@
 """Deterministic Citation validation (ADR-0003, AC-A3).
 
-- Any reference to a passage that wasn't retrieved this turn invalidates the whole answer: an
+- Any reference to a passage that wasn't retrieved this turn (in a component, or in the
+  clarification options when a clarification is requested) invalidates the whole answer: an
   invented reference means the model can't be trusted for that turn (returns `None`).
 - A component claiming to be (partially) answered without any passage reference, or with an
   empty answer, is unsupported and becomes unanswered.
@@ -20,6 +21,8 @@ def validate_answer(
 ) -> list[AnswerComponent] | None:
     """Return the validated components, or `None` if the answer must not be shown at all."""
     referenced = {label for c in structured.components for label in c.passage_labels}
+    if structured.needs_clarification:
+        referenced |= set(structured.clarification_labels)
     if not referenced <= retrieved_labels:
         return None
 

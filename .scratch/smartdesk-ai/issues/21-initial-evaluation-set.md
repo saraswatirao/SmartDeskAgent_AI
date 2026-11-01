@@ -13,3 +13,7 @@
 - [ ] A holdout subset is marked and excluded from threshold and prompt tuning
 - [ ] No real personal data; sensitive cases are sanitised
 - [ ] The Owner has reviewed the labels
+
+## Comments
+
+**2026-11-01, from ticket 16:** include broad-question cases (e.g. "What is the leave policy?", "What benefits do I get?") labelled with the options an overview should cover, plus same-document and cross-document ambiguity cases. Overview quality is model-dependent and can only be checked by evaluation.

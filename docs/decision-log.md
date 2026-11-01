@@ -136,6 +136,11 @@ _Schedule specifics are intentionally kept out of the repository._
 - Unanswerable In-Scope Questions follow the approved Escalation behaviour (D-01, D-02, D-04).
 - **All of the above must appear in acceptance criteria and evaluation tests** (supported-claim checks, citation validity, partial-answer cases, ambiguous-question cases, gap-topic cases).
 
+**Implementation note (2026-11-01, tickets 15–16):** how D-08 is enforced in code.
+- No model-written text reaches the Employee without a Citation. Uncovered parts are named only by quoting the Employee's own words (whole-word match) or with fixed wording. Clarifying Questions are built from passage metadata. Passage-label artifacts such as "(P1)" are removed unless the same text appears in the Knowledge Base (for example a genuine priority "(P1)").
+- **Ambiguity rule:** a Clarifying Question needs options from at least two different documents. Options within one document are an overview case: one bounded overview retry is made, and if it doesn't produce a cited answer, SmartDesk asks a Clarifying Question listing that document's sections. It never guesses.
+- **A Clarifying Question has no Answer Coverage** and never leads to a Ticket offer; the Escalation offer (ticket 17) is driven by code-computed coverage being unanswered or partially answered.
+
 ### D-09 — Answer confidence and escalation detection (approved 2026-10-31) → [ADR-0003](adr/0003-layered-answer-confidence.md)
 
 **Mandatory IK outcomes (brief §2.1.3, rubric A):** the agent determines when it doesn't know the answer, doesn't hallucinate, and moves to ticket creation when it can't answer. IK leaves the method to the student.

@@ -23,6 +23,12 @@ Use layered checks:
 5. **Calibration.** Retrieval thresholds are set from results on a labelled Evaluation Set, not chosen as fixed numbers. When in doubt, prefer honest Escalation over an unsupported answer.
 6. **Optional claim-to-evidence verification.** An independent check that each claim is supported by its cited passage is designed as a pluggable step but **not built initially**. It is added only if evaluation shows layers 1–4 don't reliably prevent unsupported claims.
 
+## Amendment (2026-11-01, tickets 15–16)
+
+- **Clarification layer:** the model may ask for clarification by pointing at passages; code builds the single Clarifying Question from their metadata when the options span at least two documents. Options within one document trigger **one bounded overview retry**; if that yields no cited answer, code asks a Clarifying Question listing the document's sections.
+- **Clarifications carry no Answer Coverage** (`None`) and their own outcome, so they never trigger an Escalation offer.
+- **Display rules** (`answering/presentation.py`): uncovered parts named only by quoting the Employee's own words; passage-label artifacts removed unless they appear verbatim in the retrieved passages; label clean-up runs before validation, so an answer that is only an artifact becomes unanswered.
+
 ## Consequences
 
 - The model can never upgrade a question to "answered" on its own: coverage is computed, and citations are checked against what was retrieved.
