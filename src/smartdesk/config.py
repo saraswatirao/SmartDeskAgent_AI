@@ -5,6 +5,7 @@ leak into terminals or logs. Model IDs are always configured, never hard-coded.
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, ValidationError, field_validator
@@ -65,6 +66,19 @@ class Settings(BaseSettings):
     )
     llm_backoff_seconds: float = Field(
         default=0.5, ge=0, le=10, validation_alias="SMARTDESK_LLM_BACKOFF_SECONDS"
+    )
+    kb_dir: Path = Field(
+        default=Path("knowledge-base/documents"), validation_alias="SMARTDESK_KB_DIR"
+    )
+    index_dir: Path = Field(default=Path("var/index"), validation_alias="SMARTDESK_INDEX_DIR")
+    retrieval_top_k: int = Field(
+        default=5, ge=1, le=50, validation_alias="SMARTDESK_RETRIEVAL_TOP_K"
+    )
+    chunk_max_chars: int = Field(
+        default=1500, ge=200, le=8000, validation_alias="SMARTDESK_CHUNK_MAX_CHARS"
+    )
+    chunk_overlap_paragraphs: int = Field(
+        default=1, ge=0, le=3, validation_alias="SMARTDESK_CHUNK_OVERLAP_PARAGRAPHS"
     )
     log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
 

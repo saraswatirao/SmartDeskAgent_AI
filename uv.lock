@@ -1005,6 +1005,7 @@ dependencies = [
     { name = "openai" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "pyyaml" },
     { name = "qdrant-client" },
     { name = "streamlit" },
 ]
@@ -1023,6 +1024,7 @@ requires-dist = [
     { name = "openai", specifier = ">=1.60" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "qdrant-client", specifier = ">=1.12" },
     { name = "streamlit", specifier = ">=1.40" },
 ]

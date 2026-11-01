@@ -11,6 +11,7 @@ import streamlit as st
 from smartdesk.app.factory import build_service
 from smartdesk.app.service import ApplicationService
 from smartdesk.config import ConfigurationError, load_settings
+from smartdesk.retrieval.index import IndexUnavailableError
 
 
 @st.cache_resource
@@ -27,7 +28,7 @@ def main() -> None:
 
     try:
         service = get_service()
-    except ConfigurationError as exc:
+    except (ConfigurationError, IndexUnavailableError) as exc:
         st.error(str(exc))
         st.stop()
 

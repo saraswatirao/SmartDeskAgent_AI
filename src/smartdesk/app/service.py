@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from smartdesk.llm.provider import LLMProvider, Turn
 from smartdesk.observability.logging import log_event
 from smartdesk.orchestrator.graph import build_graph
+from smartdesk.retrieval.index import Retriever
 
 
 class Reply(BaseModel):
@@ -24,7 +25,9 @@ class Reply(BaseModel):
 
 
 class ApplicationService:
-    def __init__(self, llm: LLMProvider) -> None:
+    def __init__(self, llm: LLMProvider, retriever: Retriever | None = None) -> None:
+        # The retriever is opened (and validated) at startup; answers start using it in ticket 15.
+        self.retriever = retriever
         self._checkpointer = InMemorySaver()
         self._graph = build_graph(llm, self._checkpointer)
 

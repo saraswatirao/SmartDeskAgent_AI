@@ -361,14 +361,14 @@ Upgrades (`gpt-4o` or `gpt-5` as primary; `text-embedding-3-large`) are consider
 4. **Session persistence:** LangGraph checkpointing for conversation continuity. **Storage backend open**: no commitment to SQLite or another database until session-state requirements and the deployment approach are finalised; start with the simplest suitable implementation.
 5. **Complexity:** keep the graph small and understandable; no separate node or agent per intent label.
 
-### D-21 — Retrieval architecture (approved 2026-10-31; vector store provisional) → [ADR-0007](adr/0007-retrieval-chunking-and-vector-store.md)
+### D-21 — Retrieval architecture (approved 2026-10-31; vector store accepted after VT-03, 2026-11-01) → [ADR-0007](adr/0007-retrieval-chunking-and-vector-store.md)
 
 **IK (brief §2.1.2, rubric A):** build an indexing pipeline with at least one retrieval strategy (dense, sparse, or hybrid with reranker; more than one earns bonus); demonstrate that retrieval returns relevant chunks and that the LLM uses them; chunking strategy *and justification* are graded.
 
 **Our architecture decisions:**
 1. **Structure-aware chunking** for the Markdown Knowledge Base: heading and section boundaries preserved, FAQ question and answer kept together, long sections split at paragraph boundaries. Compared against a **fixed-size baseline** on the labelled Evaluation Set. Chunk-size caps and overlap configurable until evaluated.
 2. **Stable, reproducible chunk IDs** (stable section identifiers and/or content hashes), identical across identical builds, with metadata: document ID, section path, title, domain, Category, version, effective date, source reference.
-3. **Vector store: Qdrant in persistent local mode (provisional)**, ChromaDB fallback. Verify that the pinned client supports the required metadata filtering and retrieval operations before finalising. Local mode is a development and capstone deployment choice, not equivalent to a production Qdrant server; an adapter boundary is kept for migration.
+3. **Vector store: Qdrant in persistent local mode** (VT-03 passed 2026-11-01; ChromaDB fallback not needed). Verify that the pinned client supports the required metadata filtering and retrieval operations before finalising. Local mode is a development and capstone deployment choice, not equivalent to a production Qdrant server; an adapter boundary is kept for migration.
 4. **Dense top-k retrieval**, k configurable and tuned by evaluation. No hard domain filters initially. Retrieval scores are one signal, not proof of grounding; the D-09 evidence-coverage checks decide support.
 5. **Validated ingestion process:** validates KB metadata and structure; records the embedding model and KB/index versions; startup detects missing or incompatible indexes. KB source documents are the source of truth; the index is reproducible from them.
 6. **Hybrid search (conditional stretch, D-15):** only after validating Qdrant local-mode support, compared against the dense-only baseline; no improvement claimed without evaluation evidence.
@@ -534,7 +534,7 @@ No blocking contradictions remain.
 |---|---|---|
 | VT-01 | Jira V1–V9 validation (first implementation task) | D-05 provisional status, OQ-14 email mechanism, OQ-15 comment visibility, search API and index delay, pagination |
 | VT-02 | Verify models available to the IK key; choose model IDs | OQ-29 |
-| VT-03 | Verify pinned Qdrant client local-mode support (metadata filtering, retrieval; sparse vectors only if hybrid is pursued) | D-21 provisional vector store |
+| VT-03 | Verify pinned Qdrant client local-mode support (metadata filtering, retrieval; sparse vectors only if hybrid is pursued) | **Done 2026-11-01:** qdrant-client 1.20.0 local mode supports search, filtering, count and persistence (contract test added); real KB indexed (163 Chunks). Sparse vectors not checked (stretch only). |
 | VT-04 | Verify dependency compatibility on Python 3.12 (LangGraph, Qdrant client, Ragas, Streamlit) | D-17 |
 | VT-05 | Verify Indian legal and public-safety facts against authoritative sources, with references | D-14, D-25 |
 | VT-06 | Calibrate retrieval thresholds, chunk sizes and k on the Evaluation Set | D-09, D-21 |
@@ -563,7 +563,7 @@ Ordered roughly by the sequence they will be asked. Behaviour and scope come bef
 | OQ-10 | Bonus ambition | **Decided → D-15** |
 | OQ-11 | Technology choices (language, LLM, orchestration, UI, retrieval) | Language → D-17; LLM → D-19; rest below |
 | OQ-21 | Orchestration framework and intent routing | **Decided → D-20** |
-| OQ-22 | Retrieval stack: chunking strategy, vector store, dense baseline | **Decided → D-21** (vector store provisional) |
+| OQ-22 | Retrieval stack: chunking strategy, vector store, dense baseline | **Decided → D-21** (vector store accepted after VT-03) |
 | OQ-23 | Evaluation tooling and metrics | **Decided → D-22** |
 | OQ-24 | Web UI framework and how confirmation is captured in the UI | **Decided → D-23** |
 | OQ-25 | Session-state (LangGraph checkpoint backend) and creation-request record storage | **Decided → D-24** |

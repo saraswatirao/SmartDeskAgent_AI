@@ -1,5 +1,8 @@
 """Fake LLM providers for tests and for running the skeleton without credentials."""
 
+import hashlib
+import math
+import re
 from collections.abc import Iterable, Sequence
 
 from pydantic import BaseModel
@@ -37,6 +40,30 @@ class ScriptedLLM:
         return schema.model_validate(
             output.model_dump() if isinstance(output, BaseModel) else output
         )
+
+
+class HashingEmbedder:
+    """Deterministic bag-of-words embeddings via feature hashing, for tests and offline use.
+
+    Texts sharing words get similar vectors, so retrieval behaves sensibly without any API.
+    Not a substitute for real embeddings in evaluation or the graded demo.
+    """
+
+    dimension = 256
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [self._vector(text) for text in texts]
+
+    def _vector(self, text: str) -> list[float]:
+        vector = [0.0] * self.dimension
+        for word in re.findall(r"[a-z0-9]+", text.lower()):
+            digest = hashlib.md5(word.encode("utf-8"), usedforsecurity=False).digest()
+            index = int.from_bytes(digest[:4], "little") % self.dimension
+            vector[index] += 1.0 if digest[4] % 2 else -1.0
+        norm = math.sqrt(sum(v * v for v in vector))
+        if norm == 0:
+            vector[0], norm = 1.0, 1.0
+        return [v / norm for v in vector]
 
 
 class OfflineLLM:

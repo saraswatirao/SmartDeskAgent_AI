@@ -3,13 +3,15 @@
 from pydantic import SecretStr
 
 from smartdesk.app.service import ApplicationService
-from smartdesk.config import Settings
+from smartdesk.config import ConfigurationError, OpenAISettings, Settings
+from smartdesk.kb.chunking import ChunkingConfig
 from smartdesk.llm.fake import OfflineLLM
 from smartdesk.llm.openai_client import OpenAIModelClient
-from smartdesk.llm.provider import LLMProvider
+from smartdesk.llm.provider import EmbeddingProvider
 from smartdesk.llm.resilient import ResilientLLM
+from smartdesk.retrieval.index import expectations_for, open_index
 
-# Until the Knowledge Base answer flow exists (tickets 14-16), free-text replies must not state
+# Until the Knowledge Base answer flow exists (tickets 15-16), free-text replies must not state
 # company facts that could be invented (D-08).
 DEVELOPMENT_REPLY_INSTRUCTIONS = (
     "You are SmartDesk, NovaTech's IT and HR help desk assistant, currently in development. "
@@ -25,21 +27,44 @@ def build_openai_client(api_key: SecretStr, timeout_seconds: float) -> OpenAIMod
     return OpenAIModelClient(api_key=api_key.get_secret_value(), timeout_seconds=timeout_seconds)
 
 
-def build_llm(settings: Settings) -> LLMProvider:
-    match settings.llm_provider:
-        case "offline":
-            return OfflineLLM()
-        case "openai":
-            openai = settings.openai()
-            return ResilientLLM(
-                build_openai_client(openai.api_key, openai.timeout_seconds),
-                chat_models=openai.chat_models,
-                embedding_model=openai.embedding_model,
-                reply_instructions=DEVELOPMENT_REPLY_INSTRUCTIONS,
-                max_retries=openai.max_retries,
-                backoff_seconds=openai.backoff_seconds,
-            )
+def _resilient_llm(openai: OpenAISettings) -> ResilientLLM:
+    return ResilientLLM(
+        build_openai_client(openai.api_key, openai.timeout_seconds),
+        chat_models=openai.chat_models,
+        embedding_model=openai.embedding_model,
+        reply_instructions=DEVELOPMENT_REPLY_INSTRUCTIONS,
+        max_retries=openai.max_retries,
+        backoff_seconds=openai.backoff_seconds,
+    )
+
+
+def build_embedder(settings: Settings) -> EmbeddingProvider:
+    """The real embedding provider; indexing always needs one (never the offline mode)."""
+    if settings.llm_provider != "openai":
+        raise ConfigurationError(missing=[], invalid=["SMARTDESK_LLM_PROVIDER (needs openai)"])
+    return _resilient_llm(settings.openai())
+
+
+def chunking_config(settings: Settings) -> ChunkingConfig:
+    return ChunkingConfig(
+        max_chars=settings.chunk_max_chars,
+        overlap_paragraphs=settings.chunk_overlap_paragraphs,
+    )
 
 
 def build_service(settings: Settings) -> ApplicationService:
-    return ApplicationService(llm=build_llm(settings))
+    """Build the service; with a real provider, a missing, stale or incompatible index fails here.
+
+    Offline mode has no embedding model, so it has no retrieval and skips the index check.
+    """
+    match settings.llm_provider:
+        case "offline":
+            return ApplicationService(llm=OfflineLLM())
+        case "openai":
+            openai = settings.openai()
+            llm = _resilient_llm(openai)
+            expected = expectations_for(
+                settings.kb_dir, openai.embedding_model, chunking_config(settings)
+            )
+            retriever = open_index(settings.index_dir, llm, expected, settings.retrieval_top_k)
+            return ApplicationService(llm=llm, retriever=retriever)

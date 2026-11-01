@@ -11,6 +11,8 @@ Requirements: [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.
 ```bash
 uv sync                      # install Python 3.12 and all dependencies from uv.lock
 cp .env.example .env         # then edit .env; never commit it
+uv run python -m smartdesk.tools.check_models   # check which models your OpenAI key can use
+uv run python -m smartdesk.tools.ingest         # build the retrieval index from the approved KB
 uv run streamlit run src/smartdesk/ui/streamlit_app.py
 ```
 
