@@ -2,6 +2,7 @@
 
 from pydantic import SecretStr
 
+from smartdesk.answering.engine import AnswerEngine
 from smartdesk.app.service import ApplicationService
 from smartdesk.config import ConfigurationError, OpenAISettings, Settings
 from smartdesk.kb.chunking import ChunkingConfig
@@ -11,14 +12,13 @@ from smartdesk.llm.provider import EmbeddingProvider
 from smartdesk.llm.resilient import ResilientLLM
 from smartdesk.retrieval.index import expectations_for, open_index
 
-# Until the Knowledge Base answer flow exists (tickets 15-16), free-text replies must not state
-# company facts that could be invented (D-08).
-DEVELOPMENT_REPLY_INSTRUCTIONS = (
-    "You are SmartDesk, NovaTech's IT and HR help desk assistant, currently in development. "
-    "The NovaTech knowledge base is not connected yet. Do not state any NovaTech-specific "
-    "policies, procedures, numbers, names, contacts or links, and do not guess them. "
-    "Keep replies short, polite and professional, and say that policy answers will be "
-    "available once the knowledge base is connected."
+# Free-text replies are used only for small talk. Company facts come only from grounded
+# Knowledge Base answers (D-08), so these replies must never state them.
+SMALL_TALK_INSTRUCTIONS = (
+    "You are SmartDesk, NovaTech's IT and HR help desk assistant. Reply briefly, warmly and "
+    "professionally to greetings, thanks and other small talk, and offer help with IT, HR, "
+    "onboarding or payroll questions. Never state NovaTech policies, procedures, numbers, "
+    "names, contacts or links in these replies, and never guess them."
 )
 
 
@@ -32,7 +32,7 @@ def _resilient_llm(openai: OpenAISettings) -> ResilientLLM:
         build_openai_client(openai.api_key, openai.timeout_seconds),
         chat_models=openai.chat_models,
         embedding_model=openai.embedding_model,
-        reply_instructions=DEVELOPMENT_REPLY_INSTRUCTIONS,
+        reply_instructions=SMALL_TALK_INSTRUCTIONS,
         max_retries=openai.max_retries,
         backoff_seconds=openai.backoff_seconds,
     )
@@ -67,4 +67,5 @@ def build_service(settings: Settings) -> ApplicationService:
                 settings.kb_dir, openai.embedding_model, chunking_config(settings)
             )
             retriever = open_index(settings.index_dir, llm, expected, settings.retrieval_top_k)
-            return ApplicationService(llm=llm, retriever=retriever)
+            answers = AnswerEngine(llm, retriever, min_score=settings.retrieval_min_score)
+            return ApplicationService(llm=llm, answers=answers)

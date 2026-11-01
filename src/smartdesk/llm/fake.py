@@ -3,14 +3,14 @@
 import hashlib
 import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 from pydantic import BaseModel
 
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import LLMUnavailableError
-from smartdesk.llm.provider import Turn
 
-ScriptedOutput = str | BaseModel | dict[str, object]
+ScriptedOutput = str | BaseModel | Mapping[str, object]
 
 
 class ScriptedLLM:
@@ -23,9 +23,11 @@ class ScriptedLLM:
     def __init__(self, outputs: Iterable[ScriptedOutput]) -> None:
         self._outputs = list(outputs)
         self.calls: list[list[Turn]] = []
+        self.instructions: list[str] = []  # per call; "" for free-text replies
 
-    def _next(self, conversation: Sequence[Turn]) -> ScriptedOutput:
+    def _next(self, conversation: Sequence[Turn], instructions: str = "") -> ScriptedOutput:
         self.calls.append(list(conversation))
+        self.instructions.append(instructions)
         if not self._outputs:
             raise AssertionError("ScriptedLLM ran out of scripted outputs")
         return self._outputs.pop(0)
@@ -36,7 +38,7 @@ class ScriptedLLM:
     def structured[T: BaseModel](
         self, conversation: Sequence[Turn], schema: type[T], instructions: str
     ) -> T:
-        output = self._next(conversation)
+        output = self._next(conversation, instructions)
         return schema.model_validate(
             output.model_dump() if isinstance(output, BaseModel) else output
         )

@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     retrieval_top_k: int = Field(
         default=5, ge=1, le=50, validation_alias="SMARTDESK_RETRIEVAL_TOP_K"
     )
+    # Provisional retrieval-quality gate; calibrated on the Evaluation Set in ticket 22 (VT-06).
+    retrieval_min_score: float = Field(
+        default=0.35, ge=0, le=1, validation_alias="SMARTDESK_RETRIEVAL_MIN_SCORE"
+    )
     chunk_max_chars: int = Field(
         default=1500, ge=200, le=8000, validation_alias="SMARTDESK_CHUNK_MAX_CHARS"
     )

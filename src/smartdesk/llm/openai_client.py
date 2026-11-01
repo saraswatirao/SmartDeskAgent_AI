@@ -16,6 +16,7 @@ from openai.types import CompletionUsage
 from openai.types.create_embedding_response import Usage as EmbeddingUsage
 from pydantic import BaseModel
 
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import (
     AuthenticationModelError,
     MalformedOutputError,
@@ -24,7 +25,7 @@ from smartdesk.llm.errors import (
     TokenUsage,
     TransientModelError,
 )
-from smartdesk.llm.provider import ModelCall, Turn
+from smartdesk.llm.provider import ModelCall
 
 
 def _usage(usage: CompletionUsage | EmbeddingUsage | None) -> TokenUsage:

@@ -14,11 +14,11 @@ import time
 
 from pydantic import BaseModel
 
-from smartdesk.app.factory import DEVELOPMENT_REPLY_INSTRUCTIONS, build_openai_client
+from smartdesk.app.factory import SMALL_TALK_INSTRUCTIONS, build_openai_client
 from smartdesk.config import ConfigurationError, OpenAISettings, Settings, load_settings
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import LLMUnavailableError, ModelError
 from smartdesk.llm.openai_client import OpenAIModelClient
-from smartdesk.llm.provider import Turn
 from smartdesk.llm.resilient import ResilientLLM
 
 
@@ -42,7 +42,7 @@ def _smoke(client: OpenAIModelClient, openai: OpenAISettings) -> int:
             client,
             chat_models=[model],
             embedding_model=openai.embedding_model,
-            reply_instructions=DEVELOPMENT_REPLY_INSTRUCTIONS,
+            reply_instructions=SMALL_TALK_INSTRUCTIONS,
             max_retries=0,
         )
         started = time.perf_counter()
@@ -57,7 +57,7 @@ def _smoke(client: OpenAIModelClient, openai: OpenAISettings) -> int:
         client,
         chat_models=openai.chat_models,
         embedding_model=openai.embedding_model,
-        reply_instructions=DEVELOPMENT_REPLY_INSTRUCTIONS,
+        reply_instructions=SMALL_TALK_INSTRUCTIONS,
         max_retries=0,
     )
     started = time.perf_counter()

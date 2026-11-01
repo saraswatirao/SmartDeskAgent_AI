@@ -19,7 +19,9 @@ ALLOWED_FIELDS = frozenset(
         "component",
         "intent",
         "answer_coverage",
-        "passage_ids",
+        "passage_ids",  # retrieved Chunk IDs
+        "cited_passage_ids",
+        "outcome",
         "latency_ms",
         "tokens",
         "error_type",

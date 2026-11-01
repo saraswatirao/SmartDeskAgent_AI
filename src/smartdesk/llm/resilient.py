@@ -15,6 +15,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import (
     AuthenticationModelError,
     LLMUnavailableError,
@@ -25,7 +26,7 @@ from smartdesk.llm.errors import (
     TransientModelError,
     UnavailableReason,
 )
-from smartdesk.llm.provider import ModelCall, ModelClient, Turn
+from smartdesk.llm.provider import ModelCall, ModelClient
 from smartdesk.observability.logging import log_event
 
 Operation = Literal["text", "structured", "embed"]

@@ -8,13 +8,14 @@ import time
 import uuid
 
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import BaseModel
 
-from smartdesk.llm.provider import LLMProvider, Turn
+from smartdesk.answering.engine import AnswerEngine
+from smartdesk.conversation import Citation, Turn
+from smartdesk.llm.provider import LLMProvider
 from smartdesk.observability.logging import log_event
-from smartdesk.orchestrator.graph import build_graph
-from smartdesk.retrieval.index import Retriever
+from smartdesk.orchestrator.graph import build_graph, new_checkpointer
+from smartdesk.routing.responders import TurnOutcome
 
 
 class Reply(BaseModel):
@@ -22,14 +23,19 @@ class Reply(BaseModel):
 
     session_id: str
     text: str
+    citations: tuple[Citation, ...] = ()
 
 
 class ApplicationService:
-    def __init__(self, llm: LLMProvider, retriever: Retriever | None = None) -> None:
-        # The retriever is opened (and validated) at startup; answers start using it in ticket 15.
-        self.retriever = retriever
-        self._checkpointer = InMemorySaver()
-        self._graph = build_graph(llm, self._checkpointer)
+    def __init__(self, llm: LLMProvider, answers: AnswerEngine | None = None) -> None:
+        self._answers = answers
+        self._checkpointer = new_checkpointer()
+        self._graph = build_graph(llm, self._checkpointer, answers)
+
+    def close(self) -> None:
+        """Release resources such as the retrieval index lock."""
+        if self._answers is not None:
+            self._answers.close()
 
     def start_session(self) -> str:
         session_id = uuid.uuid4().hex
@@ -43,14 +49,20 @@ class ApplicationService:
             {"turns": [Turn(role="employee", content=text)]},
             config=self._config(session_id),
         )
-        reply_text = result["turns"][-1].content
+        last: Turn = result["turns"][-1]
+        outcome: TurnOutcome | None = result.get("outcome")
         log_event(
             "turn_completed",
             session_id=session_id,
             request_id=request_id,
+            intent=outcome.intent if outcome else "offline",
+            answer_coverage=outcome.answer_coverage if outcome else None,
+            outcome=outcome.outcome if outcome else None,
+            passage_ids=list(outcome.retrieved_chunk_ids) if outcome else [],
+            cited_passage_ids=list(outcome.cited_chunk_ids) if outcome else [],
             latency_ms=round((time.perf_counter() - started) * 1000, 1),
         )
-        return Reply(session_id=session_id, text=reply_text)
+        return Reply(session_id=session_id, text=last.content, citations=last.citations)
 
     def history(self, session_id: str) -> list[Turn]:
         snapshot = self._graph.get_state(self._config(session_id))

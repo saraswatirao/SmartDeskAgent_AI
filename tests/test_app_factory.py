@@ -40,8 +40,7 @@ def test_openai_configuration_builds_a_service_without_calling_the_api(tmp_path:
     service = build_service(_openai_settings(index_dir))
 
     assert service.start_session()
-    assert service.retriever is not None
-    service.retriever.close()
+    service.close()
 
 
 def test_startup_fails_clearly_when_the_index_is_missing(tmp_path: Path) -> None:

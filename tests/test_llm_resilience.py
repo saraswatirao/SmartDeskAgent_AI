@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import (
     AuthenticationModelError,
     LLMUnavailableError,
@@ -19,7 +20,7 @@ from smartdesk.llm.errors import (
     TokenUsage,
     TransientModelError,
 )
-from smartdesk.llm.provider import ModelCall, Turn
+from smartdesk.llm.provider import ModelCall
 from smartdesk.llm.resilient import ResilientLLM
 from smartdesk.observability.logging import LOGGER_NAME
 

@@ -10,21 +10,12 @@ Two seams live here:
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Protocol
 
 from pydantic import BaseModel
 
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import TokenUsage
-
-Role = Literal["employee", "assistant"]
-
-
-@dataclass(frozen=True)
-class Turn:
-    """One message in a conversation."""
-
-    role: Role
-    content: str
 
 
 class LLMProvider(Protocol):

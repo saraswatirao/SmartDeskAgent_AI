@@ -7,6 +7,7 @@ import httpx2
 import pytest
 from pydantic import BaseModel
 
+from smartdesk.conversation import Turn
 from smartdesk.llm.errors import (
     AuthenticationModelError,
     MalformedOutputError,
@@ -15,7 +16,6 @@ from smartdesk.llm.errors import (
     TransientModelError,
 )
 from smartdesk.llm.openai_client import OpenAIModelClient
-from smartdesk.llm.provider import Turn
 from smartdesk.llm.resilient import ResilientLLM
 
 CONVERSATION = [Turn(role="employee", content="Hello")]
