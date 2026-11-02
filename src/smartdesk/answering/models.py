@@ -43,3 +43,5 @@ class GroundedAnswer:
     citations: tuple[Citation, ...]
     retrieved_chunk_ids: tuple[str, ...]
     cited_chunk_ids: tuple[str, ...]
+    # The Employee's own words naming parts that aren't fully answered (verified by code).
+    unresolved_parts: tuple[str, ...] = ()

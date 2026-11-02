@@ -26,7 +26,7 @@ Use layered checks:
 ## Amendment (2026-11-01, tickets 15–16)
 
 - **Clarification layer:** the model may ask for clarification by pointing at passages; code builds the single Clarifying Question from their metadata when the options span at least two documents. Options within one document trigger **one bounded overview retry**; if that yields no cited answer, code asks a Clarifying Question listing the document's sections.
-- **Clarifications carry no Answer Coverage** (`None`) and their own outcome, so they never trigger an Escalation offer.
+- **Clarifications carry no Answer Coverage** (`None`) and their own outcome, so they never trigger an Escalation Offer.
 - **Display rules** (`answering/presentation.py`): uncovered parts named only by quoting the Employee's own words; passage-label artifacts removed unless they appear verbatim in the retrieved passages; label clean-up runs before validation, so an answer that is only an artifact becomes unanswered.
 
 ## Consequences

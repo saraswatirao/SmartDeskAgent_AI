@@ -15,3 +15,7 @@
 - [ ] Thresholds and k are calibrated on the tuning split, preferring honest Escalation over unsupported answers; the values are recorded
 - [ ] The chunking strategy and its justification are documented, with retrieval results (AC-H7)
 - [ ] Runs on demand, outside default CI
+
+## Comments
+
+**2026-11-02, from ticket 17.** Calibrate and measure the Personal Request self-service prompt and the ticket-topic classifier on the ticket 21 cases (salary variance above).

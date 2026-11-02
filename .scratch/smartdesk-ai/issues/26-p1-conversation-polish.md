@@ -13,3 +13,8 @@
 - [ ] Security-incident drafts also show the Knowledge Base's urgent reporting instructions
 - [ ] Multi-intent messages are handled in order with separated responses; pending intents are kept while clarifying
 - [ ] Scripted tests for each item
+- [ ] A declined Escalation Offer gets a short acknowledgement, not a generic small-talk reply _(limitation from ticket 17)_
+
+## Comments
+
+**2026-11-02, known limitation from ticket 17.** Declining an offer ("No thanks") is classified as small talk and gets a generic model reply such as "You're welcome!". Acknowledging the decline properly belongs with declined-offer memory here.

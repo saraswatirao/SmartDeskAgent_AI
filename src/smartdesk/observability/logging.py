@@ -22,6 +22,7 @@ ALLOWED_FIELDS = frozenset(
         "passage_ids",  # retrieved Chunk IDs
         "cited_passage_ids",
         "outcome",
+        "escalation_offer",  # the offer's reason only, never the question text
         "latency_ms",
         "tokens",
         "error_type",

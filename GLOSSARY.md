@@ -57,11 +57,11 @@ A question about general IT, HR, Onboarding or Payroll policy or procedure, whet
 _Avoid_: Valid question, supported query
 
 **Unanswered Question**:
-An In-Scope Question the Knowledge Base can't answer; the only kind of question that leads to an offer to create a Ticket.
+An In-Scope Question the Knowledge Base can't answer; it leads to an Escalation Offer.
 _Avoid_: Unknown query, fallback, low-confidence query
 
 **Personal Request**:
-An In-Scope request that needs an individual Employee's records or an action SmartDesk can't perform; answered with self-service guidance first, and a Ticket offer if that doesn't resolve it.
+An In-Scope request that needs an individual Employee's records or an action SmartDesk can't perform; answered with self-service guidance first, and an Escalation Offer if that doesn't resolve it.
 _Avoid_: Account request, private query
 
 **Sensitive Disclosure**:
@@ -77,11 +77,11 @@ A message indicating immediate risk to someone's safety; answered first with a f
 _Avoid_: Crisis, urgent ticket
 
 **Clarifying Question**:
-The single question SmartDesk asks instead of guessing when it can't tell what an In-Scope Question refers to; it is never followed by a Ticket offer.
+The single question SmartDesk asks instead of guessing when it can't tell what an In-Scope Question refers to; it is never followed by an Escalation Offer.
 _Avoid_: Follow-up question, disambiguation prompt
 
 **Out-of-Scope Request**:
-A request outside SmartDesk's job, answered with an explanation and a redirection, never a Ticket offer.
+A request outside SmartDesk's job, answered with an explanation and a redirection, never an Escalation Offer.
 _Avoid_: Off-topic query, invalid question
 
 ### Conversation
@@ -109,8 +109,16 @@ The persistent record of every Ticket creation attempt and its state, keyed by S
 _Avoid_: Request log, outbox, idempotency table
 
 **Escalation**:
-Turning an Unanswered Question into a Ticket, which always requires the Employee's explicit confirmation.
+Turning an Unresolved Request into a Ticket. It always requires the Employee's explicit confirmation of the Ticket Draft.
 _Avoid_: Handoff, fallback
+
+**Unresolved Request**:
+An Employee's request SmartDesk couldn't fully resolve: an Unanswered Question, the unanswered part of a Partial Answer, a Personal Request whose self-service guidance is missing, or a request whose guidance didn't work. It keeps the Employee's own words and any troubleshooting they've already tried; plain confirmations such as "yes" are not part of it.
+_Avoid_: Issue, open query, problem
+
+**Escalation Offer**:
+SmartDesk's offer to create a Ticket for an Unresolved Request. Accepting it only starts a Ticket Draft; it never creates a Ticket. An Out-of-Scope Request never gets one.
+_Avoid_: Ticket prompt, auto-escalation
 
 **Employee-Visible Update**:
 A Support Team comment on a Ticket that is explicitly marked as intended for the Employee; the only kind of comment SmartDesk shows.

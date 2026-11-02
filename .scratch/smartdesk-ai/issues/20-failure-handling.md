@@ -14,4 +14,12 @@
 - [ ] Startup fails clearly on missing settings (names only) or a missing or incompatible index
 - [ ] Explicit timeouts on every external call are verified by tests
 - [ ] Status is never invented, and stale data is never presented as current
+- [ ] **UI:** failures are shown as a polite banner with working "Try again" and, where allowed, "Create a ticket" actions; no stack traces or internal details (AC-J4)
 - [ ] Scripted failure tests through the Application Service, using the mock adapter and fake model with injected failures
+- [ ] A locked index (another process using it) is reported as `IndexUnavailableError` with a clear message _(found in ticket 17)_
+
+## Comments
+
+**2026-11-01, UI design approved by Owner.** The functional UI items above were added from the approved interactive UI design; visual polish is ticket 35.
+
+**2026-11-02, known limitation from ticket 17.** Opening the local Qdrant index while another process (for example a running Streamlit app) holds its lock raises a raw `RuntimeError` instead of `IndexUnavailableError`.

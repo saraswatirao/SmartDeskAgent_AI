@@ -3,7 +3,10 @@
 Two nodes: "classify" the latest message, then "respond" through the plain routing table in
 `routing.responders`. Business rules live in plain modules; the graph only sequences them.
 Session state is checkpointed per Session (thread) in memory (D-24). The latest
-`TurnOutcome` is kept in state so the Application Service can log it.
+`TurnOutcome` is kept in state so the Application Service can log it and read the offer made on
+that turn; before it is replaced, its request is passed to the next responder as
+`TurnContext.previous_request`, so an accepted offer or a "that didn't work" can keep the
+original request.
 
 Without an answer engine (offline development mode) the graph has a single reply node.
 """
@@ -20,7 +23,7 @@ from smartdesk.answering.engine import AnswerEngine
 from smartdesk.conversation import Turn
 from smartdesk.llm.provider import LLMProvider
 from smartdesk.routing.intents import IntentResult, classify
-from smartdesk.routing.responders import TurnOutcome, responders
+from smartdesk.routing.responders import TurnContext, TurnOutcome, responders
 
 
 class ConversationState(TypedDict):
@@ -38,6 +41,8 @@ CHECKPOINT_TYPES = [
     ("smartdesk.conversation", "Citation"),
     ("smartdesk.routing.intents", "IntentResult"),
     ("smartdesk.routing.responders", "TurnOutcome"),
+    ("smartdesk.routing.responders", "EscalationOffer"),
+    ("smartdesk.routing.responders", "UnresolvedRequest"),
 ]
 
 
@@ -67,9 +72,13 @@ def build_graph(
 
     def respond_node(state: ConversationState) -> Update:
         classification = state.get("classification") or IntentResult(
-            intent="unclear", search_query=""
+            intent="unclear", search_query="", ticket_topic="none"
         )
-        outcome = routes[classification.intent](state["turns"], classification)
+        previous = state.get("outcome")
+        context = TurnContext(
+            state["turns"], classification, previous.request if previous else None
+        )
+        outcome = routes[classification.intent](context)
         return {"turns": [outcome.turn], "outcome": outcome}
 
     builder.add_node("classify", classify_node)

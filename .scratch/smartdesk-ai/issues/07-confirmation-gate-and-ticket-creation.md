@@ -14,5 +14,11 @@
 - [ ] "Yes, but make it urgent" updates the draft, shows it again and requires a new confirmation
 - [ ] Double-clicks and repeated confirmations of the same version produce at most one Ticket
 - [ ] On success the key and link are shown; success is never reported without a confirmed key
+- [ ] **UI:** the draft card's Confirm button calls the versioned confirmation gate with the draft ID and version, the same gate as typed confirmation; a stale version or repeated click never creates a second Ticket
+- [ ] **UI:** a ticket result card shows the key, a link to Jira and the SmartDesk Reference
 - [ ] Live manual check: one Ticket is created on the real Jira site through the UI
 - [ ] Automated tests assert zero unauthorised Ticket creations across the suite (a mandatory CI gate)
+
+## Comments
+
+**2026-11-01, UI design approved by Owner.** The functional UI items above were added from the approved interactive UI design; visual polish is ticket 35.

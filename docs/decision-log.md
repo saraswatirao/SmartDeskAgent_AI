@@ -72,6 +72,14 @@ _Schedule specifics are intentionally kept out of the repository._
 
 **Alternatives rejected (D-04):** asking for each field in turn like a form (feels like a form, defeats the assistant's purpose); always asking "anything else?" before drafting (adds a turn even when nothing is missing).
 
+**Implementation note (2026-11-02, ticket 17):** how Escalation Offers work in code.
+- **When:** a Knowledge Base answer that is unanswered or partially answered (code-computed Answer Coverage); a Personal Request without self-service guidance, or with only partial guidance (D-02); an explicit request for a Ticket, or a statement that the guidance didn't work. Never for an Out-of-Scope Request or a Clarifying Question.
+- **Wording:** the offer sentence is fixed text added by code, not model-written.
+- **Unresolved Request kept:** each offer records the Employee's original request in their own words, its Answer Coverage and, for a Partial Answer, the unanswered parts (verified by code). Later troubleshooting messages ("I tried the portal and it didn't work") are added; plain confirmations ("yes", "please raise it") are not, so they never reach a Ticket description.
+- **Which request:** the classifier labels each ticket request as about the previous topic, a new problem, or unclear. Only "previous topic" links it to the request from the immediately preceding turn; "new problem" starts a new request; "unclear" gets one fixed question asking which it is, instead of linking the wrong request. An older request is never carried forward.
+- **Acceptance is not confirmation:** accepting an offer only starts a Ticket Draft (ticket 06). A Ticket is created only when the Employee explicitly confirms the current draft version through the confirmation gate (ticket 07, D-23).
+- **Privacy:** the request lives only in Session state; logs record only the offer's reason (D-11, D-16).
+
 ### D-05 — Ticketing platform (**PROVISIONAL**, approved 2026-10-31) → [ADR-0001](adr/0001-ticketing-platform-jira-cloud.md)
 
 **Status vs IK:** IK requires real integration with a ticketing platform of the student's choice (mocks earn partial marks only); the choice and the conditions below are ours.
@@ -139,7 +147,9 @@ _Schedule specifics are intentionally kept out of the repository._
 **Implementation note (2026-11-01, tickets 15–16):** how D-08 is enforced in code.
 - No model-written text reaches the Employee without a Citation. Uncovered parts are named only by quoting the Employee's own words (whole-word match) or with fixed wording. Clarifying Questions are built from passage metadata. Passage-label artifacts such as "(P1)" are removed unless the same text appears in the Knowledge Base (for example a genuine priority "(P1)").
 - **Ambiguity rule:** a Clarifying Question needs options from at least two different documents. Options within one document are an overview case: one bounded overview retry is made, and if it doesn't produce a cited answer, SmartDesk asks a Clarifying Question listing that document's sections. It never guesses.
-- **A Clarifying Question has no Answer Coverage** and never leads to a Ticket offer; the Escalation offer (ticket 17) is driven by code-computed coverage being unanswered or partially answered.
+- **A Clarifying Question has no Answer Coverage** and never leads to an Escalation Offer; the Escalation Offer (ticket 17) is driven by code-computed coverage being unanswered or partially answered.
+- **Broad-question overviews (2026-11-01, ticket 17):** each option in an overview is marked answered, with no extra part for the broad question as a whole, so a cited overview doesn't trigger a false Escalation Offer. Measured by the Evaluation Set (tickets 21–22).
+- **Personal Requests (2026-11-01, ticket 17):** answered with self-service instructions that forbid stating or guessing the Employee's own data or presenting policy figures as their balance; the overview retry keeps the same safeguards.
 
 ### D-09 — Answer confidence and escalation detection (approved 2026-10-31) → [ADR-0003](adr/0003-layered-answer-confidence.md)
 

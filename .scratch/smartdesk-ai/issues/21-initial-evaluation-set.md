@@ -17,3 +17,9 @@
 ## Comments
 
 **2026-11-01, from ticket 16:** include broad-question cases (e.g. "What is the leave policy?", "What benefits do I get?") labelled with the options an overview should cover, plus same-document and cross-document ambiguity cases. Overview quality is model-dependent and can only be checked by evaluation.
+
+**2026-11-02, cases from ticket 17 for the Evaluation Set.**
+- "What was my salary last month?" finds the payslips guidance in about 2 of 3 real runs, sometimes as partial, so it sometimes offers a Ticket.
+- Ticket-topic linking: previous topic, new problem and unclear follow-ups after an answer.
+- Decline replies ("No thanks") and bare acceptances ("yes").
+- Knowledge Base note: no passage outside IT-01's scope line says the VPN uses the NovaTech account password; one run said "your VPN password" anyway. Any KB change needs Owner approval.

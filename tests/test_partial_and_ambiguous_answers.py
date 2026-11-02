@@ -18,11 +18,15 @@ from smartdesk.kb.chunking import ChunkingConfig
 from smartdesk.llm.fake import HashingEmbedder, ScriptedLLM
 from smartdesk.retrieval.index import Retriever, build_index, expectations_for, open_index
 from smartdesk.routing.intents import IntentResult
-from smartdesk.routing.responders import responders
+from smartdesk.routing.responders import TurnContext, responders
 
 FIXTURES = Path(__file__).parent / "fixtures" / "kb"
 MIN_SCORE = 0.2
-KB_QUESTION = {"intent": "knowledge_base_question", "search_query": ""}
+KB_QUESTION = {
+    "intent": "knowledge_base_question",
+    "search_query": "",
+    "ticket_topic": "none",
+}
 
 
 @pytest.fixture
@@ -216,9 +220,8 @@ def _routed(retriever: Retriever, model_output: dict[str, object]):
     llm = ScriptedLLM([model_output])
     routes = responders(llm, AnswerEngine(llm, retriever, min_score=MIN_SCORE))
     conversation = [Turn(role="employee", content=QUESTION)]
-    return routes["knowledge_base_question"](
-        conversation, IntentResult(intent="knowledge_base_question", search_query="")
-    )
+    result = IntentResult(intent="knowledge_base_question", search_query="", ticket_topic="none")
+    return routes["knowledge_base_question"](TurnContext(conversation, result))
 
 
 def test_routing_receives_partial_coverage(retriever: Retriever) -> None:
@@ -387,8 +390,10 @@ def test_clarifications_never_trigger_an_escalation_offer(retriever: Retriever) 
     llm = ScriptedLLM([])
     routes = responders(llm, AnswerEngine(llm, retriever, min_score=MIN_SCORE))
     classifier_clarification = routes["unclear"](
-        [Turn(role="employee", content="it doesn't work")],
-        IntentResult(intent="unclear", search_query=""),
+        TurnContext(
+            [Turn(role="employee", content="it doesn't work")],
+            IntentResult(intent="unclear", search_query="", ticket_topic="none"),
+        )
     )
 
     for outcome in (engine_clarification, classifier_clarification):

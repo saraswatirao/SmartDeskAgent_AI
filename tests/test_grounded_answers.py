@@ -24,7 +24,11 @@ MIN_SCORE = 0.2  # test threshold for the hashing embedder; the real one is cali
 
 
 def kb_question(search_query: str = "") -> dict[str, object]:
-    return {"intent": "knowledge_base_question", "search_query": search_query}
+    return {
+        "intent": "knowledge_base_question",
+        "search_query": search_query,
+        "ticket_topic": "none",
+    }
 
 
 def answer(*parts: tuple[str, str, list[str]]) -> dict[str, object]:
@@ -304,16 +308,18 @@ def test_an_answer_citing_an_injected_fake_passage_is_rejected() -> None:
 
 
 def test_small_talk_gets_a_reply_without_retrieval(retriever: Retriever) -> None:
-    llm = ScriptedLLM([{"intent": "small_talk", "search_query": ""}, "Hello! How can I help?"])
+    llm = ScriptedLLM(
+        [{"intent": "small_talk", "search_query": "", "ticket_topic": "none"}, "Hello!"]
+    )
 
     _, _, reply = ask(llm, retriever, "Hi there!")
 
-    assert reply.text == "Hello! How can I help?"
+    assert reply.text == "Hello!"
     assert reply.citations == ()
 
 
 def test_an_unclear_message_gets_one_clarifying_question(retriever: Retriever) -> None:
-    llm = ScriptedLLM([{"intent": "unclear", "search_query": ""}])
+    llm = ScriptedLLM([{"intent": "unclear", "search_query": "", "ticket_topic": "none"}])
 
     _, _, reply = ask(llm, retriever, "it doesn't work")
 
