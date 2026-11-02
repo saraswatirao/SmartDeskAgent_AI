@@ -15,3 +15,8 @@
 - [ ] Architecture diagram of components and data flow
 - [ ] Knowledge Base files, Gap Register and evaluation report are present; no secrets, `.env` or confidential IK material in the repository
 - [ ] A demo checklist covering all three flows is ready for recording (formats per OQ-28)
+
+## Comments
+
+**2026-11-02, from ticket 04.** The README Jira setup guide must tell graders to create a project with a **Task** work type whose form has the custom fields **Employee Email** (single-line text), **Support Category** (dropdown with IT and HR) and **SmartDesk Reference** (single-line text), plus Priority; then run `uv run python -m smartdesk.tools.check_jira`. Use a placeholder site URL, never the Owner's.
+

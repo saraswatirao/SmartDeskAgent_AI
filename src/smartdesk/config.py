@@ -1,10 +1,10 @@
-"""Typed configuration from environment variables (D-12, D-17, D-19).
+"""Typed configuration from environment variables (D-05, D-12, D-17, D-19).
 
 Startup validation reports problems by setting *name* only, never by value, so secrets can't
 leak into terminals or logs. Model IDs are always configured, never hard-coded.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -42,6 +42,17 @@ class OpenAISettings:
     timeout_seconds: float
     max_retries: int
     backoff_seconds: float
+
+
+@dataclass(frozen=True)
+class JiraSettings:
+    """The Jira Cloud settings, guaranteed complete (ADR-0001)."""
+
+    base_url: str  # https://<site>.atlassian.net, without a trailing slash
+    email: str = field(repr=False)  # the Atlassian account that owns the API token
+    api_token: SecretStr
+    project_key: str
+    timeout_seconds: float
 
 
 class Settings(BaseSettings):
@@ -85,9 +96,28 @@ class Settings(BaseSettings):
         default=1, ge=0, le=3, validation_alias="SMARTDESK_CHUNK_OVERLAP_PARAGRAPHS"
     )
     log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
+    jira_base_url: str | None = Field(default=None, validation_alias="SMARTDESK_JIRA_BASE_URL")
+    jira_email: str | None = Field(default=None, validation_alias="SMARTDESK_JIRA_EMAIL")
+    jira_api_token: SecretStr | None = Field(
+        default=None, validation_alias="SMARTDESK_JIRA_API_TOKEN"
+    )
+    jira_project_key: str | None = Field(
+        default=None, validation_alias="SMARTDESK_JIRA_PROJECT_KEY"
+    )
+    jira_timeout_seconds: float = Field(
+        default=15.0, gt=0, le=120, validation_alias="SMARTDESK_JIRA_TIMEOUT_SECONDS"
+    )
 
     @field_validator(
-        "openai_api_key", "chat_model", "fallback_model", "embedding_model", mode="before"
+        "openai_api_key",
+        "chat_model",
+        "fallback_model",
+        "embedding_model",
+        "jira_base_url",
+        "jira_email",
+        "jira_api_token",
+        "jira_project_key",
+        mode="before",
     )
     @classmethod
     def _blank_means_unset(cls, value: object) -> object:
@@ -111,6 +141,41 @@ class Settings(BaseSettings):
             timeout_seconds=self.llm_timeout_seconds,
             max_retries=self.llm_max_retries,
             backoff_seconds=self.llm_backoff_seconds,
+        )
+
+    def jira(self) -> JiraSettings:
+        """Return complete Jira settings, or raise `ConfigurationError` naming what's wrong."""
+        url, email, token, key = (
+            self.jira_base_url,
+            self.jira_email,
+            self.jira_api_token,
+            self.jira_project_key,
+        )
+        if url is None or email is None or token is None or key is None:
+            required = {
+                "SMARTDESK_JIRA_BASE_URL": url,
+                "SMARTDESK_JIRA_EMAIL": email,
+                "SMARTDESK_JIRA_API_TOKEN": token,
+                "SMARTDESK_JIRA_PROJECT_KEY": key,
+            }
+            missing = [name for name, value in required.items() if value is None]
+            raise ConfigurationError(missing=missing, invalid=[])
+        invalid = []
+        url = url.strip().rstrip("/")
+        if not url.startswith("https://") or " " in url:
+            invalid.append("SMARTDESK_JIRA_BASE_URL (must be an https:// address)")
+        if "@" not in email:
+            invalid.append("SMARTDESK_JIRA_EMAIL")
+        if not key.strip().isalnum():
+            invalid.append("SMARTDESK_JIRA_PROJECT_KEY")
+        if invalid:
+            raise ConfigurationError(missing=[], invalid=invalid)
+        return JiraSettings(
+            base_url=url,
+            email=email.strip(),
+            api_token=token,
+            project_key=key.strip().upper(),
+            timeout_seconds=self.jira_timeout_seconds,
         )
 
 

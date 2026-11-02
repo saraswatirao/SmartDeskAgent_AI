@@ -80,11 +80,11 @@ _Schedule specifics are intentionally kept out of the repository._
 - **Acceptance is not confirmation:** accepting an offer only starts a Ticket Draft (ticket 06). A Ticket is created only when the Employee explicitly confirms the current draft version through the confirmation gate (ticket 07, D-23).
 - **Privacy:** the request lives only in Session state; logs record only the offer's reason (D-11, D-16).
 
-### D-05 — Ticketing platform (**PROVISIONAL**, approved 2026-10-31) → [ADR-0001](adr/0001-ticketing-platform-jira-cloud.md)
+### D-05 — Ticketing platform (approved 2026-10-31; **validated 2026-11-02**, ADR-0001 Accepted) → [ADR-0001](adr/0001-ticketing-platform-jira-cloud.md)
 
 **Status vs IK:** IK requires real integration with a ticketing platform of the student's choice (mocks earn partial marks only); the choice and the conditions below are ours.
 
-**Provisional until** the ADR-0001 validation checklist (V1–V9) passes against a real Jira site. Validation runs in the implementation phase unless an earlier feasibility test is explicitly approved.
+**Was provisional until** the ADR-0001 validation checklist (V1–V9) passed against a real Jira site. **Update 2026-11-02 (ticket 04):** V1–V9 passed; results and the email and comment mechanisms are recorded in ADR-0001.
 
 - **Primary:** Jira Software Cloud, Free plan.
 - **Fallback:** GitHub Issues (private repository), if Jira fails validation.
@@ -122,7 +122,7 @@ _Schedule specifics are intentionally kept out of the repository._
 6. **Comments:** show **only Employee-Visible Updates**. Comments whose visibility is uncertain are **not shown** (default deny). The Jira API account can read every comment; that access is **not** the Employee's authorisation. Limitation documented.
 7. **Status:** show Jira's actual status, with a short Employee-friendly explanation where needed.
 
-**Open (OQ-15) (D-07):** the exact comment-visibility mechanism in Jira Software, to be validated (ADR-0001, V8). Candidate convention for the fictional demo data: a Support Team comment is Employee-visible only if its text starts with an agreed marker, e.g. `[Employee update]`; everything else is hidden. Alternatives to evaluate: Jira's comment visibility restriction (restricted to a role or group = internal), or a comment property set through the API.
+**Decided 2026-11-02 (OQ-15, ticket 04, Owner approved):** a Support Team comment is an Employee-Visible Update only if it starts with `[Employee update]`; every other comment, and any restricted comment, is hidden. This is a demo visibility convention, not a security guarantee (ADR-0001, V8). **Original open question (OQ-15):** the exact comment-visibility mechanism in Jira Software, to be validated (ADR-0001, V8). Candidate convention for the fictional demo data: a Support Team comment is Employee-visible only if its text starts with an agreed marker, e.g. `[Employee update]`; everything else is hidden. Alternatives to evaluate: Jira's comment visibility restriction (restricted to a role or group = internal), or a comment property set through the API.
 
 ### D-08 — Answer behaviour and grounding (approved 2026-10-31)
 
@@ -547,7 +547,7 @@ No blocking contradictions remain.
 
 | ID | Task | Settles |
 |---|---|---|
-| VT-01 | Jira V1–V9 validation (first implementation task) | D-05 provisional status, OQ-14 email mechanism, OQ-15 comment visibility, search API and index delay, pagination |
+| VT-01 | Jira V1–V9 validation (first implementation task) | **Done 2026-11-02 (ticket 04):** V1–V9 passed; D-05 validated, OQ-14 and OQ-15 decided, search API `/rest/api/3/search/jql`, delay about 0.5 s, pagination verified (ADR-0001 results). |
 | VT-02 | Verify models available to the IK key; choose model IDs | OQ-29 |
 | VT-03 | Verify pinned Qdrant client local-mode support (metadata filtering, retrieval; sparse vectors only if hybrid is pursued) | **Done 2026-11-01:** qdrant-client 1.20.0 local mode supports search, filtering, count and persistence (contract test added); real KB indexed (163 Chunks). Sparse vectors not checked (stretch only). |
 | VT-04 | Verify dependency compatibility on Python 3.12 (LangGraph, Qdrant client, Ragas, Streamlit) | D-17 |
@@ -569,7 +569,7 @@ Ordered roughly by the sequence they will be asked. Behaviour and scope come bef
 | OQ-05 | Employee identity: email-only trust model and its limits | **Settled** by D-07, D-26 and ADR-0001 (unverified email, fictional data, documented limitation); format-only validation is assumption A-01 |
 | OQ-06 | Category (IT/HR) vs KB domains (IT, HR, Onboarding, Payroll) | **Decided → D-13** |
 | OQ-07 | Ticket Status Check journey: which tickets count as "mine", listing and selection, which comments are shown | **Decided → D-07** |
-| OQ-15 | Comment-visibility mechanism in Jira Software (marker convention vs restricted visibility vs comment property) | Validation task VT-01 (V8) |
+| OQ-15 | Comment-visibility mechanism in Jira Software (marker convention vs restricted visibility vs comment property) | **Decided 2026-11-02 → `[Employee update]` marker (demo convention), ADR-0001** |
 | OQ-16 | Answer behaviour: grounding, source citations, partial answers, clarifying ambiguous questions | **Decided → D-08** |
 | OQ-17 | Escalation detection: how SmartDesk decides a question is answered, partially answered or unanswered | **Decided → D-09** |
 | OQ-08 | Failure behaviour: ticketing API down, LLM down, partial failures, uncertain create outcome (e.g. timeout after submit, duplicate risk) | **Decided → D-12** |
@@ -588,7 +588,7 @@ Ordered roughly by the sequence they will be asked. Behaviour and scope come bef
 | OQ-29 | Exact model IDs (after verifying IK key access) | **Decided → D-19** (gpt-4o-mini / gpt-4o / text-embedding-3-small; VT-02 done) |
 | OQ-11a | Ticketing platform (pulled forward: highest delivery risk, account setup can run in parallel) | **Provisional → D-05** (pending validation V1–V9) |
 | OQ-11b | Jira integration: direct REST API vs MCP server | **Decided → D-06** |
-| OQ-14 | Email mechanism in Jira (custom field vs label) and exact-match strategy | Validation task VT-01 (V2/V4) |
+| OQ-14 | Email mechanism in Jira (custom field vs label) and exact-match strategy | **Decided 2026-11-02 → Employee Email text field + exact, case-insensitive filter in the adapter, ADR-0001** |
 | OQ-13 | Priority inference rules (who sets priority, rubric for Low/Medium/High/Critical) | **Decided → D-13** |
 | OQ-19 | Sensitive HR matters (harassment, discrimination, grievances, health, safety): whether and how to escalate, confidentiality, permissions, secure reporting alternatives | **Decided → D-14** |
 | OQ-10a | Bonus scope: which bonus items to commit to, stretch, or exclude | **Decided → D-15** |
