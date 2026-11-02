@@ -16,3 +16,7 @@
 - [ ] A browser refresh never resubmits a pending action
 - [ ] Session memory holds only email, pending draft, Ticket results and selections, declined offers and conversation context
 - [ ] Scripted tests for each item above
+
+## Comments
+
+**2026-11-02, from ticket 06.** A second ticket request while a draft is open currently re-shows the existing draft. D-11 asks SmartDesk to offer to finish or replace the first draft; that choice belongs here.

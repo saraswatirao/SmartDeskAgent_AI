@@ -23,3 +23,5 @@
 - Ticket-topic linking: previous topic, new problem and unclear follow-ups after an answer.
 - Decline replies ("No thanks") and bare acceptances ("yes").
 - Knowledge Base note: no passage outside IT-01's scope line says the VPN uses the NovaTech account password; one run said "your VPN password" anyway. Any KB change needs Owner approval.
+
+**2026-11-02, cases from ticket 06.** Draft Category against the D-13 mapping (IT vs HR, onboarding by issue, ambiguous cases flagged); follow-ups written out with their subject ("can they be carried forward?"); sensitive asides left out of drafts; partially answered questions drafted about the unanswered part; no invented details.

@@ -15,6 +15,7 @@ import pytest
 from smartdesk.answering.engine import SELF_SERVICE_INSTRUCTIONS, AnswerEngine
 from smartdesk.answering.presentation import NOT_RELIABLE
 from smartdesk.app.service import ApplicationService, Reply
+from smartdesk.drafting.flow import ASK_EMAIL
 from smartdesk.kb.chunking import ChunkingConfig
 from smartdesk.llm.fake import HashingEmbedder, ScriptedLLM
 from smartdesk.observability.logging import LOGGER_NAME
@@ -24,7 +25,6 @@ from smartdesk.routing.responders import (
     NO_SELF_SERVICE,
     OUT_OF_SCOPE,
     PERSONAL_LIMITS,
-    TICKET_REQUEST_OFFER_TEXT,
     WHICH_TOPIC,
     EscalationOffer,
     UnresolvedRequest,
@@ -72,6 +72,11 @@ class Session:
 
     def offer(self) -> EscalationOffer | None:
         return self.service.escalation_offer(self.session_id)
+
+    def ticket_request(self) -> UnresolvedRequest | None:
+        """The request a started Ticket is about, while SmartDesk waits for the email."""
+        pending = self.service.session_view(self.session_id).pending
+        return pending.request if pending else None
 
 
 # --- Unanswered Questions and Partial Answers -----------------------------------------------
@@ -209,7 +214,9 @@ def test_a_personal_request_stopped_by_the_gate_never_reaches_the_generator(
     assert len(llm.calls) == 1
 
 
-def test_guidance_that_did_not_work_leads_to_an_offer(retriever: Retriever) -> None:
+def test_guidance_that_did_not_work_starts_a_ticket_for_the_original_request(
+    retriever: Retriever,
+) -> None:
     llm = ScriptedLLM(
         [
             intent("personal_request", "How do I reset my password?"),
@@ -223,22 +230,21 @@ def test_guidance_that_did_not_work_leads_to_an_offer(retriever: Retriever) -> N
     failed = "I tried the portal and it didn't work"
     reply = session.send(failed)
 
-    assert reply.text == TICKET_REQUEST_OFFER_TEXT
-    assert session.offer() == EscalationOffer(
-        UnresolvedRequest("Reset my password for me", "answered", follow_ups=(failed,)),
-        "ticket_request",
+    assert reply.text == ASK_EMAIL  # ticket 06: straight into the Ticket flow, no second offer
+    assert session.ticket_request() == UnresolvedRequest(
+        "Reset my password for me", "answered", follow_ups=(failed,)
     )
 
 
-def test_asking_for_a_ticket_is_met_with_an_offer_and_nothing_is_created(
+def test_asking_for_a_ticket_starts_the_ticket_flow_without_a_second_offer(
     retriever: Retriever,
 ) -> None:
     session = Session(ScriptedLLM([intent("ticket_request")]), retriever)
 
     reply = session.send("Can you raise a ticket with IT for me?")
 
-    assert reply.text == TICKET_REQUEST_OFFER_TEXT
-    assert session.offer() is not None
+    assert reply.text == ASK_EMAIL and session.offer() is None
+    assert session.ticket_request() == UnresolvedRequest("Can you raise a ticket with IT for me?")
 
 
 # --- Out-of-Scope Requests and small talk ---------------------------------------------------
@@ -342,9 +348,7 @@ def test_asking_for_a_ticket_after_a_partial_answer_keeps_the_unanswered_part(
 
     session.send("Yes, please raise a ticket for the encashment part")
 
-    offer = session.offer()
-    assert offer is not None and offer.reason == "ticket_request"
-    assert offer.request == UnresolvedRequest(
+    assert session.ticket_request() == UnresolvedRequest(
         PARTIAL_QUESTION,
         "partially_answered",
         ("can I encash unused earned leave",),
@@ -370,8 +374,8 @@ def test_an_older_issue_is_not_carried_into_an_unrelated_ticket_request(
 
     session.send("Please raise a ticket: my laptop screen is cracked")
 
-    assert session.offer() == EscalationOffer(
-        UnresolvedRequest("Please raise a ticket: my laptop screen is cracked"), "ticket_request"
+    assert session.ticket_request() == UnresolvedRequest(
+        "Please raise a ticket: my laptop screen is cracked"
     )
 
 
@@ -443,11 +447,9 @@ def test_confirmations_are_not_kept_but_troubleshooting_details_are(
     session.send("Reset my password for me")
     session.send("I tried the portal and it didn't work")
 
-    session.send("yes")  # accepting the stopgap second offer
+    session.send("yes")  # while SmartDesk waits for the email
 
-    offer = session.offer()
-    assert offer is not None
-    assert offer.request == UnresolvedRequest(
+    assert session.ticket_request() == UnresolvedRequest(
         "Reset my password for me",
         "answered",
         follow_ups=("I tried the portal and it didn't work",),
@@ -461,8 +463,8 @@ def test_a_new_problem_right_after_an_answer_is_not_linked_to_it(retriever: Retr
 
     session.send("Please raise a ticket: my laptop screen is cracked")
 
-    assert session.offer() == EscalationOffer(
-        UnresolvedRequest("Please raise a ticket: my laptop screen is cracked"), "ticket_request"
+    assert session.ticket_request() == UnresolvedRequest(
+        "Please raise a ticket: my laptop screen is cracked"
     )
 
 
@@ -477,14 +479,13 @@ def test_an_unclear_topic_gets_a_question_instead_of_a_guess(retriever: Retrieve
     reply = session.send("Can you log a ticket?")
 
     assert reply.text == WHICH_TOPIC.format(question="Reset my password for me")
-    assert session.offer() is None  # nothing is linked or offered yet
+    assert session.ticket_request() is None  # nothing is linked yet
 
     session.send("The earlier one, the portal shows an error")
 
-    offer = session.offer()
-    assert offer is not None
-    assert offer.request.question == "Reset my password for me"
-    assert offer.request.follow_ups == ("The earlier one, the portal shows an error",)
+    request = session.ticket_request()
+    assert request is not None and request.question == "Reset my password for me"
+    assert request.follow_ups == ("The earlier one, the portal shows an error",)
 
 
 def test_an_unclear_topic_with_no_earlier_request_is_a_new_request(retriever: Retriever) -> None:
@@ -492,10 +493,8 @@ def test_an_unclear_topic_with_no_earlier_request_is_a_new_request(retriever: Re
 
     reply = session.send("Can you log a ticket for me?")
 
-    assert reply.text == TICKET_REQUEST_OFFER_TEXT
-    assert session.offer() == EscalationOffer(
-        UnresolvedRequest("Can you log a ticket for me?"), "ticket_request"
-    )
+    assert reply.text == ASK_EMAIL
+    assert session.ticket_request() == UnresolvedRequest("Can you log a ticket for me?")
 
 
 def test_bare_confirmations_are_recognised_and_details_are_not() -> None:

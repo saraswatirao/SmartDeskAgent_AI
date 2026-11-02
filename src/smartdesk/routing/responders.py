@@ -15,8 +15,8 @@ offer.
 
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
-from typing import Literal
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, Literal
 
 from smartdesk.answering import presentation
 from smartdesk.answering.engine import SELF_SERVICE_TASK, AnswerEngine
@@ -25,12 +25,11 @@ from smartdesk.conversation import Turn
 from smartdesk.llm.provider import LLMProvider
 from smartdesk.routing.intents import CLARIFYING_QUESTION, Intent, IntentResult
 
+if TYPE_CHECKING:  # drafting imports this module, so its types are only named here
+    from smartdesk.drafting.models import PendingTicket, TicketDraft
+
 ESCALATION_OFFER_TEXT = (
     "Would you like me to create a support ticket so the NovaTech IT or HR team can help with this?"
-)
-TICKET_REQUEST_OFFER_TEXT = (
-    "I can create a support ticket so the NovaTech IT or HR team can help you. "
-    "Would you like me to go ahead?"
 )
 PERSONAL_LIMITS = (
     "I can't see your personal records or make changes on company systems, "
@@ -139,6 +138,8 @@ class TurnOutcome:
     cited_chunk_ids: tuple[str, ...] = ()
     request: UnresolvedRequest | None = None
     escalation_offer: EscalationOffer | None = None
+    changes: "SessionChanges | None" = None  # Session state this turn changed (ticket 06)
+    ticket_action: str | None = None  # for logging only, such as "draft_created"
 
     @property
     def offer_reason(self) -> OfferReason | None:
@@ -152,10 +153,25 @@ class TurnContext:
     conversation: Sequence[Turn]
     classification: IntentResult
     previous_request: UnresolvedRequest | None = None  # from the immediately preceding turn
+    email: str | None = None  # the Employee's email, once known in this Session
+    draft: "TicketDraft | None" = None  # the active Ticket Draft, if any
+    pending: "PendingTicket | None" = None  # a Ticket waiting for the email or a description
+    open_offer: EscalationOffer | None = None  # the offer made on the preceding turn
 
     @property
     def message(self) -> str:
         return self.conversation[-1].content
+
+
+@dataclass(frozen=True)
+class SessionChanges:
+    """Session state a turn changes. A field left as None is kept as it was."""
+
+    email: str | None = field(default=None, repr=False)
+    draft: "TicketDraft | None" = None
+    clear_draft: bool = False
+    pending: "PendingTicket | None" = None
+    clear_pending: bool = False
 
 
 Responder = Callable[[TurnContext], TurnOutcome]
@@ -200,12 +216,14 @@ def _answered(answer: GroundedAnswer, context: TurnContext, text: str) -> TurnOu
     )
     if not needs_escalation_offer(outcome) or answer.coverage is None:
         return outcome
+    if context.draft is not None:
+        return outcome  # a Ticket Draft is already open: never offer a second one (D-11)
     if context.classification.intent == "personal_request":
         return _with_offer(outcome, request, "personal_request")
     return _with_offer(outcome, request, _COVERAGE_REASONS[answer.coverage])
 
 
-def _which_topic(previous: UnresolvedRequest) -> str:
+def which_topic_question(previous: UnresolvedRequest) -> str:
     question = " ".join(previous.question.split())
     if len(question) <= _MAX_QUOTED_CHARS:
         return WHICH_TOPIC.format(question=question)
@@ -213,6 +231,8 @@ def _which_topic(previous: UnresolvedRequest) -> str:
 
 
 def responders(llm: LLMProvider, answers: AnswerEngine) -> dict[Intent, Responder]:
+    """Responders for the non-ticket intents; ticket intents are in `drafting.flow`."""
+
     def knowledge_base(context: TurnContext) -> TurnOutcome:
         answer = answers.answer(context.conversation, context.classification.search_query)
         return _answered(answer, context, answer.text)
@@ -229,23 +249,6 @@ def responders(llm: LLMProvider, answers: AnswerEngine) -> dict[Intent, Responde
             guidance = answer.text
         return _answered(answer, context, f"{PERSONAL_LIMITS}\n\n{guidance}")
 
-    def ticket_request(context: TurnContext) -> TurnOutcome:
-        # Link to the previous turn's request only when the classifier says this is about the
-        # previous topic; ask when unclear rather than attach the wrong request. Until ticket 06
-        # starts the Ticket Draft directly, the request is met with an offer.
-        previous, topic = context.previous_request, context.classification.ticket_topic
-        intent = context.classification.intent
-        if previous is not None and topic == "unclear":
-            turn = Turn(role="assistant", content=_which_topic(previous))
-            return TurnOutcome(turn, intent, outcome="clarification", request=previous)
-        if previous is not None and topic == "previous_topic":
-            request = previous.with_follow_up(context.message)
-        else:
-            request = UnresolvedRequest(context.message)
-        turn = Turn(role="assistant", content=TICKET_REQUEST_OFFER_TEXT)
-        offer = EscalationOffer(request, "ticket_request")
-        return TurnOutcome(turn, intent, request=request, escalation_offer=offer)
-
     def out_of_scope(context: TurnContext) -> TurnOutcome:
         turn = Turn(role="assistant", content=OUT_OF_SCOPE)
         return TurnOutcome(turn, context.classification.intent)
@@ -261,7 +264,6 @@ def responders(llm: LLMProvider, answers: AnswerEngine) -> dict[Intent, Responde
     return {
         "knowledge_base_question": knowledge_base,
         "personal_request": personal_request,
-        "ticket_request": ticket_request,
         "out_of_scope": out_of_scope,
         "small_talk": small_talk,
         "unclear": unclear,

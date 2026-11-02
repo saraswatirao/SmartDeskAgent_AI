@@ -24,6 +24,9 @@ Intent = Literal[
     "knowledge_base_question",
     "personal_request",
     "ticket_request",
+    "email_provided",
+    "draft_edit",
+    "draft_cancel",
     "out_of_scope",
     "small_talk",
     "unclear",
@@ -48,6 +51,12 @@ help desk.
 - "ticket_request": the employee asks for a support ticket or a person from the IT or HR team,
   says the issue is still unresolved or the steps they were given didn't work, or says yes
   to SmartDesk's offer to create a ticket.
+- "email_provided": the message mainly gives or changes the employee's email address, for
+  example "it's jane.doe@novatech.example" or "use my other email instead".
+- "draft_edit": a Ticket Draft is waiting for review and the employee asks to change it, for
+  example "make it high priority", "change the title" or "add that it started on Monday".
+- "draft_cancel": the employee wants to cancel or discard the Ticket Draft or stop creating a
+  ticket, for example "cancel that", "never mind, don't raise it".
 - "out_of_scope": a request unrelated to NovaTech IT, HR, onboarding or payroll (for example
   sports scores, the weather, general trivia, coding help or personal advice).
 - "small_talk": a greeting, thanks, goodbye or other pleasantry with no question in it,
@@ -65,7 +74,9 @@ reset my VPN password?". For other intents, return an empty string.
 
 "ticket_topic": for "ticket_request" only, what the ticket would be about:
 - "previous_topic": the subject of SmartDesk's previous answer or offer, for example "yes",
-  "please do", "I tried that and it didn't work" or "the portal still won't load".
+  "please do", "I tried that and it didn't work" or "the portal still won't load". This
+  includes describing how SmartDesk's suggested steps failed, even with new details such as an
+  error message ("I tried that and it says my account is locked").
 - "new_problem": a different problem the employee describes in this message, for example
   "raise a ticket: my laptop screen is cracked" after an answer about leave.
 - "unclear": you can't tell which of the two it is.
@@ -80,5 +91,30 @@ class IntentResult(BaseModel):
     ticket_topic: TicketTopic
 
 
-def classify(llm: LLMProvider, conversation: Sequence[Turn]) -> IntentResult:
-    return llm.structured(conversation, IntentResult, instructions=CLASSIFIER_INSTRUCTIONS)
+DRAFT_PENDING_NOTE = """
+
+A Ticket Draft is currently waiting for the employee's review. Requests to change it are
+"draft_edit" and requests to drop it are "draft_cancel"; unrelated questions keep their own
+intent."""
+
+
+DETAIL_QUESTION_NOTE = """
+
+SmartDesk has just asked what the ticket should be about. A reply that describes a problem or
+request is "ticket_request" with "ticket_topic" "new_problem"; "never mind" or "cancel" is
+"draft_cancel"; an unrelated question keeps its own intent."""
+
+
+def classify(
+    llm: LLMProvider,
+    conversation: Sequence[Turn],
+    *,
+    draft_pending: bool = False,
+    ticket_question_pending: bool = False,
+) -> IntentResult:
+    instructions = (
+        CLASSIFIER_INSTRUCTIONS
+        + (DRAFT_PENDING_NOTE if draft_pending else "")
+        + (DETAIL_QUESTION_NOTE if ticket_question_pending else "")
+    )
+    return llm.structured(conversation, IntentResult, instructions=instructions)

@@ -2,6 +2,11 @@
 
 User interfaces call only these operations; they never touch the graph or business rules.
 The service owns Session lifecycle and the authoritative conversation state.
+
+Besides messages, the UI calls four actions (ticket 06): accepting or declining an Escalation
+Offer, and editing or cancelling the Ticket Draft. Each is recorded in the conversation as the
+Employee's reply, and draft actions name the draft ID and version the Employee was looking at,
+so an action on an outdated draft is refused. `session_view` gives the UI what to render.
 """
 
 import time
@@ -13,10 +18,12 @@ from pydantic import BaseModel
 
 from smartdesk.answering.engine import AnswerEngine
 from smartdesk.conversation import Citation, Turn
+from smartdesk.drafting.models import Action, DraftChanges, PendingTicket, TicketDraft
 from smartdesk.llm.provider import LLMProvider
 from smartdesk.observability.logging import log_event
 from smartdesk.orchestrator.graph import build_graph, new_checkpointer
 from smartdesk.routing.responders import EscalationOffer, TurnOutcome
+from smartdesk.ticketing.models import Category, Priority, Ticketing
 
 
 class Reply(BaseModel):
@@ -27,9 +34,26 @@ class Reply(BaseModel):
     citations: tuple[Citation, ...] = ()
 
 
+class SessionView(BaseModel):
+    """Presentation-ready Session state for the UI (AC-J2)."""
+
+    model_config = {"arbitrary_types_allowed": True}
+
+    email: str | None = None
+    draft: TicketDraft | None = None
+    pending: PendingTicket | None = None
+    offer_open: bool = False  # the latest turn ends with an Escalation Offer
+
+
 class ApplicationService:
-    def __init__(self, llm: LLMProvider, answers: AnswerEngine | None = None) -> None:
+    def __init__(
+        self,
+        llm: LLMProvider,
+        answers: AnswerEngine | None = None,
+        ticketing: Ticketing | None = None,
+    ) -> None:
         self._answers = answers
+        self._ticketing = ticketing  # used only by the confirmation gate (ticket 07)
         self._checkpointer = new_checkpointer()
         self._graph = build_graph(llm, self._checkpointer, answers)
 
@@ -44,10 +68,53 @@ class ApplicationService:
         return session_id
 
     def send_message(self, session_id: str, text: str) -> Reply:
+        return self._run(session_id, text, None)
+
+    def accept_offer(self, session_id: str) -> Reply:
+        """The "Yes, create a ticket" button: starts the Ticket Draft, never creates a Ticket."""
+        return self._run(session_id, "Yes, please create a ticket.", Action("accept_offer"))
+
+    def decline_offer(self, session_id: str) -> Reply:
+        return self._run(session_id, "No, thanks.", Action("decline_offer"))
+
+    def edit_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        version: int,
+        *,
+        email: str | None = None,
+        title: str | None = None,
+        description: str | None = None,
+        category: Category | None = None,
+        priority: Priority | None = None,
+    ) -> Reply:
+        """Apply the draft card's edits to that exact draft version (a new version results)."""
+        changes = DraftChanges(
+            email=email, title=title, description=description, category=category, priority=priority
+        )
+        action = Action("edit_draft", draft_id, version, changes)
+        return self._run(session_id, "I've edited the ticket draft.", action)
+
+    def cancel_draft(self, session_id: str, draft_id: str, version: int) -> Reply:
+        action = Action("cancel_draft", draft_id, version)
+        return self._run(session_id, "Cancel the ticket draft.", action)
+
+    def session_view(self, session_id: str) -> SessionView:
+        state = self._state(session_id)
+        outcome: TurnOutcome | None = state.get("outcome")
+        return SessionView(
+            email=state.get("employee_email"),
+            draft=state.get("draft"),
+            pending=state.get("pending"),
+            offer_open=bool(outcome and outcome.escalation_offer),
+        )
+
+    def _run(self, session_id: str, text: str, action: Action | None) -> Reply:
         request_id = uuid.uuid4().hex
         started = time.perf_counter()
         result = self._graph.invoke(
-            {"turns": [Turn(role="employee", content=text)]},
+            {"turns": [Turn(role="employee", content=text)], "action": action},
             config=self._config(session_id),
         )
         last: Turn = result["turns"][-1]
@@ -62,6 +129,7 @@ class ApplicationService:
             passage_ids=list(outcome.retrieved_chunk_ids) if outcome else [],
             cited_passage_ids=list(outcome.cited_chunk_ids) if outcome else [],
             escalation_offer=outcome.offer_reason if outcome else None,
+            ticket_action=outcome.ticket_action if outcome else None,
             latency_ms=round((time.perf_counter() - started) * 1000, 1),
         )
         return Reply(session_id=session_id, text=last.content, citations=last.citations)

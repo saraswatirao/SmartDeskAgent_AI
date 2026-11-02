@@ -15,3 +15,7 @@
 - [ ] Sensitive content never appears in Ticket Drafts, logs or summaries, including details mentioned in passing in an ordinary IT issue
 - [ ] No promise of anonymity or confidentiality beyond the documented channel
 - [ ] Scripted tests: policy question vs disclosure near-pair; routine payroll issue → normal flow; Safety Emergency with retrieval failing; a disclosure during a pending draft
+
+## Comments
+
+**2026-11-02, from ticket 06.** Ticket Drafts keep sensitive asides out mainly through the draft writer's instructions; code removes them only from IT drafts. HR drafts rely on the instructions, so Sensitive Disclosure detection here must stop sensitive HR matters from reaching a draft at all.
