@@ -7,11 +7,13 @@ fields; the only model calls are the draft proposal and reading a typed edit
 is the confirmation gate's job (ticket 07).
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import replace
 
 from smartdesk.conversation import Turn
 from smartdesk.drafting.emails import emails_in, is_valid_email
+from smartdesk.drafting.gate import ConfirmationGate
 from smartdesk.drafting.generation import propose_draft, requested_changes
 from smartdesk.drafting.models import (
     FIELD_LABELS,
@@ -21,13 +23,15 @@ from smartdesk.drafting.models import (
     PendingTicket,
     StaleDraftError,
     TicketDraft,
+    TicketResult,
     apply_changes,
     check_current,
     new_draft,
     problems,
 )
 from smartdesk.llm.provider import LLMProvider
-from smartdesk.routing.intents import Intent
+from smartdesk.markdown import escape
+from smartdesk.routing.intents import Intent, IntentResult
 from smartdesk.routing.responders import (
     SessionChanges,
     TurnContext,
@@ -56,7 +60,66 @@ SEVERAL_EMAILS = "I found more than one email address. Which one should the Supp
 ASK_DETAIL = "What problem or request should the ticket be about? A sentence or two is enough."
 DRAFT_INTRO = "Here's your ticket draft. Please check it: nothing has been sent yet."
 DRAFT_ALREADY = "You already have a ticket draft in progress. Here it is again."
-DRAFT_OUTRO = "You can tell me what to change, edit it on the draft card, or cancel it."
+DRAFT_OUTRO = (
+    "If it looks right, confirm it to create the ticket. You can also tell me what to change, "
+    "edit it on the draft card, or cancel it."
+)
+CONFIRM_SHOWN_DRAFT = "Before I create the ticket, please check this draft and confirm it."
+NO_DRAFT_TO_CONFIRM = "There's no ticket draft to confirm right now."
+CREATION_UNAVAILABLE = "Ticket creation isn't available in this setup, so nothing was sent."
+CREATED = (
+    "Your ticket {key} has been created. You can follow it here: {url}\n\n"
+    "SmartDesk Reference: {reference}"
+)
+ALREADY_CREATED = "That draft was already submitted: your ticket is {key} ({url})."
+IN_PROGRESS = (
+    "Your ticket is already being created. Please wait a moment rather than confirming again."
+)
+UNCERTAIN = (
+    "I sent your ticket, but I couldn't confirm that it was created. To avoid a duplicate, "
+    "please don't submit it again.\n\nSmartDesk Reference: {reference}\n\nThe Support Team "
+    "can find the ticket with this reference, so please quote it if you contact them. You can "
+    "also ask me to check again in a few minutes."
+)
+NOTHING_TO_CHECK = "There's no unconfirmed ticket to check right now."
+_CHECK_AGAIN = re.compile(
+    r"\bcheck\b.*\bagain\b|\b(was|has|is)\s+(it|my\s+ticket|the\s+ticket)\s+(been\s+)?created\b",
+    re.IGNORECASE,
+)
+FOUND_AFTER_CHECK = (
+    "Good news: your ticket {key} was created. You can follow it here: {url}\n\n"
+    "SmartDesk Reference: {reference}"
+)
+STILL_UNCERTAIN = (
+    "I still can't confirm that the ticket was created, so please don't submit it again. "
+    "The Support Team can find it with SmartDesk Reference {reference}; you can also ask me to "
+    "check again in a few minutes."
+)
+_NOT_CREATED = "so the ticket wasn't created. Your draft is kept"
+FAILED: dict[str, str] = {
+    "unavailable": (
+        f"I couldn't reach the ticketing system, {_NOT_CREATED}: please try confirming again in "
+        "a few minutes."
+    ),
+    "rate_limited": (
+        f"The ticketing system is busy, {_NOT_CREATED}: please try again in about {{wait}} seconds."
+    ),
+    "rejected": (
+        f"The ticketing system rejected the ticket, {_NOT_CREATED}; please check it and try "
+        "again, or contact the Support Team directly."
+    ),
+    "authentication": (
+        f"SmartDesk can't sign in to the ticketing system right now, {_NOT_CREATED}; please "
+        "try again later."
+    ),
+    "permission": (
+        f"SmartDesk isn't allowed to create tickets right now, {_NOT_CREATED}; please try "
+        "again later."
+    ),
+    "misconfigured": (
+        f"The ticketing system isn't set up correctly, {_NOT_CREATED}; please try again later."
+    ),
+}
 NO_DRAFT_TO_EDIT = "There's no ticket draft to change right now."
 NO_DRAFT_TO_CANCEL = "There's no ticket draft to cancel right now."
 EDIT_UNCLEAR = (
@@ -77,16 +140,17 @@ EMAIL_ON_DRAFT = "I've updated the email on your ticket draft to {email}."
 
 
 def render_draft(draft: TicketDraft) -> str:
-    """The draft as text, for the conversation history and text-only clients."""
+    """The draft as text, for the conversation history and text-only clients. Draft text is
+    escaped, so it can't render as links or images."""
     category = draft.category + (
         " (please check: this could be IT or HR)" if draft.category_uncertain else ""
     )
     return (
-        f"**Title:** {draft.title}\n\n"
+        f"**Title:** {escape(draft.title)}\n\n"
         f"**Category:** {category}\n\n"
         f"**Priority:** {draft.priority}\n\n"
-        f"**Email:** {draft.email}\n\n"
-        f"**Description:**\n\n{draft.description}"
+        f"**Email:** {escape(draft.email)}\n\n"
+        f"**Description:**\n\n{escape(draft.description)}"
     )
 
 
@@ -99,17 +163,27 @@ def _reply(
     action: str | None = None,
     request: UnresolvedRequest | None = None,
 ) -> TurnOutcome:
+    shown = (text.draft.draft_id, text.draft.version) if isinstance(text, _Shown) else None
     return TurnOutcome(
-        Turn(role="assistant", content=text),
+        Turn(role="assistant", content=str(text)),
         intent,
         request=request,
         changes=changes,
         ticket_action=action,
+        shown_draft=shown,
     )
 
 
+class _Shown(str):
+    """Reply text that displays a draft, remembering which version (for typed confirmation)."""
+
+    draft: TicketDraft
+
+
 def _show(draft: TicketDraft, lead: str) -> str:
-    return f"{lead}\n\n{render_draft(draft)}\n\n{DRAFT_OUTRO}"
+    text = _Shown(f"{lead}\n\n{render_draft(draft)}\n\n{DRAFT_OUTRO}")
+    text.draft = draft
+    return text
 
 
 def _changed_summary(draft: TicketDraft, changed: tuple[DraftField, ...]) -> str:
@@ -123,8 +197,9 @@ def _changed_summary(draft: TicketDraft, changed: tuple[DraftField, ...]) -> str
 
 
 class DraftingFlow:
-    def __init__(self, llm: LLMProvider) -> None:
+    def __init__(self, llm: LLMProvider, gate: ConfirmationGate | None = None) -> None:
         self._llm = llm
+        self._gate = gate  # None when no ticketing is configured: nothing can be created
 
     # --- intents ------------------------------------------------------------------------------
 
@@ -134,7 +209,24 @@ class DraftingFlow:
             "email_provided": self.email_provided,
             "draft_edit": self.typed_edit,
             "draft_cancel": self.cancel,
+            "draft_confirm": self.typed_confirm,
         }
+
+    def typed_confirm(self, context: TurnContext) -> TurnOutcome:
+        """A typed "yes, submit it" confirms only the draft version SmartDesk just displayed;
+        after anything else (an interruption, an edit elsewhere) the draft is shown again and
+        must be confirmed afresh (AC-C1, AC-F2)."""
+        draft = context.draft
+        if draft is None:
+            return _reply(context, "draft_confirm", NO_DRAFT_TO_CONFIRM)
+        if context.shown_draft != (draft.draft_id, draft.version):
+            return _reply(
+                context,
+                "draft_confirm",
+                _show(draft, CONFIRM_SHOWN_DRAFT),
+                action="confirmation_reshown",
+            )
+        return self._confirm(context, draft)
 
     def ticket_request(self, context: TurnContext) -> TurnOutcome:
         """Start a draft for the right request; ask when it's unclear which (ticket 17)."""
@@ -190,14 +282,14 @@ class DraftingFlow:
                 context,
                 "email_provided",
                 _show(draft, lead),
-                changes=SessionChanges(email=email, draft=draft),
+                changes=SessionChanges(email=email, draft=draft, clear_status_view=True),
                 action="draft_email_changed",
             )
         return _reply(
             context,
             "email_provided",
             EMAIL_SAVED.format(email=email),
-            changes=SessionChanges(email=email),
+            changes=SessionChanges(email=email, clear_status_view=True),
             action="email_saved",
         )
 
@@ -271,6 +363,16 @@ class DraftingFlow:
                 return self._edit(
                     context, draft, action.changes or DraftChanges(), intent="draft_edit"
                 )
+            case "confirm_draft":
+                try:
+                    draft = check_current(context.draft, action.draft_id, action.version)
+                except StaleDraftError:
+                    return self._stale(context, "draft_confirm")
+                return self._confirm(context, draft)
+            case "check_ticket":
+                return self._check_again(context)
+            case "check_my_tickets" | "view_ticket" | "more_tickets":  # handled by the status flow
+                return _reply(context, "status_check", NO_OPEN_OFFER)
             case "cancel_draft":
                 try:
                     check_current(context.draft, action.draft_id, action.version)
@@ -353,7 +455,9 @@ class DraftingFlow:
             context,
             intent,
             _show(updated, _changed_summary(updated, changed)),
-            changes=SessionChanges(email=email_change, draft=updated),
+            changes=SessionChanges(
+                email=email_change, draft=updated, clear_status_view=email_change is not None
+            ),
             action="draft_edited",
         )
 
@@ -367,7 +471,81 @@ class DraftingFlow:
             context, "email_provided", text, changes=SessionChanges(pending=renewed), action=action
         )
 
+    def _confirm(self, context: TurnContext, draft: TicketDraft) -> TurnOutcome:
+        """Hand the confirmed draft version to the confirmation gate and report the outcome."""
+        if self._gate is None:
+            return _reply(context, "draft_confirm", CREATION_UNAVAILABLE)
+        result = self._gate.confirm(draft)
+        intent: Intent = "draft_confirm"
+        match result.outcome:
+            case "created" | "already_created":
+                if result.key is None or result.url is None:  # never success without a key
+                    raise RuntimeError("the confirmation gate reported success without a key")
+                done = TicketResult(
+                    "created", result.reference, draft.title, key=result.key, url=result.url
+                )
+                template = CREATED if result.outcome == "created" else ALREADY_CREATED
+                text = template.format(key=result.key, url=result.url, reference=result.reference)
+                changes = SessionChanges(clear_draft=True, ticket_result=done)
+                return _reply(
+                    context, intent, text, changes=changes, action=f"ticket_{result.outcome}"
+                )
+            case "uncertain":
+                # Locked: the draft leaves editing, so it can't be confirmed into a duplicate.
+                locked = TicketResult("uncertain", result.reference, draft.title)
+                changes = SessionChanges(clear_draft=True, ticket_result=locked)
+                text = UNCERTAIN.format(reference=result.reference)
+                return _reply(context, intent, text, changes=changes, action="ticket_uncertain")
+            case "in_progress":
+                return _reply(context, intent, IN_PROGRESS, action="ticket_in_progress")
+            case "failed":
+                kind = result.error_kind or "unavailable"
+                wait = round(result.retry_after) if result.retry_after else 60
+                text = FAILED.get(kind, FAILED["unavailable"]).format(wait=wait)
+                return _reply(context, intent, _show(draft, text), action=f"ticket_failed_{kind}")
+
+    def wants_check_again(self, context: TurnContext, classification: IntentResult | None) -> bool:
+        """A typed "check again" while an unconfirmed Ticket is shown (same as the button)."""
+        result = context.ticket_result
+        if result is None or result.status != "uncertain" or classification is None:
+            return False
+        if classification.intent not in ("status_check", "draft_confirm", "ticket_request"):
+            return False
+        return _CHECK_AGAIN.search(context.message) is not None
+
+    def _check_again(self, context: TurnContext) -> TurnOutcome:
+        """The uncertain card's "Check again": look for the Ticket by reference (ticket 08)."""
+        result = context.ticket_result
+        if self._gate is None or result is None or result.status != "uncertain":
+            return _reply(context, "draft_confirm", NOTHING_TO_CHECK)
+        checked = self._gate.reconcile(result.reference)
+        if checked.outcome in ("created", "already_created") and checked.key and checked.url:
+            done = TicketResult(
+                "created", result.reference, result.title, key=checked.key, url=checked.url
+            )
+            text = FOUND_AFTER_CHECK.format(
+                key=checked.key, url=checked.url, reference=result.reference
+            )
+            return _reply(
+                context,
+                "draft_confirm",
+                text,
+                changes=SessionChanges(ticket_result=done),
+                action="ticket_reconciled",
+            )
+        text = STILL_UNCERTAIN.format(reference=result.reference)
+        return _reply(context, "draft_confirm", text, action="ticket_still_uncertain")
+
     def _stale(self, context: TurnContext, intent: Intent) -> TurnOutcome:
+        done = context.ticket_result
+        if context.draft is None and intent == "draft_confirm" and done is not None:
+            if done.status == "created" and done.key and done.url:
+                text = ALREADY_CREATED.format(key=done.key, url=done.url)
+            else:
+                text = UNCERTAIN.format(reference=done.reference)
+            return _reply(context, intent, text, action="ticket_repeat_refused")
+        if context.draft is None and intent == "draft_confirm":
+            return _reply(context, intent, NO_DRAFT_TO_CONFIRM, action="draft_stale")
         if context.draft is None:
             return _reply(context, intent, NO_DRAFT_TO_EDIT, action="draft_stale")
         return _reply(context, intent, _show(context.draft, STALE_DRAFT), action="draft_stale")

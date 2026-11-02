@@ -11,19 +11,30 @@ so an action on an outdated draft is refused. `session_view` gives the UI what t
 
 import time
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel
 
 from smartdesk.answering.engine import AnswerEngine
 from smartdesk.conversation import Citation, Turn
-from smartdesk.drafting.models import Action, DraftChanges, PendingTicket, TicketDraft
+from smartdesk.drafting.gate import ConfirmationGate, CreationLedger, InMemoryLedger
+from smartdesk.drafting.models import (
+    Action,
+    DraftChanges,
+    PendingTicket,
+    TicketDraft,
+    TicketResult,
+)
 from smartdesk.llm.provider import LLMProvider
 from smartdesk.observability.logging import log_event
 from smartdesk.orchestrator.graph import build_graph, new_checkpointer
 from smartdesk.routing.responders import EscalationOffer, TurnOutcome
+from smartdesk.status.flow import StatusView
 from smartdesk.ticketing.models import Category, Priority, Ticketing
+
+# Which ticketing the service uses, shown in the UI: never switched silently.
+TicketingMode = Literal["jira", "mock", "none"]
 
 
 class Reply(BaseModel):
@@ -43,6 +54,9 @@ class SessionView(BaseModel):
     draft: TicketDraft | None = None
     pending: PendingTicket | None = None
     offer_open: bool = False  # the latest turn ends with an Escalation Offer
+    ticket_result: TicketResult | None = None  # the latest confirmed draft's outcome
+    status_view: StatusView | None = None  # the Ticket list or details last shown
+    status_current: bool = False  # it was read on the latest turn (AC-D7: never shown stale)
 
 
 class ApplicationService:
@@ -51,16 +65,33 @@ class ApplicationService:
         llm: LLMProvider,
         answers: AnswerEngine | None = None,
         ticketing: Ticketing | None = None,
+        *,
+        ticketing_mode: TicketingMode | None = None,
+        ledger: CreationLedger | None = None,
+        recheck_wait_seconds: float = 2.0,
     ) -> None:
         self._answers = answers
-        self._ticketing = ticketing  # used only by the confirmation gate (ticket 07)
+        self.ticketing_mode: TicketingMode = _mode(ticketing, ticketing_mode)
+        # The only path to Ticket creation: the confirmation gate (ADR-0002).
+        self._ticketing = ticketing
+        gate = (
+            ConfirmationGate(
+                ticketing, ledger or InMemoryLedger(), recheck_wait_seconds=recheck_wait_seconds
+            )
+            if ticketing
+            else None
+        )
+        self._gate = gate
         self._checkpointer = new_checkpointer()
-        self._graph = build_graph(llm, self._checkpointer, answers)
+        self._graph = build_graph(llm, self._checkpointer, answers, gate, ticketing)
 
     def close(self) -> None:
         """Release resources such as the retrieval index lock."""
         if self._answers is not None:
             self._answers.close()
+        close = getattr(self._ticketing, "close", None)
+        if callable(close):
+            close()
 
     def start_session(self) -> str:
         session_id = uuid.uuid4().hex
@@ -96,9 +127,36 @@ class ApplicationService:
         action = Action("edit_draft", draft_id, version, changes)
         return self._run(session_id, "I've edited the ticket draft.", action)
 
+    def confirm_draft(self, session_id: str, draft_id: str, version: int) -> Reply:
+        """The draft card's Confirm button: creates the Ticket for exactly this draft version,
+        at most once, through the confirmation gate."""
+        action = Action("confirm_draft", draft_id, version)
+        return self._run(session_id, "Confirm and create the ticket.", action)
+
+    def check_ticket(self, session_id: str) -> Reply:
+        """The uncertain card's "Check again": look for the Ticket by its SmartDesk Reference.
+        Never creates or resubmits anything."""
+        return self._run(session_id, "Check whether my ticket was created.", Action("check_ticket"))
+
+    def check_my_tickets(self, session_id: str) -> Reply:
+        """The sidebar's "Check my tickets": the same as asking about them in the chat."""
+        return self._run(session_id, "Check my tickets.", Action("check_my_tickets"))
+
+    def view_ticket(self, session_id: str, key: str) -> Reply:
+        """A status card's "View details". Only the Session email's own Tickets are shown."""
+        action = Action("view_ticket", ticket_key=key)
+        return self._run(session_id, f"Show me {key}.", action)
+
+    def more_tickets(self, session_id: str) -> Reply:
+        return self._run(session_id, "Show more tickets.", Action("more_tickets"))
+
     def cancel_draft(self, session_id: str, draft_id: str, version: int) -> Reply:
         action = Action("cancel_draft", draft_id, version)
         return self._run(session_id, "Cancel the ticket draft.", action)
+
+    def reconcile_on_startup(self) -> int:
+        """One lookup for each uncertain attempt left from earlier runs (ticket 08)."""
+        return self._gate.reconcile_all() if self._gate else 0
 
     def session_view(self, session_id: str) -> SessionView:
         state = self._state(session_id)
@@ -108,6 +166,9 @@ class ApplicationService:
             draft=state.get("draft"),
             pending=state.get("pending"),
             offer_open=bool(outcome and outcome.escalation_offer),
+            ticket_result=state.get("ticket_result"),
+            status_view=state.get("status_view"),
+            status_current=bool(outcome and outcome.intent == "status_check"),
         )
 
     def _run(self, session_id: str, text: str, action: Action | None) -> Reply:
@@ -158,3 +219,14 @@ class ApplicationService:
     @staticmethod
     def _config(session_id: str) -> RunnableConfig:
         return {"configurable": {"thread_id": session_id}}
+
+
+def _mode(ticketing: Ticketing | None, requested: TicketingMode | None) -> TicketingMode:
+    """What the UI shows. With an adapter it's never "none"; the mock is always named."""
+    if ticketing is None:
+        return "none"
+    if requested is not None and requested != "none":
+        return requested
+    from smartdesk.ticketing.mock import InMemoryTicketing
+
+    return "mock" if isinstance(ticketing, InMemoryTicketing) else "jira"

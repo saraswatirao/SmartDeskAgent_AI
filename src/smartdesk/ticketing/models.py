@@ -50,7 +50,7 @@ class TicketingError(Exception):
     def __init__(
         self, kind: TicketingErrorKind, detail: str = "", *, retry_after: float | None = None
     ) -> None:
-        self.kind = kind
+        self.kind: TicketingErrorKind = kind
         self.retry_after = retry_after  # seconds the platform asked callers to wait, if any
         super().__init__(f"Ticketing {kind}" + (f": {detail}" if detail else ""))
 
@@ -119,6 +119,9 @@ class EmployeeUpdate:
 
 
 class Ticketing(Protocol):
+    @property
+    def project_key(self) -> str: ...
+
     def create_ticket(self, ticket: NewTicket) -> CreatedTicket: ...
 
     def find_by_email(

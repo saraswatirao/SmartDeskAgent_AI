@@ -2,12 +2,13 @@
 
 The UI holds only UI state (the current Session ID). All conversation state is owned by the
 Application Service, which is the only thing the UI calls: it renders the history and the
-`session_view` (offer buttons, the Ticket Draft card, the Employee's email). Buttons call
-service actions; a browser refresh never repeats an action. Visual polish is ticket 35.
+`session_view` (offer buttons, the Ticket Draft card, the ticket result, the Employee's email)
+and always shows whether tickets go to live Jira or the mock. Buttons call service actions; a
+browser refresh never repeats an action, and a repeated Confirm never creates a second Ticket
+(the confirmation gate). Visual polish is ticket 35.
 """
 
 import logging
-import re
 from typing import get_args
 
 import streamlit as st
@@ -16,18 +17,24 @@ from smartdesk.app.factory import build_service
 from smartdesk.app.service import ApplicationService, SessionView
 from smartdesk.config import ConfigurationError, load_settings
 from smartdesk.conversation import Citation
-from smartdesk.drafting.models import MAX_DESCRIPTION_CHARS, MAX_TITLE_CHARS, TicketDraft
+from smartdesk.drafting.models import (
+    MAX_DESCRIPTION_CHARS,
+    MAX_TITLE_CHARS,
+    TicketDraft,
+    TicketResult,
+)
+from smartdesk.markdown import escape
 from smartdesk.retrieval.index import IndexUnavailableError
-from smartdesk.ticketing.models import Category, Priority
+from smartdesk.status.flow import StatusView, explanation
+from smartdesk.ticketing.models import Category, Priority, TicketingError
 
 CATEGORIES: list[Category] = list(get_args(Category))
 PRIORITIES: list[Priority] = list(get_args(Priority))
-MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]()#+\-.!|<>~])")
 
 
 def plain(text: str) -> str:
     """Show model- or Employee-written text literally, so it can't inject links or images."""
-    return MARKDOWN_SPECIAL.sub(r"\\\1", text)
+    return escape(text)
 
 
 @st.cache_resource
@@ -96,26 +103,101 @@ def show_draft_card(service: ApplicationService, session_id: str, draft: TicketD
                 st.rerun()
 
         confirm, cancel, _ = st.columns([2, 1, 3])
-        confirm.button(
+        creates = service.ticketing_mode != "none"
+        if confirm.button(
             "Confirm and create",
             key=f"confirm-{draft.draft_id}-{draft.version}",
-            disabled=True,
-            help="Creating the ticket arrives in the next update.",
-        )
+            type="primary",
+            disabled=not creates,
+            help=None if creates else "Ticket creation isn't configured.",
+        ):
+            with st.spinner("Creating your ticket..."):
+                service.confirm_draft(session_id, draft.draft_id, draft.version)
+            st.rerun()
         if cancel.button("Cancel draft", key=f"cancel-{draft.draft_id}-{draft.version}"):
             service.cancel_draft(session_id, draft.draft_id, draft.version)
             st.rerun()
+
+
+def show_ticket_result(service: ApplicationService, session_id: str, result: TicketResult) -> None:
+    """The latest confirmed draft: a created Ticket, or an unconfirmed one to not resubmit."""
+    with st.container(border=True):
+        if result.status == "created" and result.key and result.url:
+            st.success(f"Ticket {result.key} created")
+            where = "in Jira" if service.ticketing_mode == "jira" else "(mock ticket)"
+            st.markdown(f"[Open {result.key} {where}]({result.url})")
+        else:
+            st.warning(
+                "Ticket not confirmed. SmartDesk sent it but couldn't confirm it was created. "
+                "Please don't submit it again."
+            )
+            if st.button("Check again", key=f"check-{result.reference}"):
+                with st.spinner("Looking for your ticket..."):
+                    service.check_ticket(session_id)
+                st.rerun()
+        st.caption(f"SmartDesk Reference: {result.reference}")
+
+
+def show_status(service: ApplicationService, session_id: str, view: StatusView) -> None:
+    """Ticket status cards (ticket 09): a list to choose from, or one Ticket's details."""
+    if view.retrieved_at is not None:
+        st.caption(f"Checked in Jira at {view.retrieved_at.astimezone():%H:%M}")
+    if view.details is not None:
+        details = view.details
+        with st.container(border=True):
+            st.markdown(f"**{details.key}** · {plain(details.title)}")
+            st.markdown(f"**Status:** {plain(details.status)}  \n{explanation(details)}")
+            st.caption(f"Last updated {details.updated:%d %b %Y}")
+            st.markdown(f"[Open {details.key}]({details.url})")
+            if view.updates is None:
+                st.info("The Support Team's updates couldn't be loaded right now.")
+            elif view.updates:
+                st.markdown("**Updates from the Support Team**")
+                for update in view.updates:
+                    st.markdown(f"- {update.created:%d %b %Y}: {plain(update.text)}")
+            else:
+                st.caption("No updates from the Support Team yet.")
+        return
+    for ticket in view.tickets:
+        with st.container(border=True):
+            info, action = st.columns([4, 1])
+            info.markdown(f"**{ticket.key}** · {plain(ticket.title)}")
+            info.caption(f"{plain(ticket.status)} · updated {ticket.updated:%d %b %Y}")
+            if action.button("View details", key=f"view-{ticket.key}"):
+                with st.spinner(f"Loading {ticket.key}..."):
+                    service.view_ticket(session_id, ticket.key)
+                st.rerun()
+    if view.next_page and st.button("Show more tickets", key=f"more-{len(view.tickets)}"):
+        with st.spinner("Loading more tickets..."):
+            service.more_tickets(session_id)
+        st.rerun()
+
+
+def show_ticketing_mode(service: ApplicationService) -> None:
+    """Always show which ticketing is in use (Owner: never silently mock)."""
+    match service.ticketing_mode:
+        case "jira":
+            st.success("Live Jira: confirmed drafts create real tickets.")
+        case "mock":
+            st.warning("Mock mode: tickets are kept in memory only. No real tickets are created.")
+        case "none":
+            st.info("Ticket creation isn't configured.")
 
 
 def show_sidebar(service: ApplicationService, view: SessionView) -> None:
     with st.sidebar:
         st.markdown("**SmartDesk AI**")
         st.caption("NovaTech IT & HR help desk (fictional company)")
+        show_ticketing_mode(service)
         if st.button("New conversation"):
             st.session_state.session_id = service.new_conversation(st.session_state.session_id)
             st.rerun()
+        if service.ticketing_mode != "none" and st.button("Check my tickets"):
+            with st.spinner("Looking up your tickets..."):
+                service.check_my_tickets(st.session_state.session_id)
+            st.rerun()
         if view.email:
-            st.markdown(f"**Your email:** {view.email}")
+            st.markdown(f"**Your email:** {plain(view.email)}")
 
 
 def main() -> None:
@@ -125,7 +207,7 @@ def main() -> None:
 
     try:
         service = get_service()
-    except (ConfigurationError, IndexUnavailableError) as exc:
+    except (ConfigurationError, IndexUnavailableError, TicketingError) as exc:
         st.error(str(exc))
         st.stop()
 
@@ -145,6 +227,11 @@ def main() -> None:
         show_offer_buttons(service, session_id, len(history))
     if view.draft is not None:
         show_draft_card(service, session_id, view.draft)
+    elif view.ticket_result is not None:
+        show_ticket_result(service, session_id, view.ticket_result)
+    current = view.status_current and view.status_view is not None
+    if current and view.status_view is not None and view.status_view.email == view.email:
+        show_status(service, session_id, view.status_view)
 
     if prompt := st.chat_input("Ask an IT or HR question"):
         with st.chat_message("user"):

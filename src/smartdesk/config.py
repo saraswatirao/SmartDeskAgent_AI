@@ -12,6 +12,8 @@ from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProviderName = Literal["offline", "openai"]
+# "jira" creates real Tickets; "mock" is the labelled in-memory mode. Never switched silently.
+TicketingProviderName = Literal["jira", "mock"]
 
 
 class ConfigurationError(Exception):
@@ -96,6 +98,14 @@ class Settings(BaseSettings):
         default=1, ge=0, le=3, validation_alias="SMARTDESK_CHUNK_OVERLAP_PARAGRAPHS"
     )
     log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
+    # The Creation-Request Ledger (ADR-0004): SQLite under the git-ignored var/ by default.
+    ledger_path: Path = Field(
+        default=Path("var/ledger/creation-requests.sqlite3"),
+        validation_alias="SMARTDESK_LEDGER_PATH",
+    )
+    ticketing_provider: TicketingProviderName = Field(
+        default="jira", validation_alias="SMARTDESK_TICKETING_PROVIDER"
+    )
     jira_base_url: str | None = Field(default=None, validation_alias="SMARTDESK_JIRA_BASE_URL")
     jira_email: str | None = Field(default=None, validation_alias="SMARTDESK_JIRA_EMAIL")
     jira_api_token: SecretStr | None = Field(

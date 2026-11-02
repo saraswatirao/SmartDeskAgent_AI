@@ -54,6 +54,10 @@ class InMemoryTicketing:
         self._clock = datetime(2026, 1, 1, tzinfo=UTC)
         self.created: list[NewTicket] = []  # every create call, for "nothing was created" tests
 
+    @property
+    def project_key(self) -> str:
+        return self._project_key
+
     def _tick(self) -> datetime:
         self._clock += timedelta(seconds=1)
         return self._clock

@@ -56,7 +56,7 @@ class TicketDraft:
 class PendingTicket:
     """A Ticket the Employee asked for, waiting for their email or a short problem description."""
 
-    step: Literal["email", "detail"]
+    step: Literal["email", "detail", "status"]  # status: the email for a Status Check
     request: UnresolvedRequest = field(repr=False)
     asked_at: int = 0  # conversation length when SmartDesk asked, to recognise the direct reply
 
@@ -149,7 +149,17 @@ def clip(text: str, limit: int, *, single_line: bool = False) -> str:
     return cut.rstrip() + "…"
 
 
-ActionKind = Literal["accept_offer", "decline_offer", "edit_draft", "cancel_draft"]
+ActionKind = Literal[
+    "accept_offer",
+    "decline_offer",
+    "edit_draft",
+    "cancel_draft",
+    "confirm_draft",
+    "check_ticket",
+    "check_my_tickets",
+    "view_ticket",
+    "more_tickets",
+]
 
 
 @dataclass(frozen=True)
@@ -163,3 +173,15 @@ class Action:
     draft_id: str = ""
     version: int = 0
     changes: DraftChanges | None = None
+    ticket_key: str = ""  # for "view_ticket"
+
+
+@dataclass(frozen=True)
+class TicketResult:
+    """The outcome of the latest confirmed draft, for the result card (ticket 07)."""
+
+    status: Literal["created", "uncertain"]
+    reference: str  # the SmartDesk Reference
+    title: str = field(repr=False)
+    key: str | None = None  # only when created: success is never shown without a key
+    url: str | None = None

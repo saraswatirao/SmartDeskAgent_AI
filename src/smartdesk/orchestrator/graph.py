@@ -26,10 +26,13 @@ from langgraph.graph.state import CompiledStateGraph
 from smartdesk.answering.engine import AnswerEngine
 from smartdesk.conversation import Turn
 from smartdesk.drafting.flow import DraftingFlow, next_pending
-from smartdesk.drafting.models import Action, PendingTicket, TicketDraft
+from smartdesk.drafting.gate import ConfirmationGate
+from smartdesk.drafting.models import Action, PendingTicket, TicketDraft, TicketResult
 from smartdesk.llm.provider import LLMProvider
 from smartdesk.routing.intents import IntentResult, classify
 from smartdesk.routing.responders import TurnContext, TurnOutcome, responders
+from smartdesk.status.flow import StatusFlow, StatusView
+from smartdesk.ticketing.models import Ticketing
 
 
 class ConversationState(TypedDict):
@@ -39,6 +42,8 @@ class ConversationState(TypedDict):
     employee_email: NotRequired[str | None]
     draft: NotRequired[TicketDraft | None]
     pending: NotRequired[PendingTicket | None]
+    ticket_result: NotRequired[TicketResult | None]  # the latest confirmed draft's outcome
+    status_view: NotRequired[StatusView | None]  # the Ticket list or details last shown
     action: NotRequired[Action | None]  # input only: cleared after every turn
 
 
@@ -58,6 +63,11 @@ CHECKPOINT_TYPES = [
     ("smartdesk.drafting.models", "PendingTicket"),
     ("smartdesk.drafting.models", "DraftChanges"),
     ("smartdesk.drafting.models", "Action"),
+    ("smartdesk.drafting.models", "TicketResult"),
+    ("smartdesk.status.flow", "StatusView"),
+    ("smartdesk.ticketing.models", "TicketSummary"),
+    ("smartdesk.ticketing.models", "TicketDetails"),
+    ("smartdesk.ticketing.models", "EmployeeUpdate"),
 ]
 
 # The classification used when the classifier is skipped (UI actions, pending questions).
@@ -69,7 +79,11 @@ def new_checkpointer() -> InMemorySaver:
 
 
 def build_graph(
-    llm: LLMProvider, checkpointer: InMemorySaver, answers: AnswerEngine | None = None
+    llm: LLMProvider,
+    checkpointer: InMemorySaver,
+    answers: AnswerEngine | None = None,
+    gate: ConfirmationGate | None = None,
+    ticketing: Ticketing | None = None,
 ) -> CompiledStateGraph[Any]:
     builder = StateGraph(ConversationState)
 
@@ -83,8 +97,9 @@ def build_graph(
         builder.add_edge("reply", END)
         return builder.compile(checkpointer=checkpointer)
 
-    drafting = DraftingFlow(llm)
-    routes = {**responders(llm, answers), **drafting.responders()}
+    drafting = DraftingFlow(llm, gate)
+    status = StatusFlow(ticketing, ticketing.project_key if ticketing else "SD")
+    routes = {**responders(llm, answers), **drafting.responders(), **status.responders()}
 
     def context(state: ConversationState, classification: IntentResult) -> TurnContext:
         previous = state.get("outcome")
@@ -96,12 +111,18 @@ def build_graph(
             draft=state.get("draft"),
             pending=state.get("pending"),
             open_offer=previous.escalation_offer if previous else None,
+            shown_draft=previous.shown_draft if previous else None,
+            ticket_result=state.get("ticket_result"),
+            status_view=state.get("status_view"),
         )
 
     def start(state: ConversationState) -> str:
         if state.get("action") is not None:
             return "respond"
-        if drafting.answers_pending_question(context(state, _NO_CLASSIFICATION)):
+        unclassified = context(state, _NO_CLASSIFICATION)
+        if drafting.answers_pending_question(unclassified):
+            return "respond"
+        if status.answers_pending_question(unclassified):
             return "respond"
         return "classify"
 
@@ -117,10 +138,21 @@ def build_graph(
 
     def respond_node(state: ConversationState) -> Update:
         action = state.get("action")
-        if action is not None:
-            outcome = drafting.action(context(state, _NO_CLASSIFICATION), action)
-        elif drafting.answers_pending_question(context(state, _NO_CLASSIFICATION)):
-            outcome = drafting.continue_pending(context(state, _NO_CLASSIFICATION))
+        unclassified = context(state, _NO_CLASSIFICATION)
+        if action is not None and action.kind == "check_my_tickets":
+            outcome = status.check_my_tickets(unclassified)
+        elif action is not None and action.kind == "view_ticket":
+            outcome = status.view_ticket(unclassified, action.ticket_key)
+        elif action is not None and action.kind == "more_tickets":
+            outcome = status.more_tickets(unclassified)
+        elif action is not None:
+            outcome = drafting.action(unclassified, action)
+        elif drafting.answers_pending_question(unclassified):
+            outcome = drafting.continue_pending(unclassified)
+        elif status.answers_pending_question(unclassified):
+            outcome = status.continue_pending(unclassified)
+        elif drafting.wants_check_again(unclassified, state.get("classification")):
+            outcome = drafting.action(unclassified, Action("check_ticket"))
         else:
             classification = state.get("classification") or IntentResult(
                 intent="unclear", search_query="", ticket_topic="none"
@@ -149,4 +181,10 @@ def _session(outcome: TurnOutcome, pending: PendingTicket | None) -> Update:
         update["draft"] = None
     if changes.draft is not None:
         update["draft"] = changes.draft
+    if changes.ticket_result is not None:
+        update["ticket_result"] = changes.ticket_result
+    if changes.clear_status_view:
+        update["status_view"] = None
+    if changes.status_view is not None:
+        update["status_view"] = changes.status_view
     return update

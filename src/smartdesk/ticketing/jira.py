@@ -235,6 +235,10 @@ class JiraTicketing:
         )
         return cls(client, project_key, str(task["id"]), ids)
 
+    @property
+    def project_key(self) -> str:
+        return self._project_key
+
     def close(self) -> None:
         self._client.close()
 

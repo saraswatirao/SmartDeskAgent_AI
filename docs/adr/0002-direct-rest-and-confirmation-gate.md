@@ -22,6 +22,12 @@ IK allows a direct API or an MCP server for ticketing (the FAQ asks for MCP setu
 - The UI's Confirm button and typed confirmation both call the same gate.
 - Repeated clicks or confirmations never create duplicate Tickets; uncertain outcomes follow ADR-0004.
 
+## Implementation note (2026-11-02, ticket 07)
+
+- `drafting/gate.py` holds `ConfirmationGate`, the only caller of `Ticketing.create_ticket`; a suite-wide test gate fails any test that creates a Ticket any other way (AC-C10).
+- Typed confirmation is accepted only right after SmartDesk displayed that exact draft version; otherwise the draft is shown again. A confirmation with a change is an edit.
+- Before dispatch, the attempt claims the draft in the creation ledger (in memory now, SQLite in ticket 08), so double clicks, repeated confirmations and concurrent calls dispatch at most once. An uncertain outcome is looked up once by SmartDesk Reference and otherwise stays locked, never retried (ADR-0004).
+
 ## Consequences
 
 - The confirmation requirement holds even if the LLM misbehaves or is prompt-injected: the create call is unreachable without a recorded confirmation of the current draft.

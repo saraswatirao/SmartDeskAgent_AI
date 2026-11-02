@@ -26,7 +26,8 @@ from smartdesk.llm.provider import LLMProvider
 from smartdesk.routing.intents import CLARIFYING_QUESTION, Intent, IntentResult
 
 if TYPE_CHECKING:  # drafting imports this module, so its types are only named here
-    from smartdesk.drafting.models import PendingTicket, TicketDraft
+    from smartdesk.drafting.models import PendingTicket, TicketDraft, TicketResult
+    from smartdesk.status.flow import StatusView
 
 ESCALATION_OFFER_TEXT = (
     "Would you like me to create a support ticket so the NovaTech IT or HR team can help with this?"
@@ -140,6 +141,13 @@ class TurnOutcome:
     escalation_offer: EscalationOffer | None = None
     changes: "SessionChanges | None" = None  # Session state this turn changed (ticket 06)
     ticket_action: str | None = None  # for logging only, such as "draft_created"
+    shown_draft: tuple[str, int] | None = None  # (draft ID, version) displayed in this turn
+
+    def __post_init__(self) -> None:
+        # Session checkpoints restore tuples as lists; keep the (draft ID, version) comparable.
+        if self.shown_draft is not None:
+            draft_id, version = self.shown_draft
+            object.__setattr__(self, "shown_draft", (draft_id, version))
 
     @property
     def offer_reason(self) -> OfferReason | None:
@@ -157,6 +165,9 @@ class TurnContext:
     draft: "TicketDraft | None" = None  # the active Ticket Draft, if any
     pending: "PendingTicket | None" = None  # a Ticket waiting for the email or a description
     open_offer: EscalationOffer | None = None  # the offer made on the preceding turn
+    shown_draft: tuple[str, int] | None = None  # the draft version the preceding turn displayed
+    ticket_result: "TicketResult | None" = None  # the latest confirmed draft's outcome
+    status_view: "StatusView | None" = None  # the Ticket list or details last shown
 
     @property
     def message(self) -> str:
@@ -172,6 +183,9 @@ class SessionChanges:
     clear_draft: bool = False
     pending: "PendingTicket | None" = None
     clear_pending: bool = False
+    ticket_result: "TicketResult | None" = None
+    status_view: "StatusView | None" = None
+    clear_status_view: bool = False  # e.g. after an email change (D-11)
 
 
 Responder = Callable[[TurnContext], TurnOutcome]

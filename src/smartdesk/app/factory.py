@@ -3,14 +3,19 @@
 from pydantic import SecretStr
 
 from smartdesk.answering.engine import AnswerEngine
-from smartdesk.app.service import ApplicationService
+from smartdesk.app.service import ApplicationService, TicketingMode
 from smartdesk.config import ConfigurationError, OpenAISettings, Settings
+from smartdesk.drafting.ledger import SqliteLedger
 from smartdesk.kb.chunking import ChunkingConfig
 from smartdesk.llm.fake import OfflineLLM
 from smartdesk.llm.openai_client import OpenAIModelClient
 from smartdesk.llm.provider import EmbeddingProvider
 from smartdesk.llm.resilient import ResilientLLM
 from smartdesk.retrieval.index import expectations_for, open_index
+from smartdesk.ticketing.jira import JiraTicketing
+from smartdesk.ticketing.jira_client import JiraClient
+from smartdesk.ticketing.mock import InMemoryTicketing
+from smartdesk.ticketing.models import Ticketing
 
 # Free-text replies are used only for small talk. Company facts come only from grounded
 # Knowledge Base answers (D-08), so these replies must never state them.
@@ -52,6 +57,17 @@ def chunking_config(settings: Settings) -> ChunkingConfig:
     )
 
 
+def build_ticketing(settings: Settings) -> tuple[Ticketing, TicketingMode]:
+    """The configured ticketing adapter. With "jira", missing settings or a failed Jira login
+    stop startup with a clear error; SmartDesk never falls back to the mock by itself."""
+    match settings.ticketing_provider:
+        case "mock":
+            return InMemoryTicketing(), "mock"
+        case "jira":
+            jira = settings.jira()
+            return JiraTicketing.connect(JiraClient(jira), jira.project_key), "jira"
+
+
 def build_service(settings: Settings) -> ApplicationService:
     """Build the service; with a real provider, a missing, stale or incompatible index fails here.
 
@@ -68,4 +84,16 @@ def build_service(settings: Settings) -> ApplicationService:
             )
             retriever = open_index(settings.index_dir, llm, expected, settings.retrieval_top_k)
             answers = AnswerEngine(llm, retriever, min_score=settings.retrieval_min_score)
-            return ApplicationService(llm=llm, answers=answers)
+            try:
+                ticketing, mode = build_ticketing(settings)
+            except Exception:
+                answers.close()  # release the index lock before failing
+                raise
+            # Attempts a previous run left in flight become uncertain, then get one lookup.
+            ledger = SqliteLedger(settings.ledger_path)
+            ledger.recover_after_restart()
+            service = ApplicationService(
+                llm=llm, answers=answers, ticketing=ticketing, ticketing_mode=mode, ledger=ledger
+            )
+            service.reconcile_on_startup()
+            return service

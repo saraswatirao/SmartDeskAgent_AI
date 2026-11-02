@@ -27,6 +27,8 @@ Intent = Literal[
     "email_provided",
     "draft_edit",
     "draft_cancel",
+    "draft_confirm",
+    "status_check",
     "out_of_scope",
     "small_talk",
     "unclear",
@@ -55,8 +57,16 @@ help desk.
   example "it's jane.doe@novatech.example" or "use my other email instead".
 - "draft_edit": a Ticket Draft is waiting for review and the employee asks to change it, for
   example "make it high priority", "change the title" or "add that it started on Monday".
+- "draft_confirm": a Ticket Draft is waiting for review and the employee clearly approves
+  sending it exactly as it is, for example "yes, submit it", "looks good, create the ticket".
+  If they approve and ask for any change in the same message ("yes, but make it urgent"), it
+  is "draft_edit" instead.
 - "draft_cancel": the employee wants to cancel or discard the Ticket Draft or stop creating a
   ticket, for example "cancel that", "never mind, don't raise it".
+- "status_check": the employee asks about their existing support tickets: their status,
+  updates, or whether anyone looked at them (for example "what's the status of my ticket?",
+  "did anyone look at my VPN issue?"). Choosing from a ticket list SmartDesk just showed
+  ("the second one", "SD-4", "show more") is also "status_check".
 - "out_of_scope": a request unrelated to NovaTech IT, HR, onboarding or payroll (for example
   sports scores, the weather, general trivia, coding help or personal advice).
 - "small_talk": a greeting, thanks, goodbye or other pleasantry with no question in it,
@@ -70,7 +80,9 @@ answer the question, and do not add facts, numbers, names, assumptions or new to
 question is already standalone, repeat it. For "personal_request", write instead the general
 self-service question behind the request, for example "How many sick days do I have left?"
 becomes "How do I check my sick leave balance?" and "Reset my VPN password" becomes "How do I
-reset my VPN password?". For other intents, return an empty string.
+reset my VPN password?". For "status_check", the ticket key or topic the employee refers to
+(for example "SD-3" or "VPN issue"), or an empty string. For other intents, return an empty
+string.
 
 "ticket_topic": for "ticket_request" only, what the ticket would be about:
 - "previous_topic": the subject of SmartDesk's previous answer or offer, for example "yes",
@@ -93,9 +105,9 @@ class IntentResult(BaseModel):
 
 DRAFT_PENDING_NOTE = """
 
-A Ticket Draft is currently waiting for the employee's review. Requests to change it are
-"draft_edit" and requests to drop it are "draft_cancel"; unrelated questions keep their own
-intent."""
+A Ticket Draft is currently waiting for the employee's review. Approving it unchanged is
+"draft_confirm", requests to change it are "draft_edit" and requests to drop it are
+"draft_cancel"; unrelated questions keep their own intent."""
 
 
 DETAIL_QUESTION_NOTE = """
