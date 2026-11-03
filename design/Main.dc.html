@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartDesk welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7FB}
+a{color:#3B4BC8}a:hover{color:#2A379A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F6F7FB; min-height: 900px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <aside style="flex: 1 1 240px; max-width: 272px; min-width: 220px; background: #FFFFFF; border-right: 1px solid #E2E8F0; padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; width: 336px; height: 917px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: #3B4BC8; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3"></path><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H4"></path></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 17px; font-weight: 700">SmartDesk</span>
+        <span style="font-size: 12px; color: #475569">NovaTech help desk</span>
+      </div>
+    </div>
+
+    <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; color: #FFFFFF; background: #3B4BC8; border: 0; border-radius: 10px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      New conversation
+    </button>
+
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="#" style="text-decoration: none; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 10px; background: #EEF0FB; color: #2A379A; font-size: 14px; font-weight: 600">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+        Chat
+      </a>
+      <a href="Status.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 10px; color: #334155; font-size: 14px; font-weight: 500">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+        My tickets
+      </a>
+    </nav>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #475569">I can help with</h2>
+      <sc-for list="{{ areas }}" as="area" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #334155">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: #3B4BC8"></span>
+          {{ area }}
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 10px; padding: 12px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 12px; line-height: 1.5; color: #475569">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        <span>I can't see personal records or make changes on company systems.</span>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="height: 64px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #E2E8F0; background: #FFFFFF; flex-wrap: wrap">
+      <span style="font-size: 15px; font-weight: 600">Help desk</span>
+      <span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; background: #DCFCE7; color: #14532D; font-size: 13px; font-weight: 600">
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: #15803D"></span>
+        Live Jira · confirmed drafts create real tickets
+      </span>
+    </header>
+
+    <div style="flex: 1; padding: 56px 32px 32px; display: flex; justify-content: center">
+      <div style="width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 32px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Hi, how can I help today?</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #475569; max-width: 640px">Instant answers to your IT and HR questions, straight from official company guides. Still stuck? Raise a ticket in seconds.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="4">
+            <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 36px; height: 36px; border-radius: 10px; background: #EEF0FB; display: flex; align-items: center; justify-content: center">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B4BC8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ cat.icon }}"></path></svg>
+                </span>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <h2 style="margin: 0; font-size: 15px; font-weight: 600">{{ cat.title }}</h2>
+                  <span style="font-size: 13px; color: #475569">{{ cat.hint }}</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <sc-for list="{{ cat.questions }}" as="q" hint-placeholder-count="2">
+                  <button type="button" style="font-family: inherit; text-align: left; font-size: 14px; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; min-height: 44px; padding: 10px 14px; cursor: pointer">{{ q }}</button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border-radius: 16px; background: #EEF0FB">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 15px; font-weight: 600; color: #1E2A78">Waiting on a ticket?</span>
+            <span style="font-size: 14px; color: #334155">See its status and the Support Team's latest updates.</span>
+          </div>
+          <a href="Status.dc.html" style="text-decoration: none; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 10px; background: #FFFFFF; border: 1px solid #C7CDF2; color: #2A379A; font-size: 14px; font-weight: 600">Check my tickets</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding: 16px 32px 28px; display: flex; justify-content: center">
+      <form style="width: 100%; max-width: 860px; display: flex; gap: 10px; align-items: center; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 14px; padding: 8px 8px 8px 16px; box-sizing: border-box">
+        <label for="composer" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your message</label>
+        <input id="composer" type="text" placeholder="Ask an IT or HR question" style="flex: 1; min-width: 0; border: 0; outline: none; font-family: inherit; font-size: 15px; color: #0F172A; height: 44px; background: transparent">
+        <button type="button" aria-label="Send" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #3B4BC8; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </form>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      areas: ['IT support', 'HR policies', 'Onboarding', 'Payroll & compensation'],
+      categories: [
+        { title: 'IT support', hint: 'Passwords, VPN, devices, access', icon: 'M4 5h16v11H4zM8 20h8M12 16v4', questions: ['My account is locked. How do I unlock it?', 'How do I connect to the VPN?'] },
+        { title: 'HR policies', hint: 'Leave, hybrid working, policies', icon: 'M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0', questions: ['How do I request time off?', "What's the work-from-home policy?"] },
+        { title: 'Onboarding', hint: 'First days, equipment, accounts', icon: 'M12 3l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 17l8 4 8-4', questions: ['What should I complete in my first week?', 'When do I get my laptop?'] },
+        { title: 'Payroll & compensation', hint: 'Payday, payslips, reimbursements', icon: 'M3 7h18v10H3zM7 12h.01M17 12h.01M12 10v4', questions: ['How do I submit an expense claim?', 'Where can I download my payslip or tax form?'] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

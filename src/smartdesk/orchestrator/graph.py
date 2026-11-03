@@ -18,6 +18,7 @@ Without an answer engine (offline development mode) the graph has a single reply
 import operator
 from typing import Annotated, Any, NotRequired, TypedDict
 
+from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
@@ -29,6 +30,14 @@ from smartdesk.drafting.flow import DraftingFlow, next_pending
 from smartdesk.drafting.gate import ConfirmationGate
 from smartdesk.drafting.models import Action, PendingTicket, TicketDraft, TicketResult
 from smartdesk.llm.provider import LLMProvider
+from smartdesk.orchestrator.progress import (
+    DRAFTING,
+    LOOKING_UP,
+    UNDERSTANDING,
+    report,
+    stage_for_action,
+    stage_for_intent,
+)
 from smartdesk.routing.intents import IntentResult, classify
 from smartdesk.routing.responders import TurnContext, TurnOutcome, responders
 from smartdesk.status.flow import StatusFlow, StatusView
@@ -126,7 +135,8 @@ def build_graph(
             return "respond"
         return "classify"
 
-    def classify_node(state: ConversationState) -> Update:
+    def classify_node(state: ConversationState, config: RunnableConfig) -> Update:
+        report(_progress(config), UNDERSTANDING)
         pending = state.get("pending")
         classification = classify(
             llm,
@@ -136,9 +146,19 @@ def build_graph(
         )
         return {"classification": classification}
 
-    def respond_node(state: ConversationState) -> Update:
+    def respond_node(state: ConversationState, config: RunnableConfig) -> Update:
         action = state.get("action")
         unclassified = context(state, _NO_CLASSIFICATION)
+        progress = _progress(config)
+        if action is not None:
+            report(progress, _drafting_only_if_written(stage_for_action(action), state))
+        elif drafting.answers_pending_question(unclassified):
+            report(progress, DRAFTING)  # the reply carries the email: the draft is written now
+        elif status.answers_pending_question(unclassified):
+            report(progress, LOOKING_UP)
+        elif (classified := state.get("classification")) is not None:
+            stage = stage_for_intent(classified.intent)
+            report(progress, _drafting_only_if_written(stage, state))
         if action is not None and action.kind == "check_my_tickets":
             outcome = status.check_my_tickets(unclassified)
         elif action is not None and action.kind == "view_ticket":
@@ -188,3 +208,16 @@ def _session(outcome: TurnOutcome, pending: PendingTicket | None) -> Update:
     if changes.status_view is not None:
         update["status_view"] = changes.status_view
     return update
+
+
+def _drafting_only_if_written(stage: str | None, state: ConversationState) -> str | None:
+    """Accepting the offer or asking for a ticket writes a draft only once the email is known
+    and no draft is open; otherwise SmartDesk just asks or shows the open draft."""
+    if stage == DRAFTING and (not state.get("employee_email") or state.get("draft") is not None):
+        return None
+    return stage
+
+
+def _progress(config: RunnableConfig) -> object:
+    """The UI's optional progress callback, passed in the run's config (ticket 35)."""
+    return (config.get("configurable") or {}).get("progress")

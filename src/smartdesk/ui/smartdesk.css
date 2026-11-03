@@ -1,0 +1,366 @@
+/* SmartDesk stylesheet (ticket 35), matching the approved design canvas.
+   Loaded by smartdesk.ui.theme. Rules:
+   - our own markup uses only `sd-*` classes (smartdesk.ui.components);
+   - Streamlit widgets are styled only through keyed containers (`st.container(key="sd-x")`
+     and `st.button(key="sd-x")` give the class `st-key-sd-x`, a public Streamlit feature);
+   - the ONLY Streamlit structure touched is the top-level class names in the "Streamlit
+     hooks" section below, plus the composer's box, text and send button inside its keyed
+     `st-key-sd-composer` (Streamlit has no option for them; if its markup changes, the
+     composer just falls back to the theme's look); no data-testid or generated class names;
+   - the sidebar is fixed at the design's 272 px (Streamlit sets its width inline);
+   - colours live in the custom properties; text meets WCAG AA; targets are 44 px. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --sd-accent: #3B4BC8;
+  --sd-accent-dark: #2A379A;
+  --sd-accent-ink: #1E2A78;
+  --sd-accent-soft: #EEF0FB;
+  --sd-accent-wash: #F5F6FD;
+  --sd-accent-line: #C7CDF2;
+  --sd-accent-edge: #DDE1F7;
+  --sd-ink: #0F172A;
+  --sd-ink-2: #1E293B;
+  --sd-ink-3: #334155;
+  --sd-muted: #475569;
+  --sd-faint: #64748B;
+  --sd-line: #E2E8F0;
+  --sd-line-strong: #CBD5E1;
+  --sd-surface: #FFFFFF;
+  --sd-surface-2: #F8FAFC;
+  --sd-ground: #F6F7FB;
+  --sd-gutter: 32px;
+}
+
+/* --- Streamlit hooks (top-level class names only) --------------------------------------- */
+.stApp { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--sd-ground); }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp button, .stApp input, .stApp textarea { font-family: inherit; }
+.stAppHeader { background: transparent; }
+.stMainBlockContainer { padding: 0; max-width: none; }  /* the composer area is in the flow below */
+.stChatInput { max-width: 860px; margin: 0 auto; }
+/* The design's 272 px while expanded; once collapsed (Streamlit's own data-collapsed state)
+   Streamlit's sizing applies again, so the main area reclaims the space. */
+.stSidebar:not([data-collapsed="true"]) { width: 272px !important; min-width: 272px !important;
+  max-width: 272px !important; }
+.stSidebar { border-right: 1px solid var(--sd-line); }
+
+/* --- icons (CSS masks: they take the text colour) ---------------------------------------- */
+.sd-icon { display: inline-block; flex: none; width: 18px; height: 18px; background-color: currentColor;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain; }
+.sd-icon-headset { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3'/%3E%3Cpath d='M4 12v4a2 2 0 0 0 2 2h1v-6H4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3'/%3E%3Cpath d='M4 12v4a2 2 0 0 0 2 2h1v-6H4'/%3E%3C/svg%3E"); }
+.sd-icon-chat { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E"); }
+.sd-icon-list, .st-key-sd-nav-tickets button::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h10'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h10'/%3E%3C/svg%3E"); }
+.sd-icon-lock { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.sd-icon-it { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H4zM8 20h8M12 16v4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H4zM8 20h8M12 16v4'/%3E%3C/svg%3E"); }
+.sd-icon-hr { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+.sd-icon-onboarding { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 17l8 4 8-4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 17l8 4 8-4'/%3E%3C/svg%3E"); }
+.sd-icon-payroll { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18v10H3zM7 12h.01M17 12h.01M12 10v4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18v10H3zM7 12h.01M17 12h.01M12 10v4'/%3E%3C/svg%3E"); }
+.sd-icon-doc { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l3 3v15H6z'/%3E%3Cpath d='M9 12h6M9 16h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l3 3v15H6z'/%3E%3Cpath d='M9 12h6M9 16h4'/%3E%3C/svg%3E"); }
+.sd-icon-info { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E"); }
+.sd-icon-check { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12l3 3 5-6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12l3 3 5-6'/%3E%3C/svg%3E"); }
+.sd-icon-warning { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 16H3z'/%3E%3Cpath d='M12 10v4M12 17h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 16H3z'/%3E%3Cpath d='M12 10v4M12 17h.01'/%3E%3C/svg%3E"); }
+
+.sd-icon-plus, .st-key-sd-new button::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+.sd-icon-arrow, .st-key-sd-composer button::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
+
+/* --- page frame ----------------------------------------------------------------------------- */
+.sd-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 64px; box-sizing: border-box; padding: 12px 72px 12px var(--sd-gutter);
+  background: var(--sd-surface); border-bottom: 1px solid var(--sd-line); }
+.sd-header-title { font-size: 15px; font-weight: 600; color: var(--sd-ink); }
+.sd-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px;
+  border-radius: 15px; font-size: 13px; font-weight: 600; }
+.sd-dot { width: 8px; height: 8px; border-radius: 4px; background: currentColor; }
+.sd-badge-live { background: #DCFCE7; color: #14532D; }
+.sd-badge-live .sd-dot { background: #15803D; }
+.sd-badge-mock { background: #FEF3C7; color: #78350F; }
+.sd-badge-off { background: #F1F5F9; color: var(--sd-ink-3); }
+.st-key-sd-welcome-page { padding: 0 var(--sd-gutter); }
+
+/* --- sidebar -------------------------------------------------------------------------------- */
+/* Top group and bottom note: the keyed column is as tall as the sidebar's content area. */
+.st-key-sd-side { min-height: calc(100vh - 172px); justify-content: space-between; }
+.st-key-sd-side-top { gap: 28px; }
+.st-key-sd-nav { gap: 4px; }
+.sd-brand { display: flex; align-items: center; gap: 12px; margin: 0; }
+.sd-brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--sd-accent); color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center; flex: none; }
+.sd-brand-mark .sd-icon { width: 22px; height: 22px; }
+.sd-brand-text { display: flex; flex-direction: column; gap: 2px; }
+.sd-brand-name { font-size: 17px; font-weight: 700; color: var(--sd-ink); }
+.sd-brand-sub { font-size: 12px; color: var(--sd-muted); }
+.sd-label { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--sd-muted); }
+.sd-areas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sd-area { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--sd-ink-3); }
+.sd-area::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--sd-accent); }
+.sd-email { margin: 0; font-size: 14px; color: var(--sd-ink-2); overflow-wrap: anywhere; }
+.sd-note { display: flex; gap: 10px; padding: 12px; border-radius: 10px; background: var(--sd-surface-2);
+  border: 1px solid var(--sd-line); font-size: 12px; line-height: 1.5; color: var(--sd-muted); }
+.sd-note .sd-icon { width: 16px; height: 16px; margin-top: 2px; }
+.sd-nav-current { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px;
+  border-radius: 10px; background: var(--sd-accent-soft); color: var(--sd-accent-dark); font-size: 14px;
+  font-weight: 600; }
+.st-key-sd-new button { min-height: 44px; gap: 8px; }
+.st-key-sd-new button p { font-size: 14px; font-weight: 600; }
+.st-key-sd-new button::before, .st-key-sd-nav-tickets button::before { content: ""; flex: none;
+  background-color: currentColor; -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.st-key-sd-new button::before { width: 16px; height: 16px; }
+.st-key-sd-nav-tickets button::before { width: 18px; height: 18px; }
+.st-key-sd-nav-tickets button { justify-content: flex-start; gap: 10px; min-height: 44px; padding: 0 12px;
+  border: 0; background: transparent; color: var(--sd-ink-3); }
+.st-key-sd-nav-tickets button p { font-size: 14px; font-weight: 500; }
+.st-key-sd-nav-tickets button:hover { background: var(--sd-surface-2); color: var(--sd-accent-dark); }
+.st-key-sd-nav-tickets button * { justify-content: flex-start; }
+
+/* --- welcome -------------------------------------------------------------------------------- */
+/* Design: 56 px top, 32 px gaps. Slightly tighter so the header stays in view at 1440x900. */
+.st-key-sd-welcome { max-width: 860px; margin: 0 auto; padding-top: 24px; gap: 28px; }
+.sd-hero h1 { margin: 0 0 10px; padding: 0; font-size: 34px; line-height: 1.2; font-weight: 700;
+  letter-spacing: -0.02em; color: var(--sd-ink); }
+.sd-hero p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--sd-muted); max-width: 640px; }
+.st-key-sd-cats { gap: 16px; }
+[class*="st-key-sd-cat-"] { background: var(--sd-surface); border: 1px solid var(--sd-line); border-radius: 16px;
+  padding: 20px; gap: 8px; box-sizing: border-box; height: 100%; }
+.sd-cat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.sd-cat-head > div { display: flex; flex-direction: column; gap: 2px; }
+.sd-cat-head h2 { margin: 0; padding: 0; font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--sd-ink); }
+.sd-cat-head > div > span { font-size: 13px; line-height: 1.35; color: var(--sd-muted); }
+.sd-cat-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--sd-accent-soft);
+  color: var(--sd-accent); display: flex; align-items: center; justify-content: center; flex: none; }
+[class*="st-key-sd-q-"] button { justify-content: flex-start; min-height: 44px; padding: 10px 14px;
+  background: var(--sd-surface-2); border: 1px solid var(--sd-line); color: var(--sd-ink-2); font-weight: 400; }
+[class*="st-key-sd-q-"] button * { justify-content: flex-start; text-align: left; font-size: 14px; }
+[class*="st-key-sd-q-"] button:hover { border-color: var(--sd-accent-line); background: var(--sd-accent-wash);
+  color: var(--sd-accent-ink); }
+.st-key-sd-strip { background: var(--sd-accent-soft); border-radius: 16px; padding: 18px 20px; }
+.sd-strip-text { display: flex; flex-direction: column; gap: 4px; }
+.sd-strip-text strong { font-size: 15px; font-weight: 600; color: var(--sd-accent-ink); }
+.sd-strip-text span { font-size: 14px; color: var(--sd-ink-3); }
+.st-key-sd-strip-tickets button, .st-key-sd-refresh button { min-height: 44px; padding: 0 18px;
+  background: var(--sd-surface); border: 1px solid var(--sd-accent-line); color: var(--sd-accent-dark); }
+.st-key-sd-strip-tickets button p, .st-key-sd-refresh button p { font-size: 14px; font-weight: 600; }
+.st-key-sd-strip-tickets button:hover, .st-key-sd-refresh button:hover { border-color: var(--sd-accent);
+  color: var(--sd-accent-dark); background: var(--sd-accent-wash); }
+
+/* --- composer (design: 14 px box, #CBD5E1 border, 44 px indigo send button) ------------------ */
+.st-key-sd-composer .stChatInput > div { border: 1px solid var(--sd-line-strong); border-radius: 14px;
+  background: var(--sd-surface); padding: 8px 8px 8px 16px; }
+.st-key-sd-composer .stChatInput > div:focus-within { border-color: var(--sd-accent); }
+.st-key-sd-composer textarea { font-size: 15px; color: var(--sd-ink); }
+.st-key-sd-composer button { width: 44px; height: 44px; border-radius: 10px; background: var(--sd-accent);
+  color: #FFFFFF; }
+.st-key-sd-composer button:hover { background: var(--sd-accent-dark); color: #FFFFFF; }
+.st-key-sd-composer button svg { display: none; }
+.st-key-sd-composer button::after { content: ""; width: 18px; height: 18px; background-color: currentColor;
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+/* --- conversation (design/Conversation.dc.html) --------------------------------------------
+   After the welcome, the chat column and the workspace fill the window under the 64 px header
+   and scroll on their own, so the header and its ticketing badge never scroll away. */
+/* min/max rather than height: Streamlit sets its own height on containers. The split sits
+   1rem (Streamlit's block gap) higher so the panels meet the header's border. */
+.st-key-sd-split { margin-top: -1rem; }
+.st-key-sd-chat { min-height: calc(100vh - 64px); max-height: calc(100vh - 64px); box-sizing: border-box;
+  padding: 32px; gap: 16px; }
+/* The messages scroll inside the chat column, sized to it: the window less the header (64),
+   our padding (2 x 32), gap (16) and composer (62). Streamlit gives the list a fixed height (on
+   the element holding it) so it keeps the newest message in view; we resize that element. */
+.st-key-sd-chat { --sd-thread-h: calc(100vh - 64px - 64px - 16px - 62px); }
+div:has(> .st-key-sd-thread) { height: var(--sd-thread-h); min-height: var(--sd-thread-h);
+  max-height: var(--sd-thread-h); }
+.st-key-sd-thread { gap: 22px; padding-right: 4px; }
+.st-key-sd-chat .stChatInput { max-width: none; margin: 0; }
+[class*="st-key-sd-msg-employee-"] { align-self: flex-end; width: auto; max-width: 72%; flex: none;
+  background: var(--sd-accent); border-radius: 16px 16px 4px 16px; padding: 12px 16px; }
+[class*="st-key-sd-msg-employee-"] p, [class*="st-key-sd-msg-employee-"] a { color: #FFFFFF;
+  font-size: 15px; line-height: 1.55; }
+[class*="st-key-sd-msg-assistant-"] { position: relative; flex: none; margin-left: 44px;
+  max-width: calc(86% - 44px); background: var(--sd-surface); border: 1px solid var(--sd-line);
+  border-radius: 4px 16px 16px 16px; padding: 16px 18px; gap: 12px; }
+[class*="st-key-sd-msg-assistant-"] p, [class*="st-key-sd-msg-assistant-"] li { font-size: 15px;
+  line-height: 1.6; color: var(--sd-ink); }
+[class*="st-key-sd-msg-assistant-"]::before { content: ""; position: absolute; left: -44px; top: 0;
+  width: 32px; height: 32px; border-radius: 10px; background: var(--sd-accent-soft)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233B4BC8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3'/%3E%3Cpath d='M4 12v4a2 2 0 0 0 2 2h1v-6H4'/%3E%3C/svg%3E")
+  center no-repeat; }
+.sd-sources { border-top: 1px solid var(--sd-line); padding-top: 10px; }
+.sd-sources summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--sd-accent-dark); }
+.sd-source { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px;
+  border-radius: 10px; background: var(--sd-surface-2); border: 1px solid var(--sd-line); font-size: 13px;
+  color: var(--sd-ink-2); }
+.sd-source b { flex: none; font-size: 12px; font-weight: 600; color: var(--sd-accent-dark);
+  background: var(--sd-accent-soft); border-radius: 6px; padding: 3px 8px; }
+.st-key-sd-offer { background: var(--sd-accent-wash); border: 1px solid var(--sd-accent-edge);
+  border-radius: 12px; padding: 14px; gap: 10px; }
+.sd-offer-text { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--sd-accent-ink); }
+.st-key-sd-offer-yes button, .st-key-sd-offer-no button { min-height: 44px; padding: 0 18px; }
+.st-key-sd-offer-yes button p, .st-key-sd-offer-no button p { font-size: 14px; font-weight: 600; }
+.st-key-sd-offer-no button { background: var(--sd-surface); border: 1px solid var(--sd-line-strong);
+  color: var(--sd-ink-3); }
+.st-key-sd-offer-no button:hover { border-color: var(--sd-accent); color: var(--sd-accent-dark); }
+
+/* Live progress: only the steps that have really started; the last one is in progress. */
+.sd-progress-row { display: flex; gap: 12px; max-width: 86%; }
+.sd-avatar { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--sd-accent-soft); }
+.sd-progress { list-style: none; margin: 0; min-width: 300px; box-sizing: border-box; padding: 14px 16px;
+  background: var(--sd-surface); border: 1px solid var(--sd-line); border-radius: 12px;
+  display: flex; flex-direction: column; gap: 10px; }
+.sd-step { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; }
+.sd-step-ring { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px;
+  border: 2px solid var(--sd-line-strong); background: var(--sd-surface); }
+.sd-step-done { color: var(--sd-muted); }
+.sd-step-done .sd-step-ring { border-color: #15803D; background: #15803D; }
+.sd-step-active { color: var(--sd-ink); }
+.sd-step-active .sd-step-ring { border-color: var(--sd-accent); animation: sd-pulse 1.4s ease-in-out infinite; }
+@keyframes sd-pulse { 50% { box-shadow: 0 0 0 4px var(--sd-accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .sd-step-active .sd-step-ring { animation: none; } }
+
+/* --- workspace (a full-height panel beside the chat) ----------------------------------------- */
+.st-key-sd-workspace { min-height: calc(100vh - 64px); max-height: calc(100vh - 64px); overflow-y: auto; box-sizing: border-box; padding: 24px;
+  gap: 16px; background: var(--sd-surface); border-left: 1px solid var(--sd-line); }
+.st-key-sd-workspace .sd-label { margin: 0; font-size: 12px; }
+.sd-empty { border: 1px dashed var(--sd-line-strong); border-radius: 14px; padding: 24px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sd-empty .sd-icon { width: 28px; height: 28px; color: var(--sd-faint); }
+.sd-empty strong { font-size: 14px; font-weight: 600; color: var(--sd-ink-2); }
+.sd-empty span { font-size: 13px; line-height: 1.5; color: var(--sd-muted); }
+.sd-muted { margin: 0; font-size: 12px; color: var(--sd-muted); }
+/* --- draft card (design/Draft.dc.html) ------------------------------------------------------ */
+.st-key-sd-draft-card { border: 1px solid var(--sd-accent-line); border-radius: 16px; overflow: hidden;
+  background: var(--sd-surface); }
+.sd-draft-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 14px 18px; background: var(--sd-accent-wash); border-bottom: 1px solid var(--sd-accent-edge);
+  font-size: 13px; font-weight: 600; color: var(--sd-accent-ink); }
+.sd-version { font-size: 12px; font-weight: 600; color: var(--sd-accent-dark); background: var(--sd-surface);
+  border: 1px solid var(--sd-accent-line); border-radius: 6px; padding: 2px 8px; }
+.sd-draft-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.sd-draft-title { margin: 0; padding: 0; font-size: 17px; line-height: 1.35; font-weight: 600;
+  color: var(--sd-ink); overflow-wrap: anywhere; }
+.sd-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-tag, .sd-tag-high { font-size: 12px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.sd-tag { color: var(--sd-accent-ink); background: var(--sd-accent-soft); }
+.sd-tag-high { color: #7C2D12; background: #FFEDD5; }
+.sd-field { display: flex; flex-direction: column; gap: 4px; }
+.sd-field span { font-size: 12px; color: var(--sd-muted); }
+.sd-field p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--sd-ink-2); white-space: pre-line;
+  overflow-wrap: anywhere; }
+.sd-unsent { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; color: var(--sd-muted); }
+.sd-unsent .sd-icon { width: 14px; height: 14px; }
+.st-key-sd-draft-actions { padding: 14px 18px; border-top: 1px solid var(--sd-line); flex-wrap: wrap; }
+[class*="st-key-sd-confirm-"] { flex: 1 1 160px; }
+[class*="st-key-sd-confirm-"] button, [class*="st-key-sd-edit-"] button,
+[class*="st-key-sd-cancel-"] button { min-height: 44px; padding: 0 16px; }
+[class*="st-key-sd-confirm-"] button p, [class*="st-key-sd-edit-"] button p { font-size: 14px; font-weight: 600; }
+[class*="st-key-sd-edit-"] button { background: var(--sd-surface); border: 1px solid var(--sd-line-strong);
+  color: var(--sd-ink-2); }
+[class*="st-key-sd-cancel-"] button { background: var(--sd-surface); border: 1px solid var(--sd-line);
+  color: var(--sd-muted); }
+[class*="st-key-sd-cancel-"] button p { font-size: 14px; font-weight: 500; }
+[class*="st-key-sd-edit-"] button:hover, [class*="st-key-sd-cancel-"] button:hover {
+  border-color: var(--sd-accent); color: var(--sd-accent-dark); }
+
+/* --- edit dialog: Streamlit's small dialog (500 px; design 560) -------------------------------
+   The white box is the element holding the dialog section (the design's surface, 18 px). */
+.stDialog div:has(> section[role="dialog"]) { background: var(--sd-surface); border-radius: 18px; }
+.stDialog h2 { font-size: 18px; font-weight: 700; color: var(--sd-ink); }
+.sd-dialog-sub { margin: -8px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--sd-line);
+  font-size: 13px; color: var(--sd-muted); }
+.st-key-sd-dialog label p { font-size: 13px; font-weight: 600; color: var(--sd-ink-3); }
+.st-key-sd-dialog input, .st-key-sd-dialog textarea { font-size: 14px; }
+.st-key-sd-dlg-actions { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--sd-line); }
+.st-key-sd-dlg-cancel button, .st-key-sd-dlg-save button { min-height: 44px; padding: 0 18px; }
+.st-key-sd-dlg-cancel button p, .st-key-sd-dlg-save button p { font-size: 14px; font-weight: 600; }
+.st-key-sd-dlg-cancel button { background: var(--sd-surface); border: 1px solid var(--sd-line-strong);
+  color: var(--sd-ink-3); }
+
+/* --- result cards (design/Status.dc.html) ------------------------------------------------- */
+.st-key-sd-result-created, .st-key-sd-result-uncertain { border-radius: 16px; padding: 16px 18px; gap: 10px; }
+.st-key-sd-result-created { background: #F0FDF4; border: 1px solid #BBF7D0; }
+.st-key-sd-result-uncertain { background: #FFFBEB; border: 1px solid #FDE68A; }
+.sd-result-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 600; }
+.sd-result-title .sd-icon { width: 20px; height: 20px; }
+.st-key-sd-result-created .sd-result-title { color: #14532D; }
+.st-key-sd-result-created .sd-result-title .sd-icon { color: #15803D; }
+.st-key-sd-result-uncertain .sd-result-title { color: #78350F; }
+.sd-result-text { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sd-ink-2); }
+.sd-result-ref { margin: 0; font-size: 13px; color: #166534; }
+.st-key-sd-result-uncertain .sd-result-ref { color: #78350F; }
+.st-key-sd-result-created a { min-height: 40px; padding: 0 14px; background: var(--sd-surface);
+  border: 1px solid #BBF7D0; color: #14532D; }
+.st-key-sd-result-created a p { font-size: 13px; font-weight: 600; }
+[class*="st-key-sd-check-"] button { min-height: 40px; padding: 0 14px; background: var(--sd-surface);
+  border: 1px solid #FDE68A; color: #78350F; }
+[class*="st-key-sd-check-"] button p { font-size: 13px; font-weight: 600; }
+
+/* --- ticket list --------------------------------------------------------------------------- */
+.sd-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sd-section-head .sd-label { margin: 0; }
+.st-key-sd-ticket-list { gap: 8px; }
+[class*="st-key-sd-ticket-row-"], [class*="st-key-sd-ticket-on-"] { gap: 12px; padding: 12px 14px;
+  border-radius: 12px; border: 1px solid var(--sd-line); background: var(--sd-surface); flex-wrap: nowrap; }
+[class*="st-key-sd-ticket-on-"] { border-color: var(--sd-accent); background: var(--sd-accent-wash); }
+.sd-row-title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--sd-ink); overflow-wrap: anywhere; }
+.sd-row-meta { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;
+  color: var(--sd-muted); }
+.sd-key { color: var(--sd-accent-dark); font-weight: 600; font-size: 13px; }
+.sd-row-title .sd-key { font-size: 14px; }
+[class*="st-key-sd-view-"] button { min-height: 40px; padding: 0 14px; background: var(--sd-surface);
+  border: 1px solid var(--sd-line-strong); color: var(--sd-ink-2); }
+[class*="st-key-sd-view-"] button p { font-size: 13px; font-weight: 600; }
+[class*="st-key-sd-more-"] button { min-height: 44px; background: var(--sd-surface-2);
+  border: 1px solid var(--sd-line); color: var(--sd-ink-3); }
+[class*="st-key-sd-more-"] button p { font-size: 14px; font-weight: 600; }
+[class*="st-key-sd-view-"] button:hover, [class*="st-key-sd-more-"] button:hover {
+  border-color: var(--sd-accent); color: var(--sd-accent-dark); }
+.sd-pill { flex: none; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.sd-pill-todo { color: var(--sd-ink-2); background: #E2E8F0; }
+.sd-pill-progress { color: #312E81; background: #C7D2FE; }
+.sd-pill-review { color: #7C2D12; background: #FED7AA; }
+.sd-pill-done { color: #14532D; background: #BBF7D0; }
+
+/* --- ticket details ------------------------------------------------------------------------ */
+.st-key-sd-details { border: 1px solid var(--sd-line); border-radius: 16px; padding: 18px; }
+.sd-details-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.sd-details-title { margin: 0; padding: 0; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--sd-ink);
+  overflow-wrap: anywhere; }
+.sd-status-box { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px;
+  background: #EEF2FF; font-size: 13px; line-height: 1.5; color: var(--sd-ink-2); margin-bottom: 14px; }
+.sd-updates .sd-label { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.04em; }
+.sd-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sd-timeline li { position: relative; margin: 0; padding-left: 22px; }
+.sd-timeline li::before { content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px;
+  border-radius: 5px; background: var(--sd-accent); }
+.sd-timeline p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--sd-ink); overflow-wrap: anywhere; }
+.sd-link { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--sd-accent); }
+.sd-link:hover { color: var(--sd-accent-dark); }
+
+/* --- loading, empty and error notices -------------------------------------------------------- */
+.sd-notice { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px;
+  border: 1px solid var(--sd-line); background: var(--sd-surface-2); }
+.sd-notice > div { display: flex; flex-direction: column; gap: 4px; }
+.sd-notice strong { font-size: 14px; font-weight: 600; color: var(--sd-ink-2); }
+.sd-notice span { font-size: 13px; line-height: 1.5; color: var(--sd-muted); }
+.sd-notice-error { background: #FEF2F2; border-color: #FECACA; }
+.sd-notice-error strong { color: #7F1D1D; }
+.sd-notice-loading { background: var(--sd-accent-wash); border-color: var(--sd-accent-edge); }
+.sd-spinner { flex: none; width: 18px; height: 18px; margin-top: 1px; box-sizing: border-box; border-radius: 9px;
+  border: 2px solid var(--sd-accent-line); border-top-color: var(--sd-accent); animation: sd-spin 0.9s linear infinite; }
+@keyframes sd-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sd-spinner { animation: none; } }
+.st-key-sd-stale { gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--sd-line);
+  background: var(--sd-surface-2); }
+
+/* --- narrow windows: messages use the full width ------------------------------------------- */
+@media (max-width: 640px) {
+  .st-key-sd-chat, .st-key-sd-workspace { min-height: 0; max-height: none; padding: 16px; }
+  .st-key-sd-chat { --sd-thread-h: 60vh; }
+  .st-key-sd-workspace { border-left: 0; border-top: 1px solid var(--sd-line); }
+  [class*="st-key-sd-msg-employee-"] { max-width: 88%; }
+  [class*="st-key-sd-msg-assistant-"] { margin-left: 0; max-width: 100%; }
+  [class*="st-key-sd-msg-assistant-"]::before { display: none; }
+  .sd-hero h1 { font-size: 28px; }
+}

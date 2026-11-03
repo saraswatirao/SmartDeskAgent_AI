@@ -1,0 +1,24 @@
+# SmartDesk UI theme (ticket 35): the NovaTech palette from the approved design.
+# Colours, corners and borders come from Streamlit's own theme options, so most of the look
+# needs no custom CSS. Text and accent colours meet WCAG AA contrast on their backgrounds.
+
+[theme]
+base = "light"
+primaryColor = "#3B4BC8"
+backgroundColor = "#F6F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#CBD5E1"  # inputs and secondary buttons (design); cards use #E2E8F0 in CSS
+showWidgetBorder = true
+baseRadius = "10px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F8FAFC"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

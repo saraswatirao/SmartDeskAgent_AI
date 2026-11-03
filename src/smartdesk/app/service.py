@@ -11,6 +11,9 @@ so an action on an outdated draft is refused. `session_view` gives the UI what t
 
 import time
 import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any, Literal
 
 from langchain_core.runnables import RunnableConfig
@@ -18,7 +21,7 @@ from pydantic import BaseModel
 
 from smartdesk.answering.engine import AnswerEngine
 from smartdesk.conversation import Citation, Turn
-from smartdesk.drafting.gate import ConfirmationGate, CreationLedger, InMemoryLedger
+from smartdesk.drafting.gate import ConfirmationGate, CreationLedger, GateResult, InMemoryLedger
 from smartdesk.drafting.models import (
     Action,
     DraftChanges,
@@ -28,13 +31,19 @@ from smartdesk.drafting.models import (
 )
 from smartdesk.llm.provider import LLMProvider
 from smartdesk.observability.logging import log_event
+from smartdesk.orchestrator import progress as stages
 from smartdesk.orchestrator.graph import build_graph, new_checkpointer
+from smartdesk.orchestrator.progress import report
 from smartdesk.routing.responders import EscalationOffer, TurnOutcome
 from smartdesk.status.flow import StatusView
 from smartdesk.ticketing.models import Category, Priority, Ticketing
 
 # Which ticketing the service uses, shown in the UI: never switched silently.
 TicketingMode = Literal["jira", "mock", "none"]
+
+# The UI's progress callback for the call being made (ticket 35). A context variable keeps one
+# Employee's callback away from another's, because the service is shared between Sessions.
+_PROGRESS: ContextVar[Callable[[str], None] | None] = ContextVar("smartdesk_progress", default=None)
 
 
 class Reply(BaseModel):
@@ -75,7 +84,7 @@ class ApplicationService:
         # The only path to Ticket creation: the confirmation gate (ADR-0002).
         self._ticketing = ticketing
         gate = (
-            ConfirmationGate(
+            _ReportingGate(
                 ticketing, ledger or InMemoryLedger(), recheck_wait_seconds=recheck_wait_seconds
             )
             if ticketing
@@ -154,6 +163,16 @@ class ApplicationService:
         action = Action("cancel_draft", draft_id, version)
         return self._run(session_id, "Cancel the ticket draft.", action)
 
+    @contextmanager
+    def reporting_progress(self, callback: Callable[[str], None]) -> Iterator[None]:
+        """Report progress stages (`orchestrator.progress`) for the calls made inside this
+        block, as each operation starts. Stages are fixed Employee-friendly wording."""
+        token = _PROGRESS.set(callback)
+        try:
+            yield
+        finally:
+            _PROGRESS.reset(token)
+
     def reconcile_on_startup(self) -> int:
         """One lookup for each uncertain attempt left from earlier runs (ticket 08)."""
         return self._gate.reconcile_all() if self._gate else 0
@@ -176,7 +195,7 @@ class ApplicationService:
         started = time.perf_counter()
         result = self._graph.invoke(
             {"turns": [Turn(role="employee", content=text)], "action": action},
-            config=self._config(session_id),
+            config=self._config(session_id, _PROGRESS.get()),
         )
         last: Turn = result["turns"][-1]
         outcome: TurnOutcome | None = result.get("outcome")
@@ -217,8 +236,26 @@ class ApplicationService:
         return self._graph.get_state(self._config(session_id)).values
 
     @staticmethod
-    def _config(session_id: str) -> RunnableConfig:
-        return {"configurable": {"thread_id": session_id}}
+    def _config(session_id: str, progress: Callable[[str], None] | None = None) -> RunnableConfig:
+        configurable: dict[str, Any] = {"thread_id": session_id}
+        if progress is not None:
+            configurable["progress"] = progress
+        return {"configurable": configurable}
+
+
+class _ReportingGate(ConfirmationGate):
+    """The confirmation gate, also reporting "creating" and "checking" to the UI's progress
+    callback at the moment it really does them (ticket 35). Its behaviour is unchanged."""
+
+    def confirm(self, draft: TicketDraft) -> GateResult:
+        report(_PROGRESS.get(), stages.CREATING)
+        return super().confirm(draft)
+
+    def reconcile(
+        self, reference: str, *, lookups: int | None = None, wait_seconds: float | None = None
+    ) -> GateResult:
+        report(_PROGRESS.get(), stages.CHECKING)
+        return super().reconcile(reference, lookups=lookups, wait_seconds=wait_seconds)
 
 
 def _mode(ticketing: Ticketing | None, requested: TicketingMode | None) -> TicketingMode:

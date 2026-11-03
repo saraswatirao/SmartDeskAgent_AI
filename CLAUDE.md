@@ -11,3 +11,7 @@ Default vocabulary: needs-triage, needs-info, ready-for-agent, ready-for-human, 
 ### Domain docs
 
 Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## UI
+
+The approved UI design is in `design/`. Before any UI work, read `design/DESIGN.md` (tokens, sizes, exact copy) and the matching `*.dc.html` mockup (`Main` = Welcome, `Conversation`, `Draft`, `Status`), and match them (layout, colours, spacing, copy). The mockups use a design-tool format: rebuild them in Streamlit (`src/smartdesk/ui/`); don't copy `<x-dc>`, `<sc-for>`, `{{ }}` or `support.js`.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartDesk ticket status</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7FB}
+a{color:#3B4BC8}a:hover{color:#2A379A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F6F7FB; min-height: 900px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <aside style="flex: 1 1 240px; max-width: 272px; min-width: 220px; background: #FFFFFF; border-right: 1px solid #E2E8F0; padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: #3B4BC8; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3"></path><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H4"></path></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 17px; font-weight: 700">SmartDesk</span>
+        <span style="font-size: 12px; color: #475569">NovaTech help desk</span>
+      </div>
+    </div>
+    <a href="Main.dc.html" style="text-decoration: none; font-size: 14px; font-weight: 600; color: #FFFFFF; background: #3B4BC8; border-radius: 10px; height: 44px; display: flex; align-items: center; justify-content: center">New conversation</a>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+      <a href="Conversation.dc.html" style="text-decoration: none; display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #334155; font-size: 14px; font-weight: 500">Chat</a>
+      <a href="#" style="text-decoration: none; display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; background: #EEF0FB; color: #2A379A; font-size: 14px; font-weight: 600">My tickets</a>
+    </nav>
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #475569">Your email</h2>
+      <span style="font-size: 14px; color: #1E293B">jane.doe@novatech.example</span>
+    </section>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="height: 64px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #E2E8F0; background: #FFFFFF; flex-wrap: wrap">
+      <span style="font-size: 15px; font-weight: 600">Help desk</span>
+      <span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; background: #DCFCE7; color: #14532D; font-size: 13px; font-weight: 600">
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: #15803D"></span>
+        Live Jira
+      </span>
+    </header>
+
+    <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+      <section aria-label="Conversation" style="flex: 999 1 460px; min-width: 0; padding: 32px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+        <div style="display: flex; gap: 12px; max-width: 90%">
+          <span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #EEF0FB"></span>
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 4px 16px 16px 16px; padding: 16px 18px; font-size: 15px; line-height: 1.6">Your ticket <strong>SD-7</strong> has been created. You can follow it from your workspace.</div>
+        </div>
+        <div style="align-self: flex-end; max-width: 72%; background: #3B4BC8; color: #FFFFFF; padding: 12px 16px; border-radius: 16px 16px 4px 16px; font-size: 15px">Did anyone look at my VPN issue?</div>
+        <div style="display: flex; gap: 12px; max-width: 90%">
+          <span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #EEF0FB"></span>
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 4px 16px 16px 16px; padding: 16px 18px; font-size: 15px; line-height: 1.6">Yes. <strong>SD-1</strong> is In Progress: the Support Team is working on it, and they've left you an update. The details are in your workspace.</div>
+        </div>
+        <form style="margin-top: auto; display: flex; gap: 10px; align-items: center; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 14px; padding: 8px 8px 8px 16px">
+          <label for="composer4" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your message</label>
+          <input id="composer4" type="text" placeholder="Ask an IT or HR question" style="flex: 1; min-width: 0; border: 0; outline: none; font-family: inherit; font-size: 15px; height: 44px; background: transparent">
+          <button type="button" aria-label="Send" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #3B4BC8; cursor: pointer"></button>
+        </form>
+      </section>
+
+      <aside aria-label="Workspace" style="flex: 1 1 360px; max-width: 460px; background: #FFFFFF; border-left: 1px solid #E2E8F0; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+        <article style="border: 1px solid #BBF7D0; background: #F0FDF4; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>
+            <span style="font-size: 15px; font-weight: 600; color: #14532D">Ticket SD-7 created</span>
+          </div>
+          <span style="font-size: 13px; color: #166534">SmartDesk Reference SDR-FC7020A23E90</span>
+          <a href="#" style="align-self: flex-start; text-decoration: none; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #BBF7D0; color: #14532D; font-size: 13px; font-weight: 600">Open SD-7 in Jira</a>
+        </article>
+
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #475569">Your tickets</h2>
+          <span style="font-size: 12px; color: #475569">Checked in Jira at 14:32</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ tickets }}" as="t" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid {{ t.border }}; background: {{ t.bg }}">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 14px; font-weight: 600"><span style="color: #2A379A">{{ t.key }}</span> · {{ t.title }}</span>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                  <span style="font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; color: {{ t.pillText }}; background: {{ t.pillBg }}">{{ t.status }}</span>
+                  <span style="font-size: 12px; color: #475569">updated {{ t.updated }}</span>
+                </div>
+              </div>
+              <button type="button" style="font-family: inherit; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; font-size: 13px; font-weight: 600; cursor: pointer">View</button>
+            </div>
+          </sc-for>
+          <button type="button" style="font-family: inherit; height: 44px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer">Show more tickets</button>
+        </div>
+
+        <article style="border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 600; color: #2A379A">SD-1</span>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 600">VPN disconnects every few minutes</h3>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: #EEF2FF">
+            <span style="flex: none; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; color: #312E81; background: #C7D2FE">In Progress</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #1E293B">The Support Team is working on it.</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #475569">Updates from the Support Team</span>
+            <div style="display: flex; gap: 12px">
+              <span style="flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 5px; background: #3B4BC8"></span>
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 12px; color: #475569">2 Nov 2026</span>
+                <span style="font-size: 14px; line-height: 1.5">We've reset your VPN profile. Please sign in again and tell us if it still drops.</span>
+              </div>
+            </div>
+          </div>
+          <a href="#" style="align-self: flex-start; font-size: 13px; font-weight: 600">Open SD-1 in Jira</a>
+        </article>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pills = {
+      'To Do': { pillText: '#1E293B', pillBg: '#E2E8F0' },
+      'In Progress': { pillText: '#312E81', pillBg: '#C7D2FE' },
+      'In Review': { pillText: '#7C2D12', pillBg: '#FED7AA' },
+      'Done': { pillText: '#14532D', pillBg: '#BBF7D0' }
+    };
+    const rows = [
+      { key: 'SD-7', title: 'Inquiry about office gym availability', status: 'To Do', updated: '2 Nov 2026' },
+      { key: 'SD-1', title: 'VPN disconnects every few minutes', status: 'In Progress', updated: '2 Nov 2026', selected: true },
+      { key: 'SD-2', title: 'Laptop will not start before a client demo', status: 'In Review', updated: '1 Nov 2026' },
+      { key: 'SD-3', title: 'Question about downloading payslips', status: 'Done', updated: '30 Oct 2026' }
+    ];
+    return {
+      tickets: rows.map((r) => ({
+        ...r,
+        ...pills[r.status],
+        border: r.selected ? '#3B4BC8' : '#E2E8F0',
+        bg: r.selected ? '#F5F6FD' : '#FFFFFF'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
