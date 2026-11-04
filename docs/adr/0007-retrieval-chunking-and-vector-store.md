@@ -1,6 +1,6 @@
 # ADR-0007: Structure-aware chunking, reproducible chunk IDs, Qdrant local mode
 
-- **Status:** Accepted (2026-10-31); vector store accepted after VT-03 validation (2026-11-01)
+- **Status:** Accepted (2026-10-31); vector store accepted after VT-03 validation (2026-11-01); §4 amended by [ADR-0008](0008-bounded-it-and-hr-specialist-agents.md) (2026-11-04)
 - **Decision log:** D-21
 - **Related:** D-08, D-09 / ADR-0003, D-10, D-12, D-15, D-19
 
@@ -14,6 +14,9 @@ Rubric A grades chunking strategy *and its justification*, retrieval quality and
 2. **Reproducible chunk identity.** Stable chunk IDs built from stable section identifiers and/or content hashes, identical across identical builds, so document changes can't silently invalidate Citations or evaluation references. Metadata per chunk: document ID, section path, title, domain, Category, version, effective date, source reference.
 3. **Vector store: Qdrant in persistent local mode, ChromaDB fallback.** Before finalising, verify that the pinned Qdrant client supports the required metadata filtering and retrieval operations. Local mode is a development and capstone deployment choice, **not** equivalent to a production Qdrant server. An adapter boundary is kept for future migration.
 4. **Dense top-k baseline.** k is configurable and tuned by evaluation. **No hard domain filters** initially (misrouting risk). Retrieval scores are one signal only; a high score or large score gap does not prove that a passage supports an answer. The ADR-0003 evidence checks remain responsible for deciding support.
+   - *Amended by ADR-0008:* a Specialist Agent may **prefer** its Knowledge Base Category (IT or HR). It gets the dense top-k of that Category (a Qdrant payload filter) plus up to two of the best chunks from any Category, re-sorted by score.
+   - So a question that crosses domains still finds its other half: this is a preference, not an exclusive domain filter.
+   - Without a preference (agents off, or the single answer path), retrieval is the unfiltered dense top-k, as before.
 5. **Index lifecycle.** A separate, validated ingestion process: validates KB metadata and document structure; records the embedding model and KB/index versions; startup detects a missing or incompatible index (D-12). The KB source documents are the source of truth; the index is reproducible from them.
 6. **Hybrid search (conditional stretch).** Dense + sparse retrieval with reranking only after validating Qdrant local-mode support, and only if evaluation shows improvement over the dense-only baseline. No improvement is claimed without evaluation evidence.
 

@@ -258,6 +258,7 @@ class DraftingFlow:
             request = previous.with_follow_up(context.message)
         else:
             request = UnresolvedRequest(context.message)
+        request = request.with_notes(context.notes)  # e.g. the IT Agent's troubleshooting notes
         return self._begin(
             context, request, has_context=previous is not None and topic == "previous_topic"
         )

@@ -33,7 +33,14 @@ JANE = "jane.doe@novatech.example"
 
 
 def status(topic: str = "") -> dict[str, object]:
-    return {"intent": "status_check", "search_query": topic, "ticket_topic": "none"}
+    return {
+        "intent": "status_check",
+        "search_query": topic,
+        "ticket_topic": "none",
+        "domain": "none",
+        "sub_questions": [],
+        "sensitive": False,
+    }
 
 
 class Jira(InMemoryTicketing):
@@ -342,7 +349,14 @@ def test_changing_the_email_clears_the_old_ticket_list(retriever_free: None) -> 
     session = Session(
         seeded("Alpha", "Beta"),
         status(),
-        {"intent": "email_provided", "search_query": "", "ticket_topic": "none"},
+        {
+            "intent": "email_provided",
+            "search_query": "",
+            "ticket_topic": "none",
+            "domain": "none",
+            "sub_questions": [],
+            "sensitive": False,
+        },
     )
     session.send(f"my tickets {JANE}")
 
@@ -355,7 +369,14 @@ def test_status_cards_are_current_only_on_the_turn_that_read_them(retriever_free
     session = Session(
         seeded("Alpha", "Beta"),
         status(),
-        {"intent": "small_talk", "search_query": "", "ticket_topic": "none"},
+        {
+            "intent": "small_talk",
+            "search_query": "",
+            "ticket_topic": "none",
+            "domain": "none",
+            "sub_questions": [],
+            "sensitive": False,
+        },
         "Hi!",
     )
     session.send(f"my tickets {JANE}")

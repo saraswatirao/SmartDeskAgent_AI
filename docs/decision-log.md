@@ -516,6 +516,24 @@ _Note: the approval message was cut off after "Keep the evaluation process repro
 
 **Engineering additions already decided:** chunking justification and evaluation report (D-21, D-22), Jira setup guide for graders, and a note on AI-tool use (see assumptions A-06, A-07).
 
+### D-28 — Bounded IT and HR Specialist Agents (approved 2026-11-04) → [ADR-0008](adr/0008-bounded-it-and-hr-specialist-agents.md); amends D-14 / [ADR-0005](adr/0005-sensitive-hr-disclosures-no-jira.md), D-20 / [ADR-0006](adr/0006-langgraph-structured-routing.md), D-21 / [ADR-0007](adr/0007-retrieval-chunking-and-vector-store.md)
+
+**IK:** bonus for a multi-agent architecture with specialised IT and HR sub-agents (D-15, conditional stretch, taken up once the mandatory flows were stable).
+
+**Our decisions (tickets 33 and 18):**
+1. **Two bounded Specialist Agents.**
+   - The IT Agent makes one triage call: self-service first, Triage Notes, an immediate draft on an explicit request.
+   - The HR Agent makes one screen call: policy question, routine issue, Sensitive Disclosure or uncertain.
+   - Each agent gets one retry, only when nothing is found. Neither agent creates Tickets.
+2. **Mixed Questions** are split into one question per domain, answered by both agents, and merged conservatively.
+3. **Retrieval** prefers the agent's Category, plus up to two chunks from anywhere (amends D-21 "no hard domain filters").
+4. **Graph** has six routing nodes, safety first (amends D-20 "small graph, no separate agents").
+5. **Disagreement between the classifier and the HR screen** (amends D-14): one second look by the HR Agent. Any doubt goes to the confidential route; a routine HR issue cleared twice keeps the normal Ticket path.
+6. **Email replies:** only a reply that is just the email skips classification.
+7. **`SMARTDESK_AGENTS`** switches the agents off. Safety and Sensitive Disclosure handling stay on.
+
+**Open:** routing accuracy, disclosure handling and latency are measured on the Evaluation Set (tickets 21–22).
+
 ## Pre-specification review (2026-10-31)
 
 Reviewed: D-01 – D-27, ADR-0001 – ADR-0007, `GLOSSARY.md`, and the IK brief and instructor notes in `docs/ik-req/`.

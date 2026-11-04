@@ -36,7 +36,14 @@ MIN_SCORE = 0.2
 
 
 def intent(name: str, search_query: str = "", topic: str = "none") -> dict[str, object]:
-    return {"intent": name, "search_query": search_query, "ticket_topic": topic}
+    return {
+        "intent": name,
+        "search_query": search_query,
+        "ticket_topic": topic,
+        "domain": "none",
+        "sub_questions": [],
+        "sensitive": False,
+    }
 
 
 def generated(

@@ -78,6 +78,7 @@ class ApplicationService:
         ticketing_mode: TicketingMode | None = None,
         ledger: CreationLedger | None = None,
         recheck_wait_seconds: float = 2.0,
+        agents: bool = False,
     ) -> None:
         self._answers = answers
         self.ticketing_mode: TicketingMode = _mode(ticketing, ticketing_mode)
@@ -92,7 +93,9 @@ class ApplicationService:
         )
         self._gate = gate
         self._checkpointer = new_checkpointer()
-        self._graph = build_graph(llm, self._checkpointer, answers, gate, ticketing)
+        # agents: route Knowledge Base questions through the IT and HR agents (ticket 33).
+        self.agents = agents
+        self._graph = build_graph(llm, self._checkpointer, answers, gate, ticketing, agents=agents)
 
     def close(self) -> None:
         """Release resources such as the retrieval index lock."""
@@ -210,6 +213,7 @@ class ApplicationService:
             cited_passage_ids=list(outcome.cited_chunk_ids) if outcome else [],
             escalation_offer=outcome.offer_reason if outcome else None,
             ticket_action=outcome.ticket_action if outcome else None,
+            agent=outcome.agent if outcome else None,
             latency_ms=round((time.perf_counter() - started) * 1000, 1),
         )
         return Reply(session_id=session_id, text=last.content, citations=last.citations)

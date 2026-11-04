@@ -1,6 +1,6 @@
 # ADR-0006: LangGraph with structured intent classification and deterministic routing
 
-- **Status:** Accepted (2026-10-31); checkpoint storage backend open
+- **Status:** Accepted (2026-10-31); checkpoint storage backend open; §5 and §6 amended by [ADR-0008](0008-bounded-it-and-hr-specialist-agents.md) (2026-11-04)
 - **Decision log:** D-20
 - **Related:** ADR-0002 (confirmation gate), D-11 (sessions), D-14 (safety), D-15 (IT/HR boundaries)
 
@@ -18,7 +18,11 @@ Orchestration and routing are graded (rubric D: intent detection, multi-turn flo
 3. **No unrestricted LLM tool calls for Ticket creation:** creation happens only through the application-controlled confirmation gate (ADR-0002).
 4. **Framework independence:** critical business rules live outside LangGraph-specific nodes, in plain modules that nodes call: confirmation gate, priority and category rules, Answer Coverage computation, Citation validation, and the ticketing interface.
 5. **Small graph:** few, meaningful nodes. No separate node or agent per intent label.
+   - *Amended by ADR-0008:* the graph now has six nodes: `classify`, `safety`, `confidential`, `screen`, `agents` and `respond`.
+   - Each node is a routing step (safety first, the confidential route, the disclosure screen, the specialists), not one node per intent label.
 6. **IT/HR specialisation stays possible** (e.g. as future sub-graphs) without separate agents in the initial implementation.
+   - *Amended by ADR-0008:* specialisation is now implemented as two bounded Specialist Agents (the IT Agent and the HR Agent), called from the `agents` and `screen` nodes. They are plain classes, not sub-graphs, and they can be switched off with `SMARTDESK_AGENTS`.
+   - The business rules stay in plain modules, as in §4.
 7. **Session persistence** uses LangGraph checkpointing. The **storage backend is open**: start with the simplest suitable option; commit to SQLite or another database only once session-state requirements and the deployment approach are settled.
 
 ## Consequences

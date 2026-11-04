@@ -57,7 +57,14 @@ class CountingTicketing(InMemoryTicketing):
 
 
 def intent(name: str, topic: str = "none") -> dict[str, object]:
-    return {"intent": name, "search_query": "", "ticket_topic": topic}
+    return {
+        "intent": name,
+        "search_query": "",
+        "ticket_topic": topic,
+        "domain": "none",
+        "sub_questions": [],
+        "sensitive": False,
+    }
 
 
 def proposal() -> dict[str, object]:
@@ -536,7 +543,15 @@ def test_typing_check_again_works_like_the_button(retriever: Retriever) -> None:
     from smartdesk.drafting.flow import STILL_UNCERTAIN
 
     session = Session(
-        retriever, {"intent": "status_check", "search_query": "", "ticket_topic": "none"}
+        retriever,
+        {
+            "intent": "status_check",
+            "search_query": "",
+            "ticket_topic": "none",
+            "domain": "none",
+            "sub_questions": [],
+            "sensitive": False,
+        },
     )
     session.ticketing.failures = [TicketingError("uncertain")]
     session.confirm()

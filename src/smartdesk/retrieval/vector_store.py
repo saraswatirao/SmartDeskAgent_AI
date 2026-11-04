@@ -54,9 +54,23 @@ class QdrantVectorStore:
     def count(self) -> int:
         return self._client.count(COLLECTION).count
 
-    def search(self, vector: Sequence[float], top_k: int) -> list[ScoredChunk]:
+    def search(
+        self, vector: Sequence[float], top_k: int, categories: Sequence[str] | None = None
+    ) -> list[ScoredChunk]:
+        """Top-k by cosine similarity, optionally only chunks of these Categories (IT, HR)."""
+        condition = (
+            models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="category", match=models.MatchAny(any=list(categories))
+                    )
+                ]
+            )
+            if categories
+            else None
+        )
         hits = self._client.query_points(
-            COLLECTION, query=list(vector), limit=top_k, with_payload=True
+            COLLECTION, query=list(vector), limit=top_k, query_filter=condition, with_payload=True
         ).points
         return [ScoredChunk(Chunk.model_validate(hit.payload), hit.score) for hit in hits]
 

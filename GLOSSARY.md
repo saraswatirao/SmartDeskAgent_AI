@@ -12,7 +12,29 @@ _Avoid_: User, customer, requester, reporter
 
 **Support Team**:
 The human IT or HR staff who work Tickets on the ticketing platform.
-_Avoid_: Agent (reserved for SmartDesk itself), admin
+_Avoid_: Agent (reserved for SmartDesk and its Specialist Agents), admin
+
+### SmartDesk's agents
+
+**Specialist Agent**:
+The part of SmartDesk responsible for one domain, IT or HR. It decides, within fixed limits, how a message in that domain is handled. It answers only from its domain's guides, and it never creates a Ticket itself.
+_Avoid_: Sub-agent, bot, assistant, worker
+
+**IT Agent**:
+The Specialist Agent for IT support and IT onboarding. It gives self-service guidance first. It gathers the facts the Support Team would need to fix an IT problem, and starts a Ticket Draft straight away when the Employee asks for one.
+_Avoid_: IT bot, tech support agent
+
+**HR Agent**:
+The Specialist Agent for HR policies, HR onboarding, and payroll and compensation. It decides whether an HR message is a policy question, a routine HR issue or a possible Sensitive Disclosure, and sends possible Sensitive Disclosures to Confidential Reporting Channels.
+_Avoid_: HR bot, people agent
+
+**Triage Notes**:
+The facts the IT Agent gathered about an IT problem (device, error message, when it started, what was tried, impact), added to the Ticket Draft for the Support Team.
+_Avoid_: Metadata, diagnostics, ticket fields
+
+**Mixed Question**:
+An In-Scope Question with both an IT part and an HR part. Each part is answered by its own Specialist Agent, and any part that can't be answered is named.
+_Avoid_: Compound question, multi-domain query
 
 ### Questions
 

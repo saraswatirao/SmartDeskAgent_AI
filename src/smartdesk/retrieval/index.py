@@ -17,6 +17,7 @@ import hashlib
 import json
 import shutil
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -179,8 +180,14 @@ def build_index(
     return manifest
 
 
+# With a preferred Category, a few of the best chunks from anywhere are kept as well, so a
+# question that crosses domains still finds its other half (D-21: no hard domain filters).
+CROSS_DOMAIN_EXTRAS = 2
+
+
 class Retriever:
-    """Dense top-k retrieval over the index. No domain filter is applied (D-21)."""
+    """Dense top-k retrieval over the index. No hard domain filter (D-21): a specialist agent
+    may *prefer* its Categories, and the best chunks from elsewhere are still included."""
 
     def __init__(
         self,
@@ -194,9 +201,19 @@ class Retriever:
         self.manifest = manifest
         self._top_k = top_k
 
-    def search(self, query: str) -> list[ScoredChunk]:
+    def search(self, query: str, prefer: Sequence[str] | None = None) -> list[ScoredChunk]:
+        """Top-k for the query; with `prefer` (Categories such as ("IT",)), the top-k of those
+        Categories plus up to `CROSS_DOMAIN_EXTRAS` better-matching chunks from elsewhere."""
         vector = self._embedder.embed([query])[0]
-        return self._store.search(vector, self._top_k)
+        if not prefer:
+            return self._store.search(vector, self._top_k)
+        preferred = self._store.search(vector, self._top_k, categories=prefer)
+        seen = {hit.chunk.chunk_id for hit in preferred}
+        extras = [
+            h for h in self._store.search(vector, self._top_k) if h.chunk.chunk_id not in seen
+        ]
+        merged = preferred + extras[:CROSS_DOMAIN_EXTRAS]
+        return sorted(merged, key=lambda hit: hit.score, reverse=True)
 
     def close(self) -> None:
         self._store.close()

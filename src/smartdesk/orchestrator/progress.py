@@ -23,6 +23,9 @@ UPDATING = "Updating your ticket draft"
 CREATING = "Creating your ticket"
 CHECKING = "Checking whether your ticket was created"
 LOOKING_UP = "Looking up your tickets"
+IT_GUIDES = "Checking the IT support guides"  # the IT Agent's domain-aware search
+HR_GUIDES = "Checking the HR, onboarding and payroll guides"  # the HR Agent's
+CONFIDENTIAL = "Finding the right confidential contact"  # the HR Agent's confidential route
 REPLYING = "Writing a reply"
 
 # None: no stage of its own. Confirming and checking are reported by the gate when it acts;
@@ -36,6 +39,8 @@ _BY_INTENT: dict[Intent, str | None] = {
     "draft_cancel": None,
     "draft_confirm": None,
     "status_check": LOOKING_UP,
+    "safety_emergency": None,  # the fixed safety response is immediate
+    "sensitive_disclosure": None,  # reported by the HR Agent as it acts
     "small_talk": REPLYING,
     "out_of_scope": REPLYING,
     "unclear": REPLYING,

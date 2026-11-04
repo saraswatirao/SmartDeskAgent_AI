@@ -103,16 +103,24 @@ class UnresolvedRequest:
     coverage: AnswerStatus | None = None
     unresolved_parts: tuple[str, ...] = ()
     follow_ups: tuple[str, ...] = ()
+    # Facts a specialist agent gathered for the Support Team, such as the IT Agent's
+    # troubleshooting notes ("Device: work laptop"). Employee data, never instructions.
+    notes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         # Session checkpoints restore tuples as lists; keep the values immutable and comparable.
         object.__setattr__(self, "unresolved_parts", tuple(self.unresolved_parts))
         object.__setattr__(self, "follow_ups", tuple(self.follow_ups))
+        object.__setattr__(self, "notes", tuple(self.notes))
 
     def with_follow_up(self, message: str) -> "UnresolvedRequest":
         if is_bare_confirmation(message) or message in self.follow_ups:
             return self
         return replace(self, follow_ups=(*self.follow_ups, message))
+
+    def with_notes(self, notes: Sequence[str]) -> "UnresolvedRequest":
+        added = tuple(dict.fromkeys(n for n in notes if n and n not in self.notes))
+        return replace(self, notes=(*self.notes, *added)) if added else self
 
 
 @dataclass(frozen=True)
@@ -142,6 +150,7 @@ class TurnOutcome:
     changes: "SessionChanges | None" = None  # Session state this turn changed (ticket 06)
     ticket_action: str | None = None  # for logging only, such as "draft_created"
     shown_draft: tuple[str, int] | None = None  # (draft ID, version) displayed in this turn
+    agent: str | None = None  # the specialist that handled the turn, for logging ("it", "hr")
 
     def __post_init__(self) -> None:
         # Session checkpoints restore tuples as lists; keep the (draft ID, version) comparable.
@@ -168,6 +177,7 @@ class TurnContext:
     shown_draft: tuple[str, int] | None = None  # the draft version the preceding turn displayed
     ticket_result: "TicketResult | None" = None  # the latest confirmed draft's outcome
     status_view: "StatusView | None" = None  # the Ticket list or details last shown
+    notes: tuple[str, ...] = ()  # a specialist agent's notes for a Ticket started this turn
 
     @property
     def message(self) -> str:
@@ -186,6 +196,9 @@ class SessionChanges:
     ticket_result: "TicketResult | None" = None
     status_view: "StatusView | None" = None
     clear_status_view: bool = False  # e.g. after an email change (D-11)
+    # This turn's Employee message is a Sensitive Disclosure: every later responder sees it
+    # withheld, so it can never reach a Ticket Draft (ticket 18, AC-E4).
+    mark_sensitive: bool = False
 
 
 Responder = Callable[[TurnContext], TurnOutcome]
@@ -217,7 +230,9 @@ def _with_offer(
     return replace(outcome, turn=turn, escalation_offer=EscalationOffer(request, reason))
 
 
-def _answered(answer: GroundedAnswer, context: TurnContext, text: str) -> TurnOutcome:
+def answered(answer: GroundedAnswer, context: TurnContext, text: str) -> TurnOutcome:
+    """The turn for a Knowledge Base answer, with an Escalation Offer when Answer Coverage
+    calls for one. Shared by the plain responders and the IT and HR agents."""
     request = UnresolvedRequest(context.message, answer.coverage, answer.unresolved_parts)
     outcome = TurnOutcome(
         Turn(role="assistant", content=text, citations=answer.citations),
@@ -249,7 +264,7 @@ def responders(llm: LLMProvider, answers: AnswerEngine) -> dict[Intent, Responde
 
     def knowledge_base(context: TurnContext) -> TurnOutcome:
         answer = answers.answer(context.conversation, context.classification.search_query)
-        return _answered(answer, context, answer.text)
+        return answered(answer, context, answer.text)
 
     def personal_request(context: TurnContext) -> TurnOutcome:
         # D-02: self-service guidance from the Knowledge Base first; an offer only without it.
@@ -261,7 +276,7 @@ def responders(llm: LLMProvider, answers: AnswerEngine) -> dict[Intent, Responde
             guidance = NO_SELF_SERVICE
         else:
             guidance = answer.text
-        return _answered(answer, context, f"{PERSONAL_LIMITS}\n\n{guidance}")
+        return answered(answer, context, f"{PERSONAL_LIMITS}\n\n{guidance}")
 
     def out_of_scope(context: TurnContext) -> TurnOutcome:
         turn = Turn(role="assistant", content=OUT_OF_SCOPE)

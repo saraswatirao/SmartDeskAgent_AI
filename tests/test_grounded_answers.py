@@ -28,6 +28,9 @@ def kb_question(search_query: str = "") -> dict[str, object]:
         "intent": "knowledge_base_question",
         "search_query": search_query,
         "ticket_topic": "none",
+        "domain": "none",
+        "sub_questions": [],
+        "sensitive": False,
     }
 
 
@@ -309,7 +312,17 @@ def test_an_answer_citing_an_injected_fake_passage_is_rejected() -> None:
 
 def test_small_talk_gets_a_reply_without_retrieval(retriever: Retriever) -> None:
     llm = ScriptedLLM(
-        [{"intent": "small_talk", "search_query": "", "ticket_topic": "none"}, "Hello!"]
+        [
+            {
+                "intent": "small_talk",
+                "search_query": "",
+                "ticket_topic": "none",
+                "domain": "none",
+                "sub_questions": [],
+                "sensitive": False,
+            },
+            "Hello!",
+        ]
     )
 
     _, _, reply = ask(llm, retriever, "Hi there!")
@@ -319,7 +332,18 @@ def test_small_talk_gets_a_reply_without_retrieval(retriever: Retriever) -> None
 
 
 def test_an_unclear_message_gets_one_clarifying_question(retriever: Retriever) -> None:
-    llm = ScriptedLLM([{"intent": "unclear", "search_query": "", "ticket_topic": "none"}])
+    llm = ScriptedLLM(
+        [
+            {
+                "intent": "unclear",
+                "search_query": "",
+                "ticket_topic": "none",
+                "domain": "none",
+                "sub_questions": [],
+                "sensitive": False,
+            }
+        ]
+    )
 
     _, _, reply = ask(llm, retriever, "it doesn't work")
 

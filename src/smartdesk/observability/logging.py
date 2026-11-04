@@ -29,6 +29,7 @@ ALLOWED_FIELDS = frozenset(
         "retry_count",
         "ticket_action",
         "smartdesk_reference",
+        "agent",  # which specialist handled the turn: a fixed label, never content
     }
 )
 

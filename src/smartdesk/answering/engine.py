@@ -26,7 +26,7 @@ clarifying questions are built from passage metadata (`presentation.py`).
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, cast
 
 from smartdesk.answering import presentation
 from smartdesk.answering.coverage import compute_coverage
@@ -174,6 +174,12 @@ class Searcher(Protocol):
     def close(self) -> None: ...
 
 
+class PreferringSearcher(Protocol):
+    """A searcher that can prefer some Categories (the IT and HR agents' domain-aware RAG)."""
+
+    def search(self, query: str, prefer: Sequence[str] | None = None) -> list[ScoredChunk]: ...
+
+
 def format_passage(label: str, text: str) -> str:
     """Wrap one retrieved passage. Tag-like text inside it is removed, so a passage can't close
     its own block or pose as another passage."""
@@ -196,11 +202,16 @@ class AnswerEngine:
     def close(self) -> None:
         self._retriever.close()
 
-    def _retrieve(self, queries: Sequence[str]) -> list[ScoredChunk]:
+    def _retrieve(
+        self, queries: Sequence[str], prefer: Sequence[str] | None = None
+    ) -> list[ScoredChunk]:
         best: dict[str, ScoredChunk] = {}
         top_k = 0
         for query in dict.fromkeys(q.strip() for q in queries if q.strip()):
-            hits = self._retriever.search(query)
+            if prefer:
+                hits = cast(PreferringSearcher, self._retriever).search(query, prefer=prefer)
+            else:
+                hits = self._retriever.search(query)
             top_k = max(top_k, len(hits))
             for hit in hits:
                 current = best.get(hit.chunk.chunk_id)
@@ -235,9 +246,13 @@ class AnswerEngine:
         conversation: Sequence[Turn],
         search_query: str = "",
         task: AnswerTask = KNOWLEDGE_BASE_TASK,
+        *,
+        prefer: Sequence[str] | None = None,
     ) -> GroundedAnswer:
-        """Answer the latest message; `SELF_SERVICE_TASK` gives guidance for a Personal Request."""
-        hits = self._retrieve([conversation[-1].content, search_query])
+        """Answer the latest message; `SELF_SERVICE_TASK` gives guidance for a Personal Request.
+        `prefer` (Categories) is the IT and HR agents' domain preference; grounding, Citation
+        validation and Answer Coverage are the same either way."""
+        hits = self._retrieve([conversation[-1].content, search_query], prefer)
         retrieved = tuple(h.chunk.chunk_id for h in hits)
         if not hits or hits[0].score < self._min_score:
             return _without_answer(presentation.NO_INFORMATION, "no_evidence", retrieved)

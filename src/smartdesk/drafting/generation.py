@@ -141,6 +141,8 @@ def _request_block(request: UnresolvedRequest) -> str:
         lines.append("Unanswered parts: " + "; ".join(request.unresolved_parts))
     if request.follow_ups:
         lines.append("What the employee added later: " + " / ".join(request.follow_ups))
+    if request.notes:
+        lines.append("Triage notes from SmartDesk's specialist: " + " / ".join(request.notes))
     return "\n".join(lines)
 
 

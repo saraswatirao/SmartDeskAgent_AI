@@ -22,6 +22,28 @@ The Knowledge Base includes HR policies such as anti-harassment and grievance pr
 6. **Uncertain classification:** when there is a reasonable possibility of a Sensitive Disclosure, prefer the confidential route over a broadly accessible Jira Ticket.
 7. **Production extension:** a dedicated secure HR intake (restricted case-management system) is documented as a future option, not part of the capstone scope.
 
+## Amendment (2026-11-04): when the classifier and the HR screen disagree
+
+**Problem.** Decisions 3 and 6 pull in opposite directions when the signals disagree.
+
+- **Decision 6 (prefer the confidential route)** argues for sending every flagged message there.
+- **Decision 3 (routine HR issues aren't confidential)** argues against it. Live testing showed the classifier sometimes labels "My salary was short this month" a disclosure. Sending that to the confidential route would deny a routine payroll problem its Ticket.
+
+**How it's settled.** These rules apply in order (implemented with the HR Agent, ADR-0008):
+
+1. **What gets screened.** A message the classifier labels a disclosure, marks as possibly sensitive, or that contains sensitive words is screened by the HR Agent.
+2. **Screen says disclosure or uncertain:** the confidential route.
+3. **The classifier's disclosure label plus sensitive words in the message:** the confidential route, whatever the screen says.
+4. **The label and the screen disagree, with no sensitive words:** the HR Agent takes one second look and is told about the disagreement. If that look says disclosure or uncertain, the message takes the confidential route.
+5. **Cleared twice:** the message continues as the routine issue or policy question it is, with the normal Escalation Offer.
+6. **Replying to SmartDesk's email question.** Only a reply that is just the email skips classification. A reply with anything more is classified and screened like any other message.
+
+**Trade-off accepted.**
+- A routine HR issue reaches the normal Ticket path only if the HR Agent clears it **twice**.
+- An indirect disclosure with no sensitive words is missed only if the classifier, the first screen and the second look **all** miss it.
+- The cost is one extra model call, only on disagreement.
+- These cases are tested with scripted model outputs. The Evaluation Set must measure them on real model behaviour (ticket 21).
+
 ## Consequences
 
 - Confidentiality is protected by design rather than by Jira permissions.

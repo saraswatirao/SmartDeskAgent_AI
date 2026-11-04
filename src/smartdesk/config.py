@@ -98,6 +98,9 @@ class Settings(BaseSettings):
         default=1, ge=0, le=3, validation_alias="SMARTDESK_CHUNK_OVERLAP_PARAGRAPHS"
     )
     log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
+    # Specialist IT and HR agents with domain-aware retrieval (ticket 33); "false" restores the
+    # single answer path for comparison, or if reliability drops.
+    agents: bool = Field(default=True, validation_alias="SMARTDESK_AGENTS")
     # The Creation-Request Ledger (ADR-0004): SQLite under the git-ignored var/ by default.
     ledger_path: Path = Field(
         default=Path("var/ledger/creation-requests.sqlite3"),

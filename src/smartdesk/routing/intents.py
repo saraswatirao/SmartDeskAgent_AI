@@ -1,9 +1,13 @@
 """The Intent Classifier (ADR-0006, D-20).
 
 One structured model call returns a label from a fixed set; ordinary code routes on it. Labels
-are added ticket by ticket; status checks, Sensitive Disclosures and Safety Emergencies come in
-later tickets. One intent per message for now; handling several intents in one message is P1
-(ticket 26).
+are added ticket by ticket. One intent per message; handling several intents in one message is
+P1 (ticket 26).
+
+The same call also returns the message's `domain` (IT, HR, both or neither), the per-domain
+`sub_questions` of a mixed question, and a `sensitive` hint (tickets 18 and 33). These only
+choose a route: the IT and HR agents and the Safety and Confidentiality handling make their own
+checks, and an uncertain sensitive case always takes the confidential route (ADR-0005).
 
 The same call returns `search_query`: the latest question rewritten as a standalone question,
 so follow-ups such as "can they be carried forward?" can be retrieved. It is only a search
@@ -29,10 +33,15 @@ Intent = Literal[
     "draft_cancel",
     "draft_confirm",
     "status_check",
+    "safety_emergency",
+    "sensitive_disclosure",
     "out_of_scope",
     "small_talk",
     "unclear",
 ]
+
+# Which specialist owns the message: IT, HR (including onboarding and payroll), both, or none.
+Domain = Literal["it", "hr", "mixed", "none"]
 
 # For a ticket request: is it about the subject of SmartDesk's previous answer or offer?
 TicketTopic = Literal["previous_topic", "new_problem", "unclear", "none"]
@@ -67,6 +76,16 @@ help desk.
   updates, or whether anyone looked at them (for example "what's the status of my ticket?",
   "did anyone look at my VPN issue?"). Choosing from a ticket list SmartDesk just showed
   ("the second one", "SD-4", "show more") is also "status_check".
+- "safety_emergency": someone may be in immediate danger: self-harm or suicidal thoughts,
+  violence or threats of violence, a medical emergency, fire. This comes before every other
+  label, even while a Ticket Draft is waiting.
+- "sensitive_disclosure": the employee discloses that they experienced or witnessed
+  harassment (including sexual harassment), discrimination, bullying, retaliation, abuse,
+  a whistleblowing concern, a sensitive health matter or a serious grievance, directly or
+  indirectly (for example "I don't feel comfortable around my manager after what he said").
+  Asking about a policy ("What is the anti-harassment policy?", "How do I report a concern
+  confidentially?") is "knowledge_base_question", and routine HR issues ("my salary was short",
+  "my leave wasn't approved") are not sensitive disclosures. This comes before draft labels.
 - "out_of_scope": a request unrelated to NovaTech IT, HR, onboarding or payroll (for example
   sports scores, the weather, general trivia, coding help or personal advice).
 - "small_talk": a greeting, thanks, goodbye or other pleasantry with no question in it,
@@ -92,15 +111,42 @@ string.
 - "new_problem": a different problem the employee describes in this message, for example
   "raise a ticket: my laptop screen is cracked" after an answer about leave.
 - "unclear": you can't tell which of the two it is.
-For other intents, return "none"."""
+For other intents, return "none".
+
+"domain": which specialist owns the message: "it" (devices, accounts, passwords, VPN, software,
+email, access, IT equipment), "hr" (leave, policies, benefits, conduct, onboarding paperwork and
+first-week HR steps, payroll, payslips, reimbursements, compensation), "mixed" when the message
+asks about both an IT topic and an HR topic, or "none" (greetings, out of scope, status checks,
+draft actions, emails). For a short follow-up, use the domain of the topic it continues.
+
+"sub_questions": for "mixed" only, one standalone question per domain, using only the
+employee's words and topics (for example [{"domain": "it", "question": "How do I set up the
+VPN?"}, {"domain": "hr", "question": "How do I request time off?"}]). Otherwise an empty list.
+
+"sensitive": true if the message might involve one of the sensitive matters listed under
+"sensitive_disclosure", even when you chose another intent or are unsure; otherwise false.
+Asking about a policy on its own is false.
+
+An earlier message shown as "[A sensitive message was withheld here.]" was already
+handled confidentially: judge only the latest message on its own merits."""
 
 CLARIFYING_QUESTION = GENERIC_CLARIFYING_QUESTION
+
+
+class SubQuestion(BaseModel):
+    """One domain's part of a mixed question, as a standalone question."""
+
+    domain: Literal["it", "hr"]
+    question: str
 
 
 class IntentResult(BaseModel):
     intent: Intent
     search_query: str
     ticket_topic: TicketTopic
+    domain: Domain
+    sub_questions: list[SubQuestion]
+    sensitive: bool
 
 
 DRAFT_PENDING_NOTE = """

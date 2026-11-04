@@ -93,7 +93,12 @@ def build_service(settings: Settings) -> ApplicationService:
             ledger = SqliteLedger(settings.ledger_path)
             ledger.recover_after_restart()
             service = ApplicationService(
-                llm=llm, answers=answers, ticketing=ticketing, ticketing_mode=mode, ledger=ledger
+                llm=llm,
+                answers=answers,
+                ticketing=ticketing,
+                ticketing_mode=mode,
+                ledger=ledger,
+                agents=settings.agents,
             )
             service.reconcile_on_startup()
             return service

@@ -24,7 +24,14 @@ GAP = "printer toner cartridge jammed"
 
 
 def intent(name: str, topic: str = "none") -> dict[str, object]:
-    return {"intent": name, "search_query": "", "ticket_topic": topic}
+    return {
+        "intent": name,
+        "search_query": "",
+        "ticket_topic": topic,
+        "domain": "none",
+        "sub_questions": [],
+        "sensitive": False,
+    }
 
 
 @pytest.fixture

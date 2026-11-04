@@ -26,6 +26,9 @@ KB_QUESTION = {
     "intent": "knowledge_base_question",
     "search_query": "",
     "ticket_topic": "none",
+    "domain": "none",
+    "sub_questions": [],
+    "sensitive": False,
 }
 
 
@@ -220,7 +223,14 @@ def _routed(retriever: Retriever, model_output: dict[str, object]):
     llm = ScriptedLLM([model_output])
     routes = responders(llm, AnswerEngine(llm, retriever, min_score=MIN_SCORE))
     conversation = [Turn(role="employee", content=QUESTION)]
-    result = IntentResult(intent="knowledge_base_question", search_query="", ticket_topic="none")
+    result = IntentResult(
+        intent="knowledge_base_question",
+        search_query="",
+        ticket_topic="none",
+        domain="none",
+        sub_questions=[],
+        sensitive=False,
+    )
     return routes["knowledge_base_question"](TurnContext(conversation, result))
 
 
@@ -392,7 +402,14 @@ def test_clarifications_never_trigger_an_escalation_offer(retriever: Retriever) 
     classifier_clarification = routes["unclear"](
         TurnContext(
             [Turn(role="employee", content="it doesn't work")],
-            IntentResult(intent="unclear", search_query="", ticket_topic="none"),
+            IntentResult(
+                intent="unclear",
+                search_query="",
+                ticket_topic="none",
+                domain="none",
+                sub_questions=[],
+                sensitive=False,
+            ),
         )
     )
 
