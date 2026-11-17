@@ -27,6 +27,7 @@ from smartdesk.answering.models import GroundedAnswer
 from smartdesk.conversation import Turn
 from smartdesk.drafting.flow import DraftingFlow
 from smartdesk.llm.provider import LLMProvider
+from smartdesk.observability import tracing
 from smartdesk.orchestrator.progress import IT_GUIDES, report
 from smartdesk.routing.responders import ESCALATION_OFFER_TEXT, TurnContext, TurnOutcome, answered
 
@@ -119,6 +120,7 @@ class ITAgent:
             context.conversation, ITTriage, instructions=IT_TRIAGE_INSTRUCTIONS
         )
 
+    @tracing.traced("it_agent")
     def handle(self, context: TurnContext, progress: Progress = None) -> TurnOutcome:
         triage = self.triage(context)
         notes = triage_notes(triage)
@@ -137,6 +139,7 @@ class ITAgent:
         outcome = answered(answer, as_question(context), answer.text)
         return replace(self._with_triage(outcome, triage, notes), agent=self.name)
 
+    @tracing.traced("it_agent")
     def answer_question(
         self, conversation: Sequence[Turn], question: str, progress: Progress = None
     ) -> GroundedAnswer:

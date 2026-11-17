@@ -73,38 +73,31 @@ def test_options_from_different_documents_make_one_clarifying_question() -> None
         [
             chunk("IT-01", "Passwords and MFA", "Setting up MFA"),
             chunk("IT-02", "VPN", "Connecting"),
-        ],
-        allow_single_document=False,
+        ]
     )
 
     assert question is not None and question.count("?") == 1
     assert "Passwords and MFA (Setting up MFA)" in question and "VPN (Connecting)" in question
 
 
-def test_options_within_one_document_need_the_overview_retry_first() -> None:
+def test_options_within_one_document_are_an_overview_case_not_a_choice() -> None:
     options = [
         chunk("HR-01", "Leave Policy", "Sick leave"),
         chunk("HR-01", "Leave Policy", "Earned leave"),
     ]
 
-    assert clarifying_question(options, allow_single_document=False) is None
-    question = clarifying_question(options, allow_single_document=True)
-    assert question == (
-        "Your question could be about a few different topics in Leave Policy: "
-        "Sick leave or Earned leave. Which one do you mean?"
-    )
+    assert clarifying_question(options) is None
 
 
 def test_options_that_collapse_to_one_are_not_a_real_choice() -> None:
     same = [chunk("A", "Same title", "Same section"), chunk("B", "Same title", "Same section")]
 
-    assert clarifying_question(same, allow_single_document=False) is None
+    assert clarifying_question(same) is None
 
 
 def test_faq_questions_and_empty_sections_never_add_question_marks_or_crash() -> None:
     question = clarifying_question(
-        [chunk("IT-01", "Passwords", "FAQ", "Can I reuse a password?"), chunk("IT-02", "VPN")],
-        allow_single_document=False,
+        [chunk("IT-01", "Passwords", "FAQ", "Can I reuse a password?"), chunk("IT-02", "VPN")]
     )
 
     assert question is not None and question.count("?") == 1

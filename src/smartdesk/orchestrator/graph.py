@@ -72,9 +72,13 @@ from smartdesk.ticketing.models import Ticketing
 
 class ConversationState(TypedDict):
     turns: Annotated[list[Turn], operator.add]
+    navigation_turns: NotRequired[list[int]]
+    latest_question_index: NotRequired[int]
+    latest_question_outcome: NotRequired[TurnOutcome | None]
     classification: NotRequired[IntentResult]
     outcome: NotRequired[TurnOutcome]
     employee_email: NotRequired[str | None]
+    authenticated_email: NotRequired[str | None]
     draft: NotRequired[TicketDraft | None]
     pending: NotRequired[PendingTicket | None]
     ticket_result: NotRequired[TicketResult | None]  # the latest confirmed draft's outcome
@@ -164,6 +168,7 @@ def build_graph(
             classification,
             previous_request=previous.request if previous else None,
             email=state.get("employee_email"),
+            authenticated_email=state.get("authenticated_email"),
             draft=state.get("draft"),
             pending=state.get("pending"),
             open_offer=previous.escalation_offer if previous else None,
@@ -195,7 +200,7 @@ def build_graph(
             llm,
             visible(state),
             draft_pending=state.get("draft") is not None,
-            ticket_question_pending=pending is not None and pending.step == "detail",
+            ticket_question_pending=pending is not None and pending.step in ("detail", "category"),
         )
         return {"classification": classification}
 

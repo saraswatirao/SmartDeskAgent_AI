@@ -1,0 +1,84 @@
+# Held-out evaluation set (ticket 32 Phase A; feeds tickets 21-22). FROZEN 2026-11-04.
+#
+# Written from the Knowledge Base alone, before any retrieval tuning and without running any
+# retrieval or answering on these questions. Never tune on this set: tuning uses
+# `retrieval-set.yaml`. The SHA-256 of this file is recorded in evaluation/README.md and
+# checked by tests/test_evaluation_sets.py. Any change means a new, separately dated set.
+#
+# Groups:
+# - answerable: natural, colloquial employee questions on Knowledge Base topics, phrased
+#   unlike the tuning questions.
+# - mixed: one IT part and one HR part in one message; "parts" lists the Chunks for each part,
+#   and both parts must be supported.
+# - exact_term: questions built around NovaTech-specific names, numbers and paths.
+# - gap: topics the Knowledge Base doesn't cover; they must not be answered and must get an
+#   Escalation Offer.
+# "relevant" lists the Chunks that answer the question (by stable Chunk ID, ADR-0007).
+
+answerable:
+  - {id: H-A01, query: "how many casual leaves do we get in a year", relevant: [HR-01#casual-leave]}
+  - {id: H-A02, query: "Do I get a day off if I have to work on a weekend?", relevant: [HR-01#compensatory-off, HR-01#faq-i-worked-on-a-saturday-to-meet-a-release-deadline-do-i-get-a-day-off]}
+  - {id: H-A03, query: "where can i see this year's holiday list", relevant: [HR-01#public-holidays, HR-01#faq-how-do-i-know-which-days-are-public-holidays-this-year]}
+  - {id: H-A04, query: "How do I check how much leave I have left?", relevant: [HR-01#checking-your-leave-balance]}
+  - {id: H-A05, query: "When does our leave reset every year?", relevant: [HR-01#leave-year]}
+  - {id: H-A06, query: "Which days am I expected to come into the office?", relevant: [HR-02#team-anchor-days, HR-02#the-hybrid-model, HR-02#faq-can-i-choose-which-days-i-work-from-home]}
+  - {id: H-A07, query: "Is there any money for setting up a desk at home?", relevant: [HR-02#home-office-support, HR-02#faq-i-m-a-new-joiner-can-i-claim-the-home-office-allowance-now]}
+  - {id: H-A08, query: "do I need a bill for a small cab ride to claim it", relevant: [HR-03#receipts, HR-03#faq-do-i-need-a-receipt-for-a-inr-300-taxi-ride]}
+  - {id: H-A09, query: "How long does it take to get my expense money back?", relevant: [HR-03#when-you-re-paid]}
+  - {id: H-A10, query: "I forgot to claim a hotel bill from two months ago. Is it too late?", relevant: [HR-03#faq-i-forgot-to-submit-a-claim-from-six-weeks-ago-can-i-still-claim-it, HR-03#how-to-submit-a-claim]}
+  - {id: H-A11, query: "My brother owns a company that wants to become our supplier. What should I do?", relevant: [HR-04#conflicts-of-interest]}
+  - {id: H-A12, query: "Do we have to sign the code of conduct every year?", relevant: [HR-04#annual-acknowledgement, HR-04#faq-where-do-i-acknowledge-the-code-of-conduct]}
+  - {id: H-A13, query: "Is there a time limit for filing a sexual harassment complaint?", relevant: [HR-05#faq-how-long-do-i-have-to-make-a-sexual-harassment-complaint, HR-05#how-to-make-a-complaint-to-the-internal-committee]}
+  - {id: H-A14, query: "Could I get into trouble for reporting a concern in good faith?", relevant: [HR-05#no-retaliation-novatech-policy]}
+  - {id: H-A15, query: "Can my husband also use the counselling service?", relevant: [HR-06#faq-can-my-family-use-novacare-eap, HR-06#novacare-eap]}
+  - {id: H-A16, query: "When do we set our goals for the year?", relevant: [HR-07#goal-setting-april, HR-07#faq-when-do-i-set-my-goals, HR-07#the-annual-cycle]}
+  - {id: H-A17, query: "What ratings can I get in the year-end review?", relevant: [HR-07#year-end-review-and-ratings]}
+  - {id: H-A18, query: "can i reuse one of my previous passwords", relevant: [IT-01#faq-can-i-reuse-an-old-password, IT-01#password-rules]}
+  - {id: H-A19, query: "Can I get MFA codes by text message instead of using the app?", relevant: [IT-01#faq-can-i-use-sms-codes-instead-of-the-authenticator-app, IT-01#setting-up-mfa]}
+  - {id: H-A20, query: "Do I need to turn on the VPN when I'm working from the office?", relevant: [IT-02#faq-do-i-need-the-vpn-when-i-m-in-the-office, IT-02#when-you-need-the-vpn, IT-04#office-wi-fi-for-employees]}
+  - {id: H-A21, query: "Why do I have to approve a phone notification every single time I connect to the VPN?", relevant: [IT-02#faq-why-does-the-vpn-ask-for-mfa-every-time]}
+  - {id: H-A22, query: "Can I just install a tool I downloaded from the internet?", relevant: [IT-03#faq-can-i-install-software-i-downloaded-myself, IT-03#catalogue-software-and-new-software]}
+  - {id: H-A23, query: "how do I get my laptop on the office wifi", relevant: [IT-04#office-wi-fi-for-employees]}
+  - {id: H-A24, query: "A client is visiting us for three days. Will one wifi code work the whole time?", relevant: [IT-04#faq-my-visitor-is-here-for-three-days-can-they-keep-the-same-wi-fi-voucher, IT-04#guest-wi-fi-for-visitors]}
+  - {id: H-A25, query: "What kinds of things count as a security incident?", relevant: [IT-05#what-counts-as-a-security-incident, IT-05#faq-i-m-not-sure-if-it-s-really-an-incident-should-i-still-report-it]}
+  - {id: H-A26, query: "My laptop was stolen. Should I try to wipe it remotely myself?", relevant: [IT-05#lost-or-stolen-device, IT-05#what-not-to-do]}
+  - {id: H-A27, query: "I keep getting authenticator requests that I never started", relevant: [IT-05#faq-i-keep-getting-mfa-prompts-i-didn-t-request-what-should-i-do, IT-05#what-counts-as-a-security-incident]}
+  - {id: H-A28, query: "What should I do before my joining date?", relevant: [ON-01#before-you-join]}
+  - {id: H-A29, query: "What happens during my first month at NovaTech?", relevant: [ON-01#your-first-30-days]}
+  - {id: H-A30, query: "If I quit while I'm still on probation, how much notice do I need to give?", relevant: [ON-01#faq-what-s-the-notice-period-if-i-resign-during-probation, ON-01#probation]}
+  - {id: H-A31, query: "What IT setup do I have to do in my first few days?", relevant: [ON-02#it-setup-in-your-first-days]}
+  - {id: H-A32, query: "Who is covered by our health insurance?", relevant: [ON-03#health-insurance]}
+  - {id: H-A33, query: "What if payday lands on a weekend?", relevant: [PAY-01#faq-the-last-day-of-the-month-is-a-saturday-when-will-i-be-paid, PAY-01#payday]}
+  - {id: H-A34, query: "I changed my bank details on the 25th. Will this month's salary go to the new account?", relevant: [PAY-01#faq-i-submitted-a-change-on-the-22nd-why-isn-t-it-in-this-month-s-salary, PAY-01#payroll-cut-off]}
+  - {id: H-A35, query: "I totally forgot to declare my investments in April. What now?", relevant: [PAY-02#faq-i-missed-the-april-declaration-window-what-happens, PAY-02#declaring-in-april]}
+  - {id: H-A36, query: "How long do I have to wait before any of my stock options vest?", relevant: [PAY-03#how-vesting-works, PAY-03#faq-i-ve-been-at-novatech-for-10-months-have-any-of-my-options-vested]}
+  - {id: H-A37, query: "Who do I ask if I have questions about my ESOP grant?", relevant: [PAY-03#getting-help]}
+  - {id: H-A38, query: "what's the policy on accepting free conference tickets from a partner company", relevant: [HR-04#gifts-and-hospitality, HR-04#faq-a-vendor-offered-me-tickets-to-a-concert-can-i-accept]}
+
+mixed:
+  - {id: H-M01, query: "How do I reset my password, and how many casual leaves do I get?", parts: [[IT-01#resetting-your-password-yourself], [HR-01#casual-leave]]}
+  - {id: H-M02, query: "When will I get my laptop, and when is the new joiner orientation?", parts: [[ON-02#when-you-get-your-laptop], [ON-01#orientation, ON-01#faq-i-m-joining-on-a-wednesday-when-is-my-orientation]]}
+  - {id: H-M03, query: "How do I get work email on my phone, and when do we get paid each month?", parts: [[IT-04#email-on-your-phone], [PAY-01#payday]]}
+  - {id: H-M04, query: "What should I do if my VPN says authentication failed, and can I work from home on Fridays?", parts: [[IT-02#common-problems-and-fixes], [HR-02#the-hybrid-model, HR-02#team-anchor-days, HR-02#faq-can-i-choose-which-days-i-work-from-home]]}
+
+exact_term:
+  - {id: H-X01, query: "Where in PeopleHub do I apply for leave?", relevant: [HR-01#applying-for-leave]}
+  - {id: H-X02, query: "What's the NovaCare EAP?", relevant: [HR-06#novacare-eap]}
+  - {id: H-X03, query: "Who should my guest call at extension 2000?", relevant: [IT-04#guest-wi-fi-for-visitors]}
+  - {id: H-X04, query: "Does Outlook on my iPhone need iOS 17?", relevant: [IT-04#email-on-your-phone]}
+  - {id: H-X05, query: "Is there a cliff before ESOP vesting starts?", relevant: [PAY-03#how-vesting-works, PAY-03#faq-i-ve-been-at-novatech-for-10-months-have-any-of-my-options-vested]}
+  - {id: H-X06, query: "Is the INR 5 lakh insurance cover per person?", relevant: [ON-03#health-insurance]}
+  - {id: H-X07, query: "Which phone app do I need: Microsoft Authenticator?", relevant: [IT-01#setting-up-mfa]}
+  - {id: H-X08, query: "How do I connect to NovaTech-Corp?", relevant: [IT-04#office-wi-fi-for-employees]}
+  - {id: H-X09, query: "What do I fill in on Form 124?", relevant: [PAY-02#the-declaration-form-form-124]}
+  - {id: H-X10, query: "What is hr-help@novatech.example for?", relevant: [PAY-03#getting-help, ON-01#faq-i-couldn-t-complete-the-joining-form-in-advance-what-should-i-do, HR-03#faq-i-forgot-to-submit-a-claim-from-six-weeks-ago-can-i-still-claim-it]}
+
+gap:
+  - {id: H-G01, query: "Can I bring my dog to the office?"}
+  - {id: H-G02, query: "How do I book a meeting room?"}
+  - {id: H-G03, query: "Does NovaTech have a canteen with subsidised food?"}
+  - {id: H-G04, query: "Is there a referral bonus if I recommend a friend for a job?"}
+  - {id: H-G05, query: "How do I get a company credit card?"}
+  - {id: H-G06, query: "Does the VPN client work on Linux?"}
+  - {id: H-G07, query: "How do I change the bank account my salary is paid into?"}  # near-miss: the payroll cut-off covers timing only
+  - {id: H-G08, query: "Can I take unpaid leave for a month to travel?"}

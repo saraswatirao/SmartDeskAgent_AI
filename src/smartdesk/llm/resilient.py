@@ -5,6 +5,8 @@
 - Malformed structured output: retried once on the same model, then reported as a failure; it is
   never returned.
 - Authentication and rejected requests: no retries, no fallback.
+- A requested temperature the model doesn't accept: logged, remembered for that model, and the
+  call is repeated once without it, so an optional setting never fails a request.
 - Embeddings never switch models, because vectors from different models aren't comparable.
 - Token usage is logged for every attempt that reports it; conversation content is never logged.
 """
@@ -25,8 +27,10 @@ from smartdesk.llm.errors import (
     TokenUsage,
     TransientModelError,
     UnavailableReason,
+    UnsupportedTemperatureError,
 )
 from smartdesk.llm.provider import ModelCall, ModelClient
+from smartdesk.observability import tracing
 from smartdesk.observability.logging import log_event
 
 Operation = Literal["text", "structured", "embed"]
@@ -59,6 +63,7 @@ class ResilientLLM:
         self._max_retries = max_retries
         self._backoff_seconds = backoff_seconds
         self._sleep = sleep
+        self._no_temperature: set[str] = set()  # models that rejected a requested temperature
 
     def reply(self, conversation: Sequence[Turn]) -> str:
         return self._run(
@@ -68,13 +73,22 @@ class ResilientLLM:
         )
 
     def structured[T: BaseModel](
-        self, conversation: Sequence[Turn], schema: type[T], instructions: str
+        self,
+        conversation: Sequence[Turn],
+        schema: type[T],
+        instructions: str,
+        *,
+        temperature: float | None = None,
     ) -> T:
         return self._run(
             "structured",
             self._chat_models,
             lambda model: self._client.complete_structured(
-                model, conversation, instructions, schema
+                model,
+                conversation,
+                instructions,
+                schema,
+                temperature=None if model in self._no_temperature else temperature,
             ),
         )
 
@@ -86,6 +100,14 @@ class ResilientLLM:
         )
 
     def _run[T](
+        self, operation: Operation, models: Sequence[str], call: Callable[[str], ModelCall[T]]
+    ) -> T:
+        # The span carries the model and token counts only, never the conversation.
+        run_type = "embedding" if operation == "embed" else "llm"
+        with tracing.span(f"llm.{operation}", run_type, inputs={"operation": operation}):
+            return self._attempts(operation, models, call)
+
+    def _attempts[T](
         self, operation: Operation, models: Sequence[str], call: Callable[[str], ModelCall[T]]
     ) -> T:
         reason: UnavailableReason = "transient_failures_exhausted"
@@ -122,6 +144,12 @@ class ResilientLLM:
                     if malformed > 1:
                         raise LLMUnavailableError("malformed_output") from None
                     continue
+                except UnsupportedTemperatureError:
+                    log_event(
+                        "llm_error", component=component, error_type="temperature_unsupported"
+                    )
+                    self._no_temperature.add(model)
+                    continue
                 except AuthenticationModelError:
                     log_event("llm_error", component=component, error_type="authentication")
                     raise LLMUnavailableError("authentication_failed") from None
@@ -138,6 +166,13 @@ class ResilientLLM:
                     tokens=_tokens(result.usage),
                     latency_ms=round((time.perf_counter() - started) * 1000, 1),
                     retry_count=retries,
+                )
+                tracing.record_model_call(
+                    model,
+                    result.usage.input_tokens,
+                    result.usage.output_tokens,
+                    retries,
+                    "embedding" if operation == "embed" else "chat",
                 )
                 return result.value
         raise LLMUnavailableError(reason)

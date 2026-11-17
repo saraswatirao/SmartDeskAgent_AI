@@ -134,7 +134,14 @@ def test_callbacks_are_kept_apart_between_concurrent_sessions(retriever: Retriev
         def reply(self, conversation: object) -> str:
             return "Hi!"
 
-        def structured(self, conversation: object, schema: type, instructions: str) -> object:
+        def structured(
+            self,
+            conversation: object,
+            schema: type,
+            instructions: str,
+            *,
+            temperature: float | None = None,
+        ) -> object:
             return schema.model_validate(intent("small_talk"))  # type: ignore[attr-defined]
 
     llm = Greeter()

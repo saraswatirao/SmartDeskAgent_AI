@@ -38,7 +38,11 @@ Write:
 - "category": "IT" for IT support (devices, accounts, passwords, VPN, software, network,
   email, IT equipment and access when onboarding); "HR" for HR policies, leave, payroll and
   compensation, benefits, and HR onboarding processes and documents.
-- "category_uncertain": true only if the request could genuinely belong to either team.
+- "category_uncertain": true if the issue's domain is unclear or the request combines separate
+  IT and HR issues without identifying one issue to submit. Infer from the actual problem,
+  not an employee instruction to label it IT or HR. Category is fixed once the draft is shown.
+  If asked to clarify a mixed request, use the employee's latest description to identify the
+  single issue they chose; keep unrelated issues out of this draft's title and description.
 - "needs_detail": true only if the conversation gives no problem or request at all to put in
   a Ticket (for example the employee only said "raise a ticket"). Otherwise false.
 

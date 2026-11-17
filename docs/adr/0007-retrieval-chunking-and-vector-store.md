@@ -24,13 +24,59 @@ Rubric A grades chunking strategy *and its justification*, retrieval quality and
 
 - **Client:** qdrant-client 1.20.0, persistent local mode, Python 3.12.
 - **Verified:** cosine search, payload filtering, counting and persistence across a reopen, now a permanent contract test (`tests/test_qdrant_local_mode.py`). Indexing and search of the real Knowledge Base: 18 approved documents → 163 Chunks with `text-embedding-3-small` (1,536 dimensions); the top-1 result is in the right document for all 12 IK example questions.
+- **Knowledge Base expansion (2026-11-04):** 34 approved documents → 318 Chunks, with the same chunking and embedding model. Results: `evaluation/reports/kb-expansion-validation.md`.
 - **Operational:** a local-mode index locks its folder. Rebuilding while SmartDesk is running fails safely: the live index is kept and the ingest command reports "Index NOT updated" (verified against the real index).
 - **Not verified:** sparse vectors and reranking, needed only for the hybrid-search stretch item (ticket 32).
+
+## Hybrid search evaluation (ticket 32, 2026-11-04)
+
+- **Qdrant:** local mode supports sparse vectors and Query-API RRF fusion. This wasn't used: it needs a re-index and a sparse encoder, and its fused scores would replace the cosine scores the ADR-0003 gate relies on.
+- **Built instead:**
+  - in-memory BM25 over the indexed Chunks;
+  - Reciprocal Rank Fusion with the dense ranking;
+  - an optional model reranker.
+
+  Every result keeps its cosine score, and the gate uses the best cosine. Settings: `SMARTDESK_RETRIEVAL_MODE`, `SMARTDESK_RERANK`.
+- **Result** (`evaluation/retrieval-set.yaml`, 50 answerable questions; details in ticket 32):
+
+  | Mode | hit@1 | Note |
+  |---|---:|---|
+  | Dense | 0.88 | hit@5 already 1.00 |
+  | Hybrid (RRF) | 0.80 | worse than dense |
+  | Reranking (either mode) | 0.94–1.00 | adds about 1 s per search |
+
+  End to end, reranking made some answers worse: the same passages in a different order led the answer model to miss supported answers.
+- **Decision:** dense stays the default; hybrid and reranking are implemented and kept off (§6: no improvement claimed without evidence). Revisit with the answer-level Evaluation Set (tickets 21–22).
+
+### Phase B tuning (2026-11-04)
+
+Tuned on the 77-question tuning set only. Full results: `evaluation/reports/ticket-32-phase-b.md`.
+
+- **Tuned hybrid:**
+  - dense-anchored fusion: a question with no identifier term gets exactly the dense result;
+  - BM25 on the Knowledge Base's identifier terms only, in at most 5 Chunks;
+  - keyword weight 0.5 against dense's 1.0, RRF k = 60, depth 20;
+  - a keyword match votes only if its cosine reaches the gate and is within 0.10 of the best cosine;
+  - passages reach the answer model in cosine order.
+- **Result** (77 questions, 3 repeats per configuration; dense is the range over 3 runs):
+
+  | Measure | Dense | Tuned hybrid | Untuned hybrid |
+  |---|---:|---:|---:|
+  | Exact-term hit@1 (n = 12) | 0.75 | 0.83 | 0.67 |
+  | Exact-term MRR@5 | 0.829 | 0.896 | 0.812 |
+  | Supported answers (of 195 runs) | 171–174 | 174 | 178 |
+  | Gap runs escalated (of 36) | 14–16 | 15 | 9 |
+  | Citation precision, document level | 0.961–0.966 | 0.966 | 0.940 |
+  | Median turn latency, same batch | 3.34–3.59 s | 3.33 s | 3.60 s |
+
+- **Why answers don't change:** dense already has a relevant passage in the top 5 for every question in the set, so hybrid can only reorder or add a second relevant passage. The answer model sees the same passages on all but two questions.
+- **Reranking:** excluded from the held-out test for now. Its end-to-end runs stopped at about 90%, so its results are indicative only. It adds about 1 s per turn.
+- **Decision:** dense stays the default. The gate still uses cosine scores in every mode, so ADR-0003's threshold is unaffected. A final decision follows the held-out comparison, after the gap and routing fixes (`evaluation/reports/ticket-32-gap-and-routing-analysis.md`), which are not retrieval changes.
 - **ChromaDB fallback:** not needed.
 
 ## Pending validation
 
-Exact chunk-size caps and overlap, top-k, gate thresholds, and local-mode hybrid compatibility.
+Exact chunk-size caps and overlap, top-k, and gate thresholds. Local-mode hybrid compatibility is verified; hybrid's value on held-out data is pending (ticket 32, Phase C).
 
 ## Consequences
 

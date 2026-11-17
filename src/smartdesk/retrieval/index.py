@@ -21,13 +21,16 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal, Protocol
 
 from pydantic import BaseModel
 
 from smartdesk.kb.chunking import Chunk, ChunkingConfig, chunk_document, chunk_id_problems
 from smartdesk.kb.documents import KBValidationError, load_documents
 from smartdesk.llm.provider import EmbeddingProvider
-from smartdesk.retrieval.vector_store import QdrantVectorStore, ScoredChunk
+from smartdesk.observability.logging import log_event
+from smartdesk.retrieval.sparse import BM25Index, reciprocal_rank_fusion
+from smartdesk.retrieval.vector_store import QdrantVectorStore, ScoredChunk, merge_by_cosine
 
 MANIFEST = "manifest.json"
 STORE = "qdrant"
@@ -185,9 +188,45 @@ def build_index(
 CROSS_DOMAIN_EXTRAS = 2
 
 
+# Hybrid mode (ticket 32), tuned on the tuning set only: how deep each ranking goes into the
+# fusion, the keyword ranking's weight against the dense ranking's 1.0, how far below the best
+# cosine a keyword match may be and still get a vote, and how many fused candidates an optional
+# reranker chooses from.
+FUSION_DEPTH = 20
+KEYWORD_WEIGHT = 0.5
+KEYWORD_COSINE_MARGIN = 0.10
+RERANK_CANDIDATES = 10
+
+RetrievalMode = Literal["dense", "hybrid"]
+PassageOrder = Literal["cosine", "rank"]
+
+
+class Reranker(Protocol):
+    def rerank(self, question: str, hits: Sequence[ScoredChunk]) -> list[ScoredChunk]: ...
+
+
 class Retriever:
-    """Dense top-k retrieval over the index. No hard domain filter (D-21): a specialist agent
-    may *prefer* its Categories, and the best chunks from elsewhere are still included."""
+    """Top-k retrieval over the index. No hard domain filter (D-21): a specialist agent may
+    *prefer* its Categories, and the best chunks from elsewhere are still included.
+
+    - **dense** (default): cosine top-k from the vector store.
+    - **hybrid**: the Qdrant sparse backend searches full query terms with FastEmbed BM25.
+      The local compatibility backend is identifier-gated: a question with no identifier term (see
+      `retrieval.sparse`) gets exactly the dense result. Otherwise the dense ranking and a BM25
+      ranking of the identifier terms (weight `KEYWORD_WEIGHT`) are fused with Reciprocal Rank
+      Fusion; a keyword match only counts if its cosine reaches `keyword_floor` (the
+      confidence threshold) and is within `KEYWORD_COSINE_MARGIN` of the best cosine, so
+      keywords can't pull in off-topic passages.
+    - **reranker** (optional, either mode): BGE runs locally, or the legacy LLM orders
+      the best `RERANK_CANDIDATES`
+      candidates of the whole question, once, before the top k is taken.
+
+    Fusion and reranking choose *which* passages are used. With `passage_order="cosine"` (the
+    default) the chosen passages are returned in cosine order, the order the answer model sees
+    in dense mode; with "rank" they keep the fused (or reranked) order. Either way each keeps
+    its cosine `score`, so the confidence threshold (ADR-0003) means the same in every mode. If
+    hybrid search or reranking fails, the dense result (or fused order) is used instead.
+    """
 
     def __init__(
         self,
@@ -195,16 +234,74 @@ class Retriever:
         embedder: EmbeddingProvider,
         manifest: IndexManifest,
         top_k: int,
+        *,
+        mode: RetrievalMode = "dense",
+        reranker: Reranker | None = None,
+        keyword_floor: float = 0.0,
+        passage_order: PassageOrder = "cosine",
     ) -> None:
         self._store = store
         self._embedder = embedder
         self.manifest = manifest
         self._top_k = top_k
+        self.mode: RetrievalMode = mode
+        self._reranker = reranker
+        self._keyword_floor = keyword_floor
+        self._passage_order: PassageOrder = passage_order
+        self._sparse_backend = "local"
+        self._keywords: BM25Index | None = None
+        self._owns_store = True
+
+    def variant(
+        self,
+        mode: RetrievalMode,
+        reranker: Reranker | None = None,
+        passage_order: PassageOrder = "cosine",
+    ) -> "Retriever":
+        """The same open index searched another way (for evaluation). Closing the variant
+        leaves the index open; close the original."""
+        other = Retriever(
+            self._store,
+            self._embedder,
+            self.manifest,
+            self._top_k,
+            mode=mode,
+            reranker=reranker,
+            keyword_floor=self._keyword_floor,
+            passage_order=passage_order,
+        )
+        other._sparse_backend = self._sparse_backend
+        other._keywords = self._keywords
+        other._owns_store = False
+        return other
 
     def search(self, query: str, prefer: Sequence[str] | None = None) -> list[ScoredChunk]:
-        """Top-k for the query; with `prefer` (Categories such as ("IT",)), the top-k of those
-        Categories plus up to `CROSS_DOMAIN_EXTRAS` better-matching chunks from elsewhere."""
-        vector = self._embedder.embed([query])[0]
+        """Top-k for one phrasing; with `prefer` (Categories such as ("IT",)), the top-k of
+        those Categories plus up to `CROSS_DOMAIN_EXTRAS` chunks from the overall top-k."""
+        return self.search_many([query], prefer)
+
+    def search_many(
+        self, queries: Sequence[str], prefer: Sequence[str] | None = None
+    ) -> list[ScoredChunk]:
+        """Top-k for one question searched in several phrasings (the Employee's words and a
+        standalone rewrite). Dense: each phrasing's top-k, merged by best cosine. Hybrid and
+        reranking: all phrasings are fused first, and the reranker runs once."""
+        phrasings = list(dict.fromkeys(q.strip() for q in queries if q.strip()))
+        if not phrasings:
+            return []
+        vectors = self._embedder.embed(phrasings)
+        if self.mode == "hybrid" or self._reranker is not None:
+            try:
+                ranked = self._ranked(phrasings, vectors, prefer)
+                if ranked is not None:
+                    return ranked
+            except Exception as exc:  # an optional enhancement must never break answering
+                log_event(
+                    "retrieval_fallback", component="hybrid_search", error_type=type(exc).__name__
+                )
+        return merge_by_cosine([self._dense(vector, prefer) for vector in vectors])
+
+    def _dense(self, vector: list[float], prefer: Sequence[str] | None) -> list[ScoredChunk]:
         if not prefer:
             return self._store.search(vector, self._top_k)
         preferred = self._store.search(vector, self._top_k, categories=prefer)
@@ -215,8 +312,144 @@ class Retriever:
         merged = preferred + extras[:CROSS_DOMAIN_EXTRAS]
         return sorted(merged, key=lambda hit: hit.score, reverse=True)
 
+    def _ranked(
+        self, phrasings: list[str], vectors: list[list[float]], prefer: Sequence[str] | None
+    ) -> list[ScoredChunk] | None:
+        """Hybrid and/or reranked retrieval with the same Category preference as `_dense`, or
+        None when there's nothing to add to dense retrieval."""
+        terms = [[] for _ in phrasings]
+        if self.mode == "hybrid":
+            terms = (
+                [[p] for p in phrasings]
+                if self._sparse_backend == "qdrant"
+                else [self._keyword_index().identifier_terms(p) for p in phrasings]
+            )
+        if not any(terms) and self._reranker is None:
+            return None  # no identifier terms: exactly the dense result
+        pool = RERANK_CANDIDATES if self._reranker else self._top_k
+        if prefer:
+            preferred = self._candidates(vectors, terms, prefer)
+            seen = {hit.chunk.chunk_id for hit in preferred[:pool]}
+            overall = self._candidates(vectors, terms, None)[: self._top_k]
+            extras = [h for h in overall if h.chunk.chunk_id not in seen][:CROSS_DOMAIN_EXTRAS]
+            candidates, limit = preferred[:pool] + extras, self._top_k + len(extras)
+        else:
+            candidates, limit = self._candidates(vectors, terms, None)[:pool], self._top_k
+        chosen = self._chosen(phrasings[0], candidates)[:limit]
+        if self._passage_order == "rank":
+            return chosen
+        return sorted(chosen, key=lambda h: (-h.score, h.chunk.chunk_id))
+
+    def _candidates(
+        self,
+        vectors: list[list[float]],
+        terms: list[list[str]],
+        categories: Sequence[str] | None,
+    ) -> list[ScoredChunk]:
+        """Every Chunk ranked by any phrasing, in fused (RRF) order, with its best cosine."""
+        rankings: list[list[str]] = []
+        weights: list[float] = []
+        best: dict[str, ScoredChunk] = {}
+        for vector, query_terms in zip(vectors, terms, strict=True):
+            dense = self._store.search(vector, self.manifest.chunk_count, categories=categories)
+            cosine = {hit.chunk.chunk_id: hit.score for hit in dense}
+            for hit in dense:
+                current = best.get(hit.chunk.chunk_id)
+                if current is None or hit.score > current.score:
+                    best[hit.chunk.chunk_id] = hit
+            rankings.append([hit.chunk.chunk_id for hit in dense[:FUSION_DEPTH]])
+            weights.append(1.0)
+            if query_terms and dense:
+                keyword = (
+                    self._store.sparse_search(" ".join(query_terms), FUSION_DEPTH, categories)
+                    if self._sparse_backend == "qdrant"
+                    else self._keyword_index().search(
+                        " ".join(query_terms), FUSION_DEPTH, categories
+                    )
+                )
+                floor = max(self._keyword_floor, dense[0].score - KEYWORD_COSINE_MARGIN)
+                rankings.append(
+                    [
+                        chunk.chunk_id
+                        for chunk, _ in keyword
+                        if cosine.get(chunk.chunk_id, 0.0) >= floor
+                    ]
+                )
+                weights.append(KEYWORD_WEIGHT)
+        fused = reciprocal_rank_fusion(rankings, weights)
+        hits = [
+            ScoredChunk(best[chunk_id].chunk, best[chunk_id].score, rank_score=score)
+            for chunk_id, score in fused.items()
+        ]
+        return sorted(hits, key=lambda h: (-h.order, h.chunk.chunk_id))
+
+    def _chosen(self, question: str, candidates: list[ScoredChunk]) -> list[ScoredChunk]:
+        """The candidates in order of preference: reranked once, or the fused order."""
+        if self._reranker is not None:
+            try:
+                return self._reranker.rerank(question, candidates)
+            except Exception as exc:  # keep the fused order
+                log_event("retrieval_fallback", component="rerank", error_type=type(exc).__name__)
+        return candidates
+
+    def _keyword_index(self) -> BM25Index:
+        if self._keywords is None:
+            self._keywords = BM25Index(self._store.all_chunks())
+        return self._keywords
+
+    def prepare_evaluation(self) -> None:
+        warmup = getattr(self._reranker, "warmup", None)
+        if warmup:
+            try:
+                warmup()
+            except Exception as exc:
+                log_event(
+                    "retrieval_fallback", component="rerank_warmup", error_type=type(exc).__name__
+                )
+
+    def evaluation_stages(self, query: str) -> dict[str, list[ScoredChunk]]:
+        """Inspect rankings with one shared embedding; never alter the live retriever."""
+        vector = self._embedder.embed([query])[0]
+        dense = self._dense(vector, None)
+        sparse = (
+            self._store.sparse_search(query, self._top_k, None)
+            if self._sparse_backend == "qdrant"
+            else self._keyword_index().search(query, self._top_k)
+        )
+        sparse_hits = [ScoredChunk(chunk, 0.0, score) for chunk, score in sparse]
+        hybrid = self.variant("hybrid", passage_order="rank")
+        fused = hybrid._ranked([query], [vector], None)
+        if fused is None:
+            fused = dense
+        # The diagnostic fusion stage uses the same pool size as reranking.
+        if self._reranker is not None:
+            terms = (
+                [[query]]
+                if self._sparse_backend == "qdrant"
+                else [self._keyword_index().identifier_terms(query)]
+            )
+            candidates = hybrid._candidates([vector], terms, None)[:RERANK_CANDIDATES]
+            reranked = self._reranker.rerank(query, candidates)[: self._top_k]
+        else:
+            reranked = None
+        final = (
+            (reranked if reranked is not None else fused)
+            if self.mode == "hybrid"
+            else (self._ranked([query], [vector], None) if self._reranker is not None else dense)
+        )
+        stages = {
+            "Dense search": dense,
+            "BM25 search": sparse_hits,
+            "Combined ranking": fused,
+            "Current pipeline": final,
+        }
+        if reranked is not None:
+            stages["Reranking"] = reranked
+        return stages
+
     def close(self) -> None:
-        self._store.close()
+        if self._owns_store:
+            self._store.close()
 
     def __enter__(self) -> "Retriever":
         return self
@@ -226,7 +459,17 @@ class Retriever:
 
 
 def open_index(
-    index_dir: Path, embedder: EmbeddingProvider, expected: IndexExpectations, top_k: int
+    index_dir: Path,
+    embedder: EmbeddingProvider,
+    expected: IndexExpectations,
+    top_k: int,
+    *,
+    mode: RetrievalMode = "dense",
+    sparse_backend: Literal["local", "qdrant"] = "local",
+    model_cache_dir: Path = Path("var/models"),
+    reranker: Reranker | None = None,
+    keyword_floor: float = 0.0,
+    passage_order: PassageOrder = "cosine",
 ) -> Retriever:
     """Open the index for retrieval, or raise `IndexUnavailableError` explaining why not."""
     index_dir = _resolve(index_dir)
@@ -262,4 +505,22 @@ def open_index(
     if not store.exists() or store.count() != manifest.chunk_count:
         store.close()
         raise IndexUnavailableError(f"The index is incomplete. {INGEST_HINT}")
-    return Retriever(store, embedder, manifest, top_k)
+    try:
+        if sparse_backend == "qdrant":
+            store.enable_sparse(model_cache_dir)
+    except BaseException:
+        store.close()
+        raise
+    retriever = Retriever(
+        store,
+        embedder,
+        manifest,
+        top_k,
+        mode=mode,
+        reranker=reranker,
+        keyword_floor=keyword_floor,
+        passage_order=passage_order,
+    )
+
+    retriever._sparse_backend = sparse_backend
+    return retriever

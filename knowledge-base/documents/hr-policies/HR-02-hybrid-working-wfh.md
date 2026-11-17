@@ -3,7 +3,7 @@ document_id: HR-02
 title: Hybrid Working and Work From Home
 domain: HR Policies
 category: HR
-version: "1.0"
+version: "1.1"
 effective_date: "2026-04-01"
 owner: NovaTech People Operations (fictional)
 review_status: approved
@@ -17,7 +17,7 @@ external_facts: []
 
 ## The hybrid model
 
-NovaTech works a hybrid week: **3 days in the office and 2 days working from home (WFH)**.
+NovaTech's work-from-home (WFH) policy is a hybrid week: **3 days in the office and 2 days working from home**.
 
 - **Core hours** are **10:00 to 16:00 IST**, whether you're in the office or at home. Be available for meetings and messages during core hours.
 - The standard working day is 09:30 to 18:30 IST, including a 1-hour lunch break.

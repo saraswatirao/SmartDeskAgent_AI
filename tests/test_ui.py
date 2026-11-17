@@ -16,6 +16,7 @@ from streamlit.testing.v1 import AppTest
 
 from smartdesk.answering.engine import AnswerEngine
 from smartdesk.app.service import ApplicationService
+from smartdesk.conversation import Citation, Turn
 from smartdesk.llm.fake import ScriptedLLM, ScriptedOutput
 from smartdesk.ticketing.mock import InMemoryTicketing
 from smartdesk.ticketing.models import CreatedTicket, NewTicket, TicketingError
@@ -136,7 +137,7 @@ def test_the_welcome_screen_matches_the_design() -> None:
         assert escape(category.title) in page
     starters = [b.label for b in at.button if b.key and b.key.startswith("sd-q-")]
     assert starters == [q for c in ui.CATEGORIES for q in c.questions]
-    assert "I can't see personal records" in page and "I can help with" in page
+    assert "I can't see personal records" not in page and "I can help with" in page
     assert "Not given yet" not in page  # the email shows once the chat starts (design)
     assert at.button(key="sd-strip-tickets").label == "Check my tickets"
     assert "No ticket draft yet" not in page  # the welcome has no workspace (design screen 1)
@@ -189,7 +190,9 @@ def test_the_edit_dialog_saves_a_new_version() -> None:
     ok(at)
 
     at.text_input[1].set_value("Free parking at the Pune office")  # 0: email, 1: title
-    at.selectbox[1].set_value("High")  # 0: category, 1: priority
+    assert len(at.selectbox) == 1 and at.selectbox[0].label == "Priority"
+    assert any("**Category**" in message.value for message in at.markdown)
+    at.selectbox[0].set_value("High")
     next(b for b in at.button if b.label == "Save changes").click().run()
 
     ok(at)
@@ -210,7 +213,7 @@ def test_the_chat_points_to_the_workspace_instead_of_repeating_the_draft() -> No
 def test_an_earlier_draft_version_stays_readable_in_the_chat() -> None:
     at = to_draft()
     draft_button(at, "sd-edit-").click().run()
-    at.selectbox[1].set_value("High")
+    at.selectbox[0].set_value("High")
     next(b for b in at.button if b.label == "Save changes").click().run()
 
     ok(at)
@@ -353,6 +356,7 @@ def test_my_tickets_lists_status_cards_and_opens_details() -> None:
     ticketing.add_external_ticket(JANE, "VPN disconnects every few minutes")
     ticketing.add_external_ticket(JANE, "Laptop screen cracked")
     ticketing.set_status("SD-1", "In Progress")
+    ticketing.add_comment("SD-1", "[Employee update] Earlier investigation update.")
     ticketing.add_comment("SD-1", "[Employee update] We've reset your VPN profile.")
     ticketing.add_comment("SD-1", "Internal: check the gateway logs.")
     at = app(intent("status_check"), ticketing=ticketing)
@@ -370,6 +374,16 @@ def test_my_tickets_lists_status_cards_and_opens_details() -> None:
     assert "The Support Team is working on it." in page
     assert "We&#x27;ve reset your VPN profile." in page  # escaped Support Team text
     assert "gateway logs" not in page  # unmarked comments are never shown
+    assert "Earlier investigation update." not in page
+    assert "Latest update from the Support Team" in page
+    details_card = next(
+        block.value
+        for block in at.get("html")
+        if 'class="sd-details-head"' in str(getattr(block, "value", ""))
+    )
+    assert "<span>Email</span>" in details_card and JANE in details_card
+    for label in ("Category", "Priority", "Created on", "Updated on"):
+        assert label in page
 
 
 def test_the_sidebar_button_checks_tickets_once_the_email_is_known() -> None:
@@ -380,6 +394,19 @@ def test_the_sidebar_button_checks_tickets_once_the_email_is_known() -> None:
     at.button(key="sd-nav-tickets").click().run()
 
     assert "VPN disconnects every few minutes" in html(ok(at))
+    assert "sd-view-SD-1" in [button.key for button in at.button]
+    assert "sd-details" not in container_keys(at)
+    assert not any("Check my tickets." in message.value for message in at.markdown)
+
+
+def test_sidebar_ticket_list_waits_for_view_after_collecting_email() -> None:
+    ticketing = Ticketing()
+    ticketing.add_external_ticket(JANE, "VPN disconnects every few minutes")
+    at = app(ticketing=ticketing)
+    at.button(key="sd-nav-tickets").click().run()
+    at.chat_input[0].set_value(JANE).run()
+    assert "sd-view-SD-1" in [button.key for button in ok(at).button]
+    assert "sd-details" not in container_keys(at)
 
 
 # --- what is never shown ---------------------------------------------------------------------
@@ -423,6 +450,48 @@ def test_sources_are_an_open_disclosure_with_escaped_text() -> None:
     assert page.startswith('<details class="sd-sources" open><summary>Sources (2)</summary>')
     assert f"Leave Policy {chr(0x203A)} Sick leave" in page
     assert "&lt;b&gt;VPN&lt;/b&gt;" in page and "<b>VPN</b>" not in page
+
+
+def test_clicking_source_opens_document_without_changing_conversation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    at = app()
+    service = at.session_state[SERVICE_KEY]
+    cited = Citation(
+        "IT-02#installing-novaconnect",
+        "IT-02",
+        "VPN and Remote Access",
+        "Installing NovaConnect",
+        "it-support/IT-02-vpn-remote-access.md",
+    )
+    second_section = Citation(
+        "IT-02#when-you-need-the-vpn",
+        "IT-02",
+        "VPN and Remote Access",
+        "When you need the VPN",
+        "it-support/IT-02-vpn-remote-access.md",
+    )
+    history = [
+        Turn("employee", "How do I install the VPN?"),
+        Turn("assistant", "Use the portal.", (cited, second_section, cited)),
+    ]
+    monkeypatch.setattr(service, "history", lambda _: history)
+    at.run()
+    assert len([b for b in at.button if b.label == "VPN and Remote Access"]) == 1
+    assert any(expander.label == "Sources (1)" for expander in at.expander)
+    at.button(key="sd-source-1-0").click().run()
+    ok(at)
+    assert "Source document" not in html(at)
+    assert "sd-workspace" in container_keys(at)
+    assert not at.caption
+    assert any("FAQ" in message.value for message in at.markdown)
+    assert any("Windows" in message.value for message in at.markdown)
+    assert "Knowledge base · read-only" not in text(at)
+    assert "IT-02" not in text(at)
+    assert len(service.history(at.session_state.session_id)) == 2
+    at.button(key="sd-source-back").click().run()
+    assert "Source document" not in html(ok(at))
+    assert "No ticket draft yet" in html(at)
 
 
 # --- the Status screen -------------------------------------------------------------------------
@@ -469,14 +538,18 @@ def test_the_ticket_list_is_in_the_workspace_not_repeated_in_the_chat() -> None:
     at.button(key="sd-view-SD-1").click().run()
 
     page = html(ok(at))
-    assert any(ui.DETAILS_POINTER in m.value for m in at.markdown)
-    assert not at.expander  # the list stays beside the details, so both replies stay short
+    assert not any(ui.DETAILS_POINTER in m.value for m in at.markdown)
+    assert not at.expander
     assert "Open SD-1 (mock ticket)" in page  # the details' link, labelled honestly
     keys = [b.key for b in at.button]
-    assert "sd-view-SD-1" in keys and "sd-view-SD-2" in keys  # the list stays beside the details
+    assert "sd-view-SD-1" not in keys and "sd-view-SD-2" not in keys
+    at.button(key="sd-back-tickets").click().run()
+    keys = [b.key for b in ok(at).button]
+    assert "sd-view-SD-1" in keys and "sd-view-SD-2" in keys
+    assert "sd-details" not in container_keys(at)
 
 
-def test_the_selected_ticket_is_highlighted_in_the_list() -> None:
+def test_the_selected_ticket_replaces_the_list() -> None:
     ticketing = Ticketing()
     ticketing.add_external_ticket(JANE, "VPN disconnects every few minutes")
     ticketing.add_external_ticket(JANE, "Laptop screen cracked")
@@ -485,7 +558,7 @@ def test_the_selected_ticket_is_highlighted_in_the_list() -> None:
     at.button(key="sd-view-SD-2").click().run()
 
     keys = container_keys(ok(at))
-    assert "sd-ticket-on-SD-2" in keys and "sd-ticket-row-SD-1" in keys
+    assert "sd-ticket-on-SD-2" not in keys and "sd-ticket-row-SD-1" not in keys
     assert "sd-details" in keys
 
 

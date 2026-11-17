@@ -146,7 +146,7 @@ _Schedule specifics are intentionally kept out of the repository._
 
 **Implementation note (2026-11-01, tickets 15–16):** how D-08 is enforced in code.
 - No model-written text reaches the Employee without a Citation. Uncovered parts are named only by quoting the Employee's own words (whole-word match) or with fixed wording. Clarifying Questions are built from passage metadata. Passage-label artifacts such as "(P1)" are removed unless the same text appears in the Knowledge Base (for example a genuine priority "(P1)").
-- **Ambiguity rule:** a Clarifying Question needs options from at least two different documents. Options within one document are an overview case: one bounded overview retry is made, and if it doesn't produce a cited answer, SmartDesk asks a Clarifying Question listing that document's sections. It never guesses.
+- **Ambiguity rule:** a Clarifying Question needs options from at least two different documents. Options within one document are an overview case: one bounded overview retry is made. *Amended 2026-11-04 (ADR-0003):* if the retry finds no answer, the question is unanswered, with an Escalation offer. A specific question the Knowledge Base doesn't cover isn't ambiguous.
 - **A Clarifying Question has no Answer Coverage** and never leads to an Escalation Offer; the Escalation Offer (ticket 17) is driven by code-computed coverage being unanswered or partially answered.
 - **Broad-question overviews (2026-11-01, ticket 17):** each option in an overview is marked answered, with no extra part for the broad question as a whole, so a cited overview doesn't trigger a false Escalation Offer. Measured by the Evaluation Set (tickets 21–22).
 - **Personal Requests (2026-11-01, ticket 17):** answered with self-service instructions that forbid stating or guessing the Employee's own data or presenting policy figures as their balance; the overview retry keeps the same safeguards.
@@ -393,6 +393,14 @@ Upgrades (`gpt-4o` or `gpt-5` as primary; `text-embedding-3-large`) are consider
 
 ### D-22 — Evaluation approach (approved 2026-10-31)
 
+**Amendment (2026-11-04), directed by the Owner; custom judges replace Ragas.** Items 1, 2 and 7 below mention Ragas. Faithfulness and answer relevancy are now covered by custom GPT-4o judges for **groundedness, factual correctness and answer relevance** (`evaluation/judges.py`), published to LangSmith by a separate tool (`tools/eval_publish.py`).
+- **Why:** the judges grade against this project's own reference facts and the retrieved passages, and they fit the existing harness and cost limits. Ragas was never installed, and its compatibility with the pinned versions (VT-04) was never checked.
+- **Deterministic first:** routing, escalation, retrieval, citations, latency and cost are scored without model calls (`evaluation/scoring.py`).
+- **Paid or outward steps need Owner approval:** judges and uploads are off by default, and each requires a typed confirmation. Judges have a spending limit.
+- **Separation:** evaluation data goes only to `smartdesk-eval-*` datasets and experiments, never the application's trace project, whose redaction is unchanged. The frozen held-out set is refused by these tools.
+- **Not yet shown:** no judge has run, and no upload has been made. The upload path has been tested against the installed SDK's signatures, not a live server.
+- **Trade-off accepted:** the judges' prompts are ours rather than a published library's, so they need a manual review of a sample before their scores are relied on.
+
 **IK (brief §5 step 11, §6.1, rubric A):** evaluation is optional for bonus marks ("LangSmith, Ragas, DeepEval … with quantitative metrics"); retrieval relevance, grounding and escalation behaviour are graded and must be demonstrated; end-to-end scenarios must be tested.
 
 **Our decisions (Option E, phased):**
@@ -455,6 +463,10 @@ _Note: the approval message was cut off after "Keep the evaluation process repro
 **Tests required (D-24):** repeated confirmation, concurrent submission attempts, process interruption, uncertain Jira outcomes, restart recovery, session expiry, creation-record cleanup.
 
 ### D-25 — Knowledge Base authoring and review workflow (approved 2026-10-31)
+
+**Amendment (2026-11-04), requested by the Owner, content awaiting Owner review:** the Knowledge Base grows from 18 to 34 documents and 318 Chunks, above the original 14–18 planning target, to widen procedural coverage. The authoring rules below are unchanged: every new value is recorded in Company Fact Sheet v0.3, the Gap Register's gaps are preserved, and all content is fictional. `tests/test_kb_integrity.py` now enforces contacts, metadata, cross-references and gap terms. The new documents carry `review_status: approved` so that they can be indexed. The Owner conditionally accepted them on 2026-11-04, subject to the consistency review (`knowledge-base/planning/kb-expansion-review.md`), and approved its corrections the same day.
+
+**Owner policy decision (2026-11-04):** MFA enrolment is required at the first successful account sign-in, normally day one. If equipment or access is delayed, enrolment happens when access becomes available. This replaces "within your first working day" in IT-01, ON-01, ON-02, ON-04, ON-06 and the fact sheet.
 
 **IK (brief §3, rubric A):** realistic KB covering IT, HR, Onboarding and Payroll; synthetic LLM-generated policies are an explicitly endorsed source; deliberate gaps; clean structure; KB files in the repository.
 
@@ -533,6 +545,71 @@ _Note: the approval message was cut off after "Keep the evaluation process repro
 7. **`SMARTDESK_AGENTS`** switches the agents off. Safety and Sensitive Disclosure handling stay on.
 
 **Open:** routing accuracy, disclosure handling and latency are measured on the Evaluation Set (tickets 21–22).
+
+### D-29 — Grounding fix and pinned evaluation datasets (approved 2026-11-05) → amends [ADR-0003](adr/0003-layered-answer-confidence.md)
+
+**Context:** the 34-document gap evaluation (`evaluation/reports/kb34-gap-evaluation.md`) found HR-G02 stating an unsupported "not encashed".
+
+**Owner decisions:**
+1. Fix HR-G02 before the LangSmith pilot, generically: never infer that something is prohibited because the Knowledge Base doesn't mention it. Answer the supported part, say what's missing and offer escalation, and keep explicit prohibitions the Knowledge Base states (ADR-0003 amendment, 2026-11-05).
+2. Regression-test answerable questions and safety controls on the current Knowledge Base.
+3. **Held-out protection by pinned, explicitly approved datasets.** The frozen held-out questions are never read during evaluation or publishing; the test suite reads the file only to check its frozen hash.
+4. The pilot's reference facts stay draft until the grounding fix is verified.
+
+**Implementation choices, for Owner review** (results in `evaluation/reports/grounding-fix-validation.md`):
+- `evaluation/approved-datasets.yaml` pins each dataset by SHA-256 and approved uses. `pilot-set.yaml` gets `meta.version: "1.0"` and is approved to evaluate, judge and publish. The three development sets are pinned for evaluation and offline scoring only.
+- Every evaluation tool checks the approval before reading a dataset's questions. The held-out set is refused by name, unopened; the manifest can't list it.
+- The fixed sentence added after a removed claim is worded to stay true even if the check removed a correct claim.
+
+### D-30 — Dataset permissions confirmed; held-out tests split; pilot reference review (approved 2026-11-05) → amends D-29
+
+**Owner decisions:**
+1. **Permissions confirmed.** The three development sets stay approved only for execution and offline scoring. Only the pinned 12-question pilot set may be judged or published to LangSmith.
+2. **Routine tests never access the held-out questions.**
+   - Checksum checks stay in routine runs (`heldout_checksum` marker).
+   - The six tests that read held-out questions were split. Their tuning, expansion and reference halves stay routine. Their held-out halves move, unchanged in meaning, to `tests/test_heldout_validation.py` (`heldout_validation` marker).
+   - That file is skipped unless `SMARTDESK_HELDOUT_VALIDATION=1`, which is set only for an explicitly authorised Phase C validation.
+   - A suite-wide block in `tests/conftest.py` fails any other test that opens the file. No test was deleted.
+3. **Next step:** the reference-fact review for the 12-question pilot (`evaluation/reports/pilot-reference-fact-review.md`), before the first LangSmith experiment.
+
+**Found during verification (D-30):** a resumed judge run forgot the costliest earlier call and could pass a combined cap on a low estimate (offline test: US$0.104 against US$0.10). Fixed: `run_judges` now starts from the costliest recorded call.
+
+### D-31 — Pilot reference facts approved; first LangSmith experiment (approved 2026-11-05) → amends D-29, D-30
+
+**Owner decisions on the review flags:**
+- **A.** IT-07 is an alternative authoritative citation for IT-Q05 when it supports the answer. It was added to the reference sources and to the IT-Q05 label in the pilot and tuning sets.
+- **B.** K-IT01 requires the supported disconnection causes. Reconnecting and approving MFA is `supplementary`: correct, but not required for full credit.
+- **D.** ON-Q01: a correct first-day answer that omits the arrival, reception or badge instructions earns partial credit (`full_credit_requires` on a `direct` entry).
+- **F.** K-G01 and K-G07 record what the Knowledge Base doesn't establish, from the IT-08 and HR-09 scope notes. The gap rule rewards acknowledging missing information and offering escalation, without inventing a policy:
+  - pass: says it isn't covered and offers escalation;
+  - partial: says it isn't covered but doesn't offer escalation;
+  - fail: answers anyway, or invents a policy.
+
+**Pinning:**
+- `reference-facts.yaml` is v1.2, and the 12 pilot entries are `status: approved`.
+- `pilot-set.yaml` is v1.1.
+- The manifest pins both by SHA-256. Judging or upload also needs the reference pin, and refuses any question whose entry isn't approved.
+- `retrieval-set.yaml` was re-pinned for decision A.
+
+**First experiment:** run once, as approved. Results: `evaluation/reports/langsmith-pilot-1.md`.
+
+### D-32 — Second RAG evaluation set (approved 2026-11-05) → amends D-29 to D-31
+
+**Owner decisions:**
+1. **The set.** Approved: 12 new synthetic questions (`evaluation/rag-eval-2-set.yaml` v1.0) and their references (`rag-eval-2-references.yaml` v1.0), keeping all expected answer categories:
+   - 2 each of IT, HR, Onboarding and Payroll;
+   - 1 mixed IT and HR;
+   - 1 partially answerable;
+   - 2 unanswered.
+2. **Alternatives are interchangeable.** For R2-PY01 and R2-PY02, either passage independently supports the answer. Retrieval isn't penalised for finding only one, and citation-support checks stay. Required evidence is kept separate from alternatives through `evidence` groups.
+3. **Mixed questions** are scored by domain coverage (`retrieval_domain_coverage`), never by a single-domain rank.
+4. **R2-G02 (dress code)** is an in-scope HR policy question. The KB defines no dress code, so SmartDesk should say so and offer a ticket.
+5. **Denominators** are corrected and documented (`evaluation/README.md`). Recall@5 now counts only the first 5 passages.
+
+**Implementation:**
+- The judge and publish tools read each dataset's pinned reference file (`guard.reference_file`).
+- The new set and its references are pinned together and approved to evaluate, judge and publish. The pilot's entry is unchanged.
+- The new metrics are opt-in by data (`evidence`), so earlier sets keep their scores. The one exception: mixed questions in the tuning set move from hit@5 to domain coverage.
 
 ## Pre-specification review (2026-10-31)
 

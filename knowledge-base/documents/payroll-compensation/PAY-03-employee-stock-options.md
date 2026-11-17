@@ -3,11 +3,11 @@ document_id: PAY-03
 title: Employee Stock Options (ESOP)
 domain: Payroll & Compensation
 category: HR
-version: "1.0"
+version: "1.1"
 effective_date: "2026-04-01"
 owner: NovaTech People Operations (fictional)
 review_status: approved
-source: "Synthetic; based on Company Fact Sheet v0.2"
+source: "Synthetic; based on Company Fact Sheet v0.3"
 external_facts: []
 ---
 
@@ -37,7 +37,7 @@ Your grants and vesting schedule are in **PeopleHub > Equity** (https://peoplehu
 
 ## If you leave NovaTech
 
-After your exit, you have **90 days** to exercise options that have **vested and are exercisable**, subject to the terms of your grant. Your grant documents in PeopleHub > Equity set out the terms that apply to you; for questions, contact the HR helpdesk (see *Getting help*).
+After your exit, you have **90 days** to exercise options that have **vested and are exercisable**, subject to the terms of your grant. Your grant documents in PeopleHub > Equity set out the terms that apply to you. Your access to NovaTech systems ends on your last working day, so read them before then. To exercise options after that, or for questions, contact the HR helpdesk (see *Getting help*).
 
 ## Getting help
 

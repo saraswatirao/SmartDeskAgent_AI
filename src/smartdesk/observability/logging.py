@@ -30,6 +30,7 @@ ALLOWED_FIELDS = frozenset(
         "ticket_action",
         "smartdesk_reference",
         "agent",  # which specialist handled the turn: a fixed label, never content
+        "answer_path",  # how an answer or clarification came about: a fixed label, never content
     }
 )
 

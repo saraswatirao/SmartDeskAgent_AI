@@ -19,6 +19,13 @@ NO_INFORMATION = "I'm sorry, I don't have information about that in the NovaTech
 NOT_RELIABLE = (
     "I'm sorry, I couldn't find a reliable answer to that in the NovaTech knowledge base."
 )
+# Added when an unsupported negative claim was removed, so that silence doesn't read as a refusal.
+# It must stay true even if the check removed a correct claim, so it doesn't say the knowledge base
+# is silent: only that silence isn't a no.
+NOT_SPECIFIED = (
+    "Where the knowledge base doesn't say, please don't take that as a no: "
+    "the support team can confirm."
+)
 GENERIC_CLARIFYING_QUESTION = (
     "I'd like to help, but I'm not sure what you're asking about. "
     "Could you tell me a little more about what you need help with?"
@@ -38,7 +45,8 @@ GAP_WORDING: dict[AnswerStatus, tuple[str, str]] = {
 }
 
 _CLARIFY = (
-    "Your question could be about a few different topics{scope}: {options}. Which one do you mean?"
+    "Your question could be about a few different topics in the NovaTech knowledge base: "
+    "{options}. Which one do you mean?"
 )
 _MIN_PHRASE_CHARS = 4
 _MAX_PHRASE_CHARS = 120
@@ -87,32 +95,23 @@ def clean_answer(answer: str, passage_texts: Iterable[str]) -> str:
     return re.sub(r"[ \t]+([.,;:!?])", r"\1", _LABEL_GROUP.sub(replace, answer)).strip()
 
 
-def _option(chunk: Chunk, *, within_document: bool) -> str:
+def _option(chunk: Chunk) -> str:
     section = chunk.section_path[0] if chunk.section_path else ""
     if section == "FAQ":  # FAQ questions contain "?" and would read as extra questions
         section = ""
-    if within_document:
-        label = section or chunk.title
-    else:
-        label = f"{chunk.title} ({section})" if section else chunk.title
+    label = f"{chunk.title} ({section})" if section else chunk.title
     return label.replace("?", "")
 
 
-def clarifying_question(chunks: Sequence[Chunk], *, allow_single_document: bool) -> str | None:
+def clarifying_question(chunks: Sequence[Chunk]) -> str | None:
     """Build exactly one clarifying question from passage metadata, or `None` when the options
-    don't amount to a real choice.
-
-    Options from one document are an overview case, so they're accepted only after the overview
-    retry has failed (`allow_single_document=True`).
+    don't amount to a real choice. Options from one document are an overview case, not a choice.
     """
-    documents = list(dict.fromkeys(c.document_id for c in chunks))
-    if len(documents) < 2 and not allow_single_document:
+    if len({c.document_id for c in chunks}) < 2:
         return None
-    within = len(documents) == 1
-    options = list(dict.fromkeys(_option(c, within_document=within) for c in chunks))
+    options = list(dict.fromkeys(_option(c) for c in chunks))
     options = [o for o in options if o]
     if len(options) < 2:
         return None
     listed = ", ".join(options[:-1]) + " or " + options[-1]
-    scope = f" in {chunks[0].title}" if within else " in the NovaTech knowledge base"
-    return _CLARIFY.format(scope=scope, options=listed)
+    return _CLARIFY.format(options=listed)

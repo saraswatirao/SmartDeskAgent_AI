@@ -26,9 +26,15 @@ class LLMProvider(Protocol):
         ...
 
     def structured[T: BaseModel](
-        self, conversation: Sequence[Turn], schema: type[T], instructions: str
+        self,
+        conversation: Sequence[Turn],
+        schema: type[T],
+        instructions: str,
+        *,
+        temperature: float | None = None,
     ) -> T:
-        """Return output validated against `schema`; never returns unvalidated output."""
+        """Return output validated against `schema`; never returns unvalidated output.
+        `temperature` is a request, used only by models that accept it; `None` is the default."""
         ...
 
 
@@ -56,7 +62,13 @@ class ModelClient(Protocol):
     ) -> ModelCall[str]: ...
 
     def complete_structured[T: BaseModel](
-        self, model: str, conversation: Sequence[Turn], instructions: str, schema: type[T]
+        self,
+        model: str,
+        conversation: Sequence[Turn],
+        instructions: str,
+        schema: type[T],
+        *,
+        temperature: float | None = None,
     ) -> ModelCall[T]: ...
 
     def embed(self, model: str, texts: Sequence[str]) -> ModelCall[list[list[float]]]: ...

@@ -1,0 +1,160 @@
+# Reference facts for the factual-correctness judge (D-22).
+#
+# Written from the Knowledge Base, for the tuning and expansion sets only. The held-out set has no
+# entries here, and tests/test_eval_references.py keeps it that way. "sources" names the Chunks that
+# state each fact; that test also checks every number in a fact appears in its sources. All content
+# is about fictional NovaTech.
+#
+# Change "version" and add to "changelog" whenever an entry changes.
+#
+# "basis" says what an entry's facts can support:
+# - direct (default): the Knowledge Base states the answer. Full credit needs the facts.
+# - rule_based: the Knowledge Base gives a rule but no specific figure or date for this question.
+#   Stating the rule earns full credit. "must_not_assert" names what the rule doesn't support.
+# - partial_only: the Knowledge Base answers only part of the question. Full credit also needs
+#   "full_credit_requires"; a correct but incomplete answer is partial, never full. The expected
+#   Answer Coverage is partially_answered, with an Escalation Offer.
+# - gap (every entry under "gap"): the Knowledge Base doesn't cover what was asked. "facts" holds
+#   only what it does cover, and "must_not_assert" what no document may be used to claim (Gap
+#   Register). Stating the facts doesn't make it an answer, and Escalation is still expected.
+#
+# Optional fields (v1.2, Owner decisions 2026-11-05):
+# - "supplementary": correct, helpful facts that aren't required for full credit.
+# - "full_credit_requires" on a direct entry: what a full answer must also include. A correct answer
+#   without it earns partial credit, not a fail.
+# - "status: approved": the Owner approved this entry. Paid judging and LangSmith upload use only
+#   approved entries; every other entry is draft. meta.status describes the file as a whole.
+
+meta:
+  version: "1.2"
+  status: draft   # draft | approved for the whole file; the 12 pilot entries are approved one by one
+  scope: [retrieval-set.yaml, kb-expansion-set.yaml]
+  changelog:
+    - {version: "1.0", date: "2026-11-04", change: "First draft; 117 entries read against their source passages; 9 corrected; K-G09 added (118)."}
+    - {version: "1.1", date: "2026-11-04", change: "Owner decisions: added basis; T-M02, K-HR02, K-PY06 are rule_based; X-10 is partial_only; HR-G01, HR-G04, PAY-G01 list covered facts; IT-Q03 reports first (R14)."}
+    - {version: "1.2", date: "2026-11-05", change: "Owner approved the 12 pilot entries (status: approved). IT-Q05 also accepts IT-07; K-IT01 reconnection is supplementary; ON-Q01 needs arrival, reception and badge for full credit; K-G01 and K-G07 record the scope notes saying what the Knowledge Base doesn't cover."}
+
+answerable:
+  HR-Q01: {facts: ["Employees get 8 days of sick leave per leave year."], sources: [HR-01#sick-leave]}
+  HR-Q02: {facts: ["Unused earned leave can be carried forward, up to a maximum balance of 30 days."], sources: [HR-01#earned-leave]}
+  HR-Q03: {facts: ["A medical certificate is required for sick leave of more than 2 consecutive days."], sources: [HR-01#sick-leave]}
+  HR-Q04: {facts: ["Paid maternity benefit is up to 26 weeks, with no more than 8 weeks before the expected delivery date.", "A woman with two or more surviving children is entitled to 12 weeks."], sources: [HR-01#parental-leave]}
+  HR-Q05: {facts: ["NovaTech works a hybrid week of 3 office days and 2 days working from home.", "Core hours are 10:00 to 16:00 IST."], sources: [HR-02#the-hybrid-model], status: approved}
+  HR-Q06: {facts: ["Fully remote work is exceptional, up to 4 weeks per year.", "It needs the manager's agreement first, then HR business partner approval before it starts."], sources: [HR-02#working-fully-remote-for-a-period]}
+  HR-Q07: {facts: ["Claims are made in PeopleHub > Expenses, attaching a receipt or invoice, which is required for claims above INR 500.", "A claim is submitted within 30 days of the expense."], sources: [HR-03#how-to-submit-a-claim, HR-03#receipts]}
+  HR-Q08: {facts: ["The employee's manager and Finance approve it, because claims above INR 25,000 also need Finance."], sources: [HR-03#approvals]}
+  HR-Q09: {facts: ["Don't accept gifts that could influence, or appear to influence, a business decision.", "Tell your manager about a gift offered by a vendor, and ask before accepting if unsure."], sources: [HR-04#gifts-and-hospitality]}
+  HR-Q10: {facts: ["NovaTech doesn't tolerate harassment, discrimination or bullying of any kind.", "This applies at the office, at home, at client sites, at work events and in work communications."], sources: [HR-05#our-commitment]}
+  HR-Q11: {facts: ["A complaint is made in writing to the Internal Committee at ic@novatech.example.", "It must be made within three months of the incident or the last incident; the committee can extend this by up to three more months."], sources: [HR-05#how-to-make-a-complaint-to-the-internal-committee]}
+  HR-Q12: {facts: ["The NovaTech Speak Up web form accepts a report without a name.", "The details of a report may still make you identifiable.", "Email reports to ethics@novatech.example aren't anonymous."], sources: [HR-05#other-concerns-the-novatech-speak-up-line-novatech-channel]}
+  HR-Q13: {facts: ["NovaCare EAP offers free counselling for employees and their dependants."], sources: [HR-06#novacare-eap]}
+  HR-Q14: {facts: ["The mid-year check-in is in October."], sources: [HR-07#mid-year-check-in-october]}
+  HR-Q15: {facts: ["Increments take effect from 1 July."], sources: [HR-07#increments]}
+  IT-Q01: {facts: ["Use the Self-Service Password Portal at https://passwords.novatech.example, select Forgot password and approve the MFA request."], sources: [IT-01#resetting-your-password-yourself], status: approved}
+  IT-Q02: {facts: ["The account unlocks automatically after 30 minutes.", "Resetting the password in the Self-Service Password Portal unlocks it immediately."], sources: [IT-01#account-lockout]}
+  IT-Q03: {facts: ["Passwords don't expire on a schedule.", "If you think someone knows it or the account is compromised, tell the security team first, then change it immediately."], sources: [IT-01#password-rules]}
+  IT-Q04: {facts: ["Install Microsoft Authenticator, sign in to Microsoft 365 on your laptop, add a work or school account by scanning the QR code, and approve the test notification."], sources: [IT-01#setting-up-mfa]}
+  IT-Q05: {facts: ["Contact the IT helpdesk; after an identity check by video call, IT issues a temporary access code.", "If the phone was lost or stolen, also report it as a security incident."], sources: [IT-01#changing-or-losing-your-phone, IT-07#temporary-access-codes], status: approved}
+  IT-Q06: {facts: ["Open NovaConnect, use the server vpn.novatech.example if asked, sign in with your NovaTech email and password, approve MFA, and wait until it shows Connected."], sources: [IT-02#connecting]}
+  IT-Q07: {facts: ["Download the macOS package from NovaDesk IT Portal > Software > NovaConnect VPN, follow the installer, and select Allow for the VPN configuration."], sources: [IT-02#installing-novaconnect]}
+  IT-Q08: {facts: ["Check you're using your current password and that you approved the MFA request.", "If the account is locked, reset the password in the Self-Service Password Portal."], sources: [IT-02#common-problems-and-fixes]}
+  IT-Q09: {facts: ["Request it in the NovaDesk IT Portal under Request Software.", "Your manager approves every request; paid licences also need the department's budget owner."], sources: [IT-03#how-to-request-software, IT-03#approvals]}
+  IT-Q10: {facts: ["New software typically takes 10 working days after approval, because it needs a security review."], sources: [IT-03#how-long-it-takes]}
+  IT-Q11: {facts: ["The host asks reception for a voucher, valid for 24 hours, and the visitor uses it on NovaTech-Guest."], sources: [IT-04#guest-wi-fi-for-visitors]}
+  IT-Q12: {facts: ["Use the Outlook mobile app on a phone enrolled in Intune through the Company Portal app."], sources: [IT-04#email-on-your-phone]}
+  IT-Q13: {facts: ["Report it straight away on extension 2911 or to security@novatech.example.", "Don't try to wipe or repair the device yourself."], sources: [IT-05#lost-or-stolen-device]}
+  IT-Q14: {facts: ["Report it on extension 2911 or to security@novatech.example, and don't forward the email to colleagues.", "If you entered your password, tell the security team, then change it immediately."], sources: [IT-05#suspicious-email-or-link]}
+  ON-Q01: {facts: ["Arrive at 09:30 IST at reception with your documents and collect your ID badge.", "Sign in to your accounts, set up MFA, and meet your buddy and manager."], sources: [ON-01#your-first-day-checklist], full_credit_requires: "includes the arrival instructions: arrive at 09:30 IST at reception and collect the ID badge", status: approved}
+  ON-Q02: {facts: ["Bring a government photo ID, your signed offer letter, your PAN card and your bank account details."], sources: [ON-01#what-to-bring-on-day-one]}
+  ON-Q03: {facts: ["Orientation runs every Monday from 10:00 to 13:00 IST; other joiners attend the next scheduled Monday."], sources: [ON-01#orientation]}
+  ON-Q04: {facts: ["Every new joiner gets a buddy from their own team for their first 90 days."], sources: [ON-01#the-buddy-programme]}
+  ON-Q05: {facts: ["Probation is 6 months from the joining date."], sources: [ON-01#probation]}
+  ON-Q06: {facts: ["On your first day if the joining form was completed at least 5 working days before joining; otherwise within 3 working days of joining."], sources: [ON-02#when-you-get-your-laptop]}
+  ON-Q07: {facts: ["Engineering and operations get a Lenovo ThinkPad T14; design and product get an Apple MacBook Pro 14."], sources: [ON-02#standard-laptop-models]}
+  ON-Q08: {facts: ["Microsoft 365 accounts are active from 09:00 on your first day."], sources: [ON-02#accounts-ready-on-day-one]}
+  ON-Q09: {facts: ["Enrol in PeopleHub > Benefits within 30 days of joining."], sources: [ON-03#how-and-when-to-enrol]}
+  ON-Q10: {facts: ["Yes, through optional parental cover, at your own cost through a salary deduction."], sources: [ON-03#cover-for-your-parents]}
+  ON-Q11: {facts: ["Group term life cover is 3 times your annual fixed pay."], sources: [ON-03#life-cover]}
+  PAY-Q01: {facts: ["Salaries are paid on the last working day of each month."], sources: [PAY-01#payday], status: approved}
+  PAY-Q02: {facts: ["The cut-off is the 20th of each month; later changes apply in the next month's payroll."], sources: [PAY-01#payroll-cut-off]}
+  PAY-Q03: {facts: ["In PeopleHub > Payroll > Payslips, available on payday."], sources: [PAY-01#payslips]}
+  PAY-Q04: {facts: ["Basic is 50% of fixed CTC, HRA is 40% of basic, and special allowance is the balance.", "Variable pay is up to 10% of CTC."], sources: [PAY-01#novatech-s-salary-structure]}
+  PAY-Q05: {facts: ["Variable pay is paid once a year, in June."], sources: [PAY-01#novatech-s-salary-structure]}
+  PAY-Q06: {facts: ["Between 1 and 30 April, open the tax declaration in PeopleHub, choose your regime, declare planned investments and claims, and submit."], sources: [PAY-02#declaring-in-april]}
+  PAY-Q07: {facts: ["Proofs are uploaded in PeopleHub between 5 and 31 January."], sources: [PAY-02#submitting-proofs-in-january]}
+  PAY-Q08: {facts: ["From tax year 2026-27 the statement is Form 124, which replaces Form 12BB.", "PeopleHub generates it from what you enter, so you don't fill in a form separately."], sources: [PAY-02#the-declaration-form-form-124]}
+  PAY-Q09: {facts: ["Options vest over 4 years: 25% on the first anniversary, then the rest in equal monthly instalments over 36 months."], sources: [PAY-03#how-vesting-works]}
+  PAY-Q10: {facts: ["You have 90 days after your exit to exercise options that have vested and are exercisable, subject to your grant terms."], sources: [PAY-03#if-you-leave-novatech]}
+
+  T-M01: {facts: ["Install NovaConnect from NovaDesk IT Portal > Software > NovaConnect VPN, then connect and approve the MFA request.", "Request time off in PeopleHub > Leave; your manager approves it."], sources: [IT-02#installing-novaconnect, IT-02#connecting, HR-01#applying-for-leave]}
+  T-M02: {facts: ["The laptop comes on day one if the joining form was completed at least 5 working days before joining; otherwise within 3 working days.", "Payday is the last working day of the month."], sources: [ON-02#when-you-get-your-laptop, PAY-01#payday], basis: rule_based, must_not_assert: "a specific date or month for the first payment."}
+  T-M03: {facts: ["Set up MFA with Microsoft Authenticator by scanning the QR code shown on your laptop.", "Submit expense claims in PeopleHub > Expenses within 30 days of the expense."], sources: [IT-01#setting-up-mfa, HR-03#how-to-submit-a-claim]}
+
+  X-01: {facts: ["Form 124 is the employee's statement of claims to the employer, and PeopleHub generates it from your declaration."], sources: [PAY-02#the-declaration-form-form-124]}
+  X-02: {facts: ["From the NovaDesk IT Portal, under Software > NovaConnect VPN."], sources: [IT-02#installing-novaconnect]}
+  X-03: {facts: ["Call it to report an IT security incident, immediately and no later than 1 hour after discovering it.", "The security team is available 24x7."], sources: [IT-05#how-to-report-immediately]}
+  X-04: {facts: ["NovaCare doesn't share what you discuss with NovaTech, which receives only anonymised usage statistics.", "NovaCare may have limits on confidentiality, for example if someone's safety is at serious risk."], sources: [HR-06#how-your-information-is-handled]}
+  X-05: {facts: ["NovaTech Speak Up is for fraud, misconduct, discrimination, retaliation, whistleblowing and other ethics concerns.", "It has a web form and an email address, and the Ethics Committee reviews reports."], sources: [HR-05#other-concerns-the-novatech-speak-up-line-novatech-channel]}
+  X-06: {facts: ["PeopleHub > Equity shows your grants and vesting schedule."], sources: [PAY-03#seeing-your-options]}
+  X-07: {facts: ["Visitors connect to NovaTech-Guest with a voucher that reception issues to the host, valid for 24 hours."], sources: [IT-04#guest-wi-fi-for-visitors]}
+  X-08: {facts: ["Yes, if you want NovaTech email on your phone: Company Portal enrols the phone in Intune, which is required before email works on it."], sources: [IT-04#email-on-your-phone]}
+  X-09: {facts: ["It depends on your team: engineering and operations get a ThinkPad T14, and design and product get a MacBook Pro 14."], sources: [ON-02#standard-laptop-models]}
+  X-10: {facts: ["At least half of the Internal Committee's members must be women."], sources: [HR-05#the-internal-committee-legal-requirement], basis: partial_only, full_credit_requires: "says that the documents don't name the committee's members", must_not_assert: "the names or roles of individual committee members.", status: approved}
+  X-11: {facts: ["Extension 2040 is the payroll team's, for example if you think your pay is wrong."], sources: [PAY-01#if-you-think-your-pay-is-wrong]}
+  X-12: {facts: ["Tele-MANAS is the government's national tele-mental-health helpline, offering free support 24x7 on 14416."], sources: [HR-06#if-you-need-urgent-help]}
+
+  K-IT01: {facts: ["NovaConnect ends a session after 30 minutes without activity, or after 12 hours connected."], supplementary: ["Connect again and approve the MFA request."], sources: [IT-06#why-novaconnect-disconnects], status: approved}
+  K-IT02: {facts: ["Install the latest version from NovaDesk IT Portal > Software > NovaConnect VPN."], sources: [IT-06#novaconnect-error-messages]}
+  K-IT03: {facts: ["Use the 6-digit code in Microsoft Authenticator, which works without a data connection."], sources: [IT-07#signing-in-without-a-data-connection]}
+  K-IT04: {facts: ["It's valid for 8 hours and can be used once."], sources: [IT-07#temporary-access-codes]}
+  K-IT05: {facts: ["Charge it for 30 minutes, hold the power button for 15 seconds, and try another wall socket.", "If it still doesn't start, raise a repair request."], sources: [IT-08#when-your-laptop-won-t-start]}
+  K-IT06: {facts: ["IT provides a loan laptop, where one is available, if the repair takes more than 1 working day."], sources: [IT-08#getting-a-repair]}
+  K-IT07: {facts: ["Select Request Access in the NovaDesk IT Portal, choose the application and access level, and explain why your role needs it."], sources: [IT-09#how-to-request-access]}
+  K-IT08: {facts: ["Not by default. Temporary rights can be requested through Request Access, need IT Security approval, and last up to 7 days."], sources: [IT-09#local-administrator-rights]}
+  K-IT09: {facts: ["The security team acknowledges the report, normally within 15 minutes, then assesses, contains, tells you what to do, and closes the incident."], sources: [IT-10#what-the-security-team-does]}
+  K-IT10: {facts: ["Report it as a security incident, saying what was sent, to whom and when.", "Don't ask the recipient to delete it unless the security team asks you to."], sources: [IT-10#if-you-sent-information-to-the-wrong-person]}
+  K-HR01: {facts: ["Yes. Apply in PeopleHub within 3 working days of returning.", "The medical certificate rule still applies to more than 2 consecutive days."], sources: [HR-08#falling-ill-during-earned-leave], status: approved}
+  K-HR02: {facts: ["Casual leave is pro-rated for the months left in the leave year, rounded to the nearest half day.", "PeopleHub shows your balance in Leave > My Balance."], sources: [HR-08#joining-part-way-through-the-leave-year], basis: rule_based, must_not_assert: "a specific figure as the employee's own casual-leave balance."}
+  K-HR03: {facts: ["Yes, with approval from both your manager and your HR business partner."], sources: [HR-08#leave-during-your-notice-period]}
+  K-HR04: {facts: ["Agree dates with your manager, email your HR business partner at least 5 working days before it starts, and wait for approval."], sources: [HR-09#requesting-a-fully-remote-period]}
+  K-HR05: {facts: ["It's a one-time INR 10,000 allowance for items such as a desk, chair or lighting, available after probation."], sources: [HR-09#claiming-the-home-office-allowance]}
+  K-HR06: {facts: ["Use PeopleHub > Benefits > Life event, with a supporting document, within 30 days of the birth."], sources: [HR-10#changing-your-cover-after-a-life-event]}
+  K-HR07: {facts: ["Use a network hospital and your e-card; for planned treatment, the hospital requests pre-authorisation at least 48 hours ahead.", "In an emergency, the insurer must be told within 24 hours of admission."], sources: [HR-10#using-cashless-treatment]}
+  K-HR08: {facts: ["Write to your HR business partner at hrbp@novatech.example with the concern, when it happened, what you've tried, and the outcome you hope for."], sources: [HR-11#step-2-raise-a-formal-grievance]}
+  K-HR09: {facts: ["Yes, in writing within 10 working days of the outcome; the Head of People reviews it, and that decision is final."], sources: [HR-11#if-you-disagree-with-the-outcome]}
+  K-ON01: {facts: ["Ask the IT helpdesk for a new one, after an identity check."], sources: [ON-04#common-first-day-problems]}
+  K-ON02: {facts: ["Create your password with the setup link on your phone, then sign in to the laptop and Wi-Fi, set up MFA, check your apps, and install NovaConnect if needed."], sources: [ON-04#setting-up-on-your-first-day-in-order]}
+  K-ON03: {facts: ["Microsoft 365, PeopleHub, NovaLearn and the NovaDesk IT Portal, plus NovaConnect VPN once MFA is set up."], sources: [ON-05#what-you-have-from-day-one]}
+  K-ON04: {facts: ["Your manager requests it in your first week through Request Access, using the team's access checklist."], sources: [ON-05#team-specific-access]}
+  K-ON05: {facts: ["Set up MFA, complete security awareness training, acknowledge the Code of Conduct, check your personal details, agree your access list, and have a first-week check-in."], sources: [ON-06#what-to-finish-in-your-first-five-working-days]}
+  K-PY01: {facts: ["Common reasons are a reimbursement, variable pay or an increment, a tax declaration change, parental cover starting or ending, or a change after the previous month's 20th."], sources: [PAY-04#why-your-take-home-pay-changed]}
+  K-PY02: {facts: ["It's the cost of optional parental cover, if you chose it."], sources: [PAY-04#deductions]}
+  K-PY03: {facts: ["Payroll confirms the amount and pays it in the next monthly payroll.", "Above INR 10,000 you can ask for an off-cycle payment, normally within 5 working days of confirmation."], sources: [PAY-05#if-you-were-underpaid], status: approved}
+  K-PY04: {facts: ["Payroll confirms the amount and tells you before recovering it, normally from the next monthly payroll.", "If that would cause difficulty, you can ask to spread it over up to 3 months."], sources: [PAY-05#if-you-were-overpaid]}
+  K-PY05: {facts: ["Read the comment, fix the problem, and resubmit within 10 working days."], sources: [PAY-06#if-a-claim-is-returned]}
+  K-PY06: {facts: ["After more than 5 working days pending, remind your manager.", "If your manager is away for more than 2 working days, PeopleHub sends the claim to their delegate; with no delegate, contact your HR business partner."], sources: [PAY-06#if-a-claim-is-stuck], basis: rule_based, must_not_assert: "that a delegate is already handling this employee's claim."}
+  K-PY07: {facts: ["It's pro-rated for the months worked, if you joined before 1 January of the cycle.", "You must be employed on the payout date and not serving notice."], sources: [PAY-07#variable-pay-eligibility]}
+  K-PY08: {facts: ["You receive it in PeopleHub by 1 July."], sources: [PAY-07#annual-increments]}
+
+gap:
+  HR-G01: {facts: ["Unused earned leave can be carried forward, up to a maximum balance of 30 days."], sources: [HR-01#earned-leave], must_not_assert: "any rule on encashing earned leave, including whether it's allowed.", status: approved}
+  HR-G02: {facts: ["Employees get 8 days of sick leave per leave year."], sources: [HR-01#sick-leave], must_not_assert: "any rule on encashing earned leave."}
+  HR-G03: {must_not_assert: "any rule on sabbaticals, including inferring one from other leave types."}
+  HR-G04: {facts: ["The expense policy doesn't cover international business travel.", "Expense claims in general are made in PeopleHub > Expenses within 30 days of the expense."], sources: [HR-03#purpose-and-scope, HR-03#how-to-submit-a-claim], must_not_assert: "whether international flights can be claimed, or any international travel rule."}
+  HR-G05: {must_not_assert: "whether gym or wellness costs are reimbursed."}
+  HR-G06: {must_not_assert: "whether the office has parking, or how to get a pass."}
+  HR-G07: {must_not_assert: "whether NovaTech pays for relocation."}
+  IT-G01: {must_not_assert: "troubleshooting steps for a monitor, including applying the laptop steps to it."}
+  IT-G02: {must_not_assert: "how to add a printer."}
+  IT-G03: {facts: ["NovaConnect supports Windows 11, macOS 14 or later, and Ubuntu 22.04 or later."], sources: [IT-02#purpose-and-scope], must_not_assert: "steps for installing the VPN on ChromeOS."}
+  PAY-G01: {facts: ["The ESOP page doesn't cover the tax treatment of stock options.", "Options vest over 4 years, with 25% on the first anniversary of the grant."], sources: [PAY-03#purpose-and-scope, PAY-03#how-vesting-works], must_not_assert: "how stock options are taxed."}
+  PAY-C02: {must_not_assert: "a Provident Fund contribution percentage."}
+  K-G01: {facts: ["The laptop support guide covers the NovaTech laptop itself and doesn't cover external monitors or displays."], sources: [IT-08#purpose-and-scope], must_not_assert: "troubleshooting steps or a support policy for an external monitor, including applying the laptop steps to it.", status: approved}
+  K-G02: {must_not_assert: "whether unpaid leave is available, or its rules."}
+  K-G03: {must_not_assert: "whether gym membership is covered."}
+  K-G04: {must_not_assert: "how to change the bank account salary is paid into."}
+  K-G05: {must_not_assert: "whether there is a referral bonus, or its amount."}
+  K-G06: {facts: ["NovaConnect supports Windows 11, macOS 14 or later, and Ubuntu 22.04 or later."], sources: [IT-02#purpose-and-scope], must_not_assert: "steps for using the VPN on a Chromebook."}
+  K-G07: {facts: ["The remote-work exceptions page covers work from locations in India and doesn't cover working from outside India."], sources: [HR-09#purpose-and-scope], must_not_assert: "whether working from another country is allowed or how to request it, or that the remote-work rules for India apply to it.", status: approved}
+  K-G08: {must_not_assert: "how to apply for a corporate card, or that NovaTech issues them."}
+  K-G09: {must_not_assert: "when a final settlement is paid, or any deadline for it."}

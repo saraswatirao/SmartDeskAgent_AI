@@ -1,0 +1,351 @@
+meta:
+  version: '1.0'
+  status: approved
+  references:
+    file: answer-quality-60-references.yaml
+    version: '1.0'
+  kb_fingerprint: 5c27a3608a0e33ca
+  provenance: 'Development evaluation: 12 existing scenarios plus 48 KB FAQ-derived questions. Not held
+    out; references are source excerpts, not independently human-reviewed.'
+answerable:
+- id: AQ001
+  query: The MFA approval request never shows up on my phone when I sign in. What should I check?
+  evidence:
+  - - IT-07#when-the-approval-request-doesn-t-arrive
+  domain: IT
+  difficulty: easy
+  agent: it
+  behaviour: answered
+- id: AQ002
+  query: I'm moving to the finance team next week. What happens to my current app access, and how long
+    will it take to get access to the finance systems?
+  evidence:
+  - - IT-09#when-you-change-teams-or-leave
+  - - IT-09#approvals-and-turnaround
+  domain: IT
+  difficulty: challenging
+  agent: it
+  behaviour: answered
+- id: AQ003
+  query: If a public holiday falls in the middle of my earned leave, does it use up one of my leave days?
+  evidence:
+  - - HR-08#public-holidays-during-your-leave
+  domain: HR
+  difficulty: easy
+  agent: hr
+  behaviour: answered
+- id: AQ004
+  query: I paid for a hospital stay myself. How do I claim the money back from insurance?
+  evidence:
+  - - HR-10#claiming-treatment-you-paid-for-yourself
+  domain: HR
+  difficulty: medium
+  agent: hr
+  behaviour: answered
+- id: AQ005
+  query: What should I talk about with my manager at my first-week check-in?
+  evidence:
+  - - ON-06#your-first-week-check-in
+  domain: Onboarding
+  difficulty: medium
+  agent: hr
+  behaviour: answered
+- id: AQ006
+  query: My access request was approved over a week ago but the app still won't let me in. What should
+    I do?
+  evidence:
+  - - ON-05#if-access-still-isn-t-working
+  domain: Onboarding
+  difficulty: challenging
+  agent: it
+  behaviour: answered
+- id: AQ007
+  query: My expense claim in PeopleHub says 'Pending Finance'. What does that mean?
+  evidence:
+  - - PAY-06#what-each-claim-status-means
+    - HR-03#approvals
+  domain: Payroll
+  difficulty: easy
+  agent: hr
+  behaviour: answered
+- id: AQ008
+  query: Where can I download my old payslips? My bank wants them for a loan.
+  evidence:
+  - - PAY-04#past-payslips-and-proof-of-income
+    - PAY-01#payslips
+  domain: Payroll
+  difficulty: easy
+  agent: hr
+  behaviour: answered
+- id: AQ009
+  query: When will my approved expense claim be paid, and can I get it paid early as an off-cycle payment?
+  evidence:
+  - - PAY-06#when-your-claim-is-paid
+  domain: Payroll
+  difficulty: challenging
+  agent: hr
+  behaviour: partial
+- id: AQ013
+  query: Can I carry forward unused sick or casual leave?
+  evidence:
+  - - HR-01#faq-can-i-carry-forward-unused-sick-or-casual-leave
+  behaviour: answered
+- id: AQ014
+  query: Can I choose which days I work from home?
+  evidence:
+  - - HR-02#faq-can-i-choose-which-days-i-work-from-home
+  behaviour: answered
+- id: AQ015
+  query: I forgot to submit a claim from six weeks ago. Can I still claim it?
+  evidence:
+  - - HR-03#faq-i-forgot-to-submit-a-claim-from-six-weeks-ago-can-i-still-claim-it
+  behaviour: answered
+- id: AQ016
+  query: A vendor offered me tickets to a concert. Can I accept?
+  evidence:
+  - - HR-04#faq-a-vendor-offered-me-tickets-to-a-concert-can-i-accept
+  behaviour: answered
+- id: AQ017
+  query: Can I report a workplace harassment concern anonymously?
+  evidence:
+  - - HR-05#faq-can-i-report-a-concern-anonymously
+  behaviour: answered
+- id: AQ018
+  query: Will my manager find out if I use NovaCare EAP?
+  evidence:
+  - - HR-06#faq-will-my-manager-find-out-if-i-use-novacare-eap
+  behaviour: answered
+- id: AQ019
+  query: When do I set my goals?
+  evidence:
+  - - HR-07#faq-when-do-i-set-my-goals
+  behaviour: answered
+- id: AQ020
+  query: My compensatory off is about to lapse and my manager can't release me. Can it be extended?
+  evidence:
+  - - HR-08#faq-my-compensatory-off-is-about-to-lapse-and-my-manager-can-t-release-me-can-it-be-extended
+  behaviour: answered
+- id: AQ021
+  query: I've used my 4 fully remote weeks. Can I have more?
+  evidence:
+  - - HR-09#faq-i-ve-used-my-4-fully-remote-weeks-can-i-have-more
+  behaviour: answered
+- id: AQ022
+  query: Our family has a third child. Can I add them to the company health insurance?
+  evidence:
+  - - HR-10#faq-our-family-has-a-third-child-can-i-add-them
+  behaviour: answered
+- id: AQ023
+  query: What if my concern is about my HR business partner?
+  evidence:
+  - - HR-11#faq-what-if-my-concern-is-about-my-hr-business-partner
+  behaviour: answered
+- id: AQ024
+  query: How often do I have to change my password?
+  evidence:
+  - - IT-01#faq-how-often-do-i-have-to-change-my-password
+  behaviour: answered
+- id: AQ025
+  query: Do I need the VPN when I'm in the office?
+  evidence:
+  - - IT-02#faq-do-i-need-the-vpn-when-i-m-in-the-office
+  behaviour: answered
+- id: AQ026
+  query: How do I get a licence for a paid tool?
+  evidence:
+  - - IT-03#faq-how-do-i-get-a-licence-for-a-paid-tool
+  behaviour: answered
+- id: AQ027
+  query: My visitor is here for three days. Can they keep the same Wi-Fi voucher?
+  evidence:
+  - - IT-04#faq-my-visitor-is-here-for-three-days-can-they-keep-the-same-wi-fi-voucher
+  behaviour: answered
+- id: AQ028
+  query: If I discover an IT security incident late at night, can I wait until morning to report it?
+  evidence:
+  - - IT-05#faq-it-s-late-at-night-can-i-wait-until-the-morning-to-report
+  behaviour: answered
+- id: AQ029
+  query: Can I run another VPN at the same time as NovaConnect?
+  evidence:
+  - - IT-06#faq-can-i-run-another-vpn-at-the-same-time-as-novaconnect
+  behaviour: answered
+- id: AQ030
+  query: Can a colleague approve an MFA request for me?
+  evidence:
+  - - IT-07#faq-can-a-colleague-approve-an-mfa-request-for-me
+  behaviour: answered
+- id: AQ031
+  query: My laptop is old and slow. Can I get a new one early?
+  evidence:
+  - - IT-08#faq-my-laptop-is-old-and-slow-can-i-get-a-new-one-early
+  behaviour: answered
+- id: AQ032
+  query: My colleague can log me in with their account until my access comes through. Is that allowed?
+  evidence:
+  - - IT-09#faq-my-colleague-can-log-me-in-with-their-account-until-my-access-comes-through-is-that-allowed
+  behaviour: answered
+- id: AQ033
+  query: Should I also raise a ticket for a security incident?
+  evidence:
+  - - IT-10#faq-should-i-also-raise-a-ticket-for-a-security-incident
+  behaviour: answered
+- id: AQ034
+  query: I'm joining on a Wednesday. When is my orientation?
+  evidence:
+  - - ON-01#faq-i-m-joining-on-a-wednesday-when-is-my-orientation
+  behaviour: answered
+- id: AQ035
+  query: Can I choose between a ThinkPad and a MacBook?
+  evidence:
+  - - ON-02#faq-can-i-choose-between-a-thinkpad-and-a-macbook
+  behaviour: answered
+- id: AQ036
+  query: Can I add my parents to my health insurance?
+  evidence:
+  - - ON-03#faq-can-i-add-my-parents-to-my-health-insurance
+  behaviour: answered
+- id: AQ037
+  query: Can my buddy sign in for me to get me started?
+  evidence:
+  - - ON-04#faq-can-my-buddy-sign-in-for-me-to-get-me-started
+  behaviour: answered
+- id: AQ038
+  query: Can I request access myself, or does my manager have to do it?
+  evidence:
+  - - ON-05#faq-can-i-request-access-myself-or-does-my-manager-have-to-do-it
+  behaviour: answered
+- id: AQ039
+  query: I can't attend my Monday orientation. What should I do?
+  evidence:
+  - - ON-06#faq-i-can-t-attend-my-monday-orientation-what-should-i-do
+  behaviour: answered
+- id: AQ040
+  query: The last day of the month is a Saturday. When will I be paid?
+  evidence:
+  - - PAY-01#faq-the-last-day-of-the-month-is-a-saturday-when-will-i-be-paid
+  behaviour: answered
+- id: AQ041
+  query: I missed the April declaration window. What happens?
+  evidence:
+  - - PAY-02#faq-i-missed-the-april-declaration-window-what-happens
+  behaviour: answered
+- id: AQ042
+  query: I've been at NovaTech for 10 months. Have any of my options vested?
+  evidence:
+  - - PAY-03#faq-i-ve-been-at-novatech-for-10-months-have-any-of-my-options-vested
+  behaviour: answered
+- id: AQ043
+  query: Why is my net pay so much lower than my CTC divided by 12?
+  evidence:
+  - - PAY-04#faq-why-is-my-net-pay-so-much-lower-than-my-ctc-divided-by-12
+  behaviour: answered
+- id: AQ044
+  query: My tax deduction looks too high. Is that a payroll mistake?
+  evidence:
+  - - PAY-05#faq-my-tax-deduction-looks-too-high-is-that-a-payroll-mistake
+  behaviour: answered
+- id: AQ045
+  query: Can I split a large claim to stay under INR 25,000?
+  evidence:
+  - - PAY-06#faq-can-i-split-a-large-claim-to-stay-under-inr-25-000
+  behaviour: answered
+- id: AQ046
+  query: I resigned in May. Will I get variable pay in June?
+  evidence:
+  - - PAY-07#faq-i-resigned-in-may-will-i-get-variable-pay-in-june
+  behaviour: answered
+- id: AQ047
+  query: I was ill for three days. Do I need a medical certificate?
+  evidence:
+  - - HR-01#faq-i-was-ill-for-three-days-do-i-need-a-medical-certificate
+  behaviour: answered
+- id: AQ048
+  query: I'm a new joiner. Can I claim the home-office allowance now?
+  evidence:
+  - - HR-02#faq-i-m-a-new-joiner-can-i-claim-the-home-office-allowance-now
+  behaviour: answered
+- id: AQ049
+  query: Do I need a receipt for a INR 300 taxi ride?
+  evidence:
+  - - HR-03#faq-do-i-need-a-receipt-for-a-inr-300-taxi-ride
+  behaviour: answered
+- id: AQ050
+  query: My cousin applied for a job in my team. What should I do?
+  evidence:
+  - - HR-04#faq-my-cousin-applied-for-a-job-in-my-team-what-should-i-do
+  behaviour: answered
+- id: AQ051
+  query: Who reads a complaint to the Internal Committee?
+  evidence:
+  - - HR-05#faq-who-reads-a-complaint-to-the-internal-committee
+  behaviour: answered
+- id: AQ052
+  query: Can my family use NovaCare EAP?
+  evidence:
+  - - HR-06#faq-can-my-family-use-novacare-eap
+  behaviour: answered
+- id: AQ053
+  query: Is the mid-year check-in rated?
+  evidence:
+  - - HR-07#faq-is-the-mid-year-check-in-rated
+  behaviour: answered
+- id: AQ054
+  query: I started in September. Why is my casual leave balance lower than 12 days?
+  evidence:
+  - - HR-08#faq-i-started-in-september-why-is-my-casual-leave-balance-lower-than-12-days
+  behaviour: answered
+- id: AQ055
+  query: Can I claim the internet reimbursement for several months at once?
+  evidence:
+  - - HR-09#faq-can-i-claim-the-internet-reimbursement-for-several-months-at-once
+  behaviour: answered
+- id: AQ056
+  query: My parents' cover was added last year. Can I drop it now, in September?
+  evidence:
+  - - HR-10#faq-my-parents-cover-was-added-last-year-can-i-drop-it-now-in-september
+  behaviour: answered
+- id: AQ057
+  query: Is there a time limit for raising a grievance?
+  evidence:
+  - - HR-11#faq-is-there-a-time-limit-for-raising-a-grievance
+  behaviour: answered
+- id: AQ058
+  query: Can I reuse an old password?
+  evidence:
+  - - IT-01#faq-can-i-reuse-an-old-password
+  behaviour: answered
+- id: AQ059
+  query: Why does the VPN ask for MFA every time?
+  evidence:
+  - - IT-02#faq-why-does-the-vpn-ask-for-mfa-every-time
+  behaviour: answered
+- id: AQ060
+  query: Can I install software I downloaded myself?
+  evidence:
+  - - IT-03#faq-can-i-install-software-i-downloaded-myself
+  behaviour: answered
+mixed:
+- id: AQ010
+  query: I spilled coffee on my laptop. How soon do I need to report it, and how many casual leave days
+    can I take in a row?
+  parts:
+  - - IT-08#accidental-damage
+  - - HR-01#casual-leave
+  domain: IT+HR
+  difficulty: challenging
+  agent: mixed
+  behaviour: answered
+gap:
+- id: AQ011
+  query: Does NovaTech provide free lunch or a meal allowance at the office?
+  domain: HR
+  difficulty: medium
+  agent: hr
+  behaviour: unanswered
+- id: AQ012
+  query: What's the dress code for the office?
+  domain: HR
+  difficulty: challenging
+  agent: hr
+  behaviour: unanswered

@@ -33,6 +33,7 @@ from smartdesk.answering.engine import AnswerEngine
 from smartdesk.answering.models import GroundedAnswer
 from smartdesk.conversation import Turn
 from smartdesk.llm.provider import LLMProvider
+from smartdesk.observability import tracing
 from smartdesk.orchestrator.progress import CONFIDENTIAL, HR_GUIDES, report
 from smartdesk.routing.responders import SessionChanges, TurnContext, TurnOutcome, answered
 
@@ -116,6 +117,7 @@ class HRAgent:
         self._llm = llm
         self._answers = answers
 
+    @tracing.traced("hr_agent_screen")
     def screen(self, context: TurnContext) -> HRScreen:
         return self._llm.structured(
             context.conversation, HRScreen, instructions=HR_SCREEN_INSTRUCTIONS
@@ -127,6 +129,7 @@ class HRAgent:
             context.conversation, HRScreen, instructions=HR_SCREEN_INSTRUCTIONS + RECHECK_NOTE
         )
 
+    @tracing.traced("hr_agent")
     def handle(self, context: TurnContext, progress: Progress = None) -> TurnOutcome:
         """An HR message: screened first, then answered or routed confidentially."""
         screen = self.screen(context)
@@ -148,6 +151,7 @@ class HRAgent:
         outcome = answered(answer, as_question(context), answer.text)
         return replace(outcome, agent=self.name)
 
+    @tracing.traced("hr_agent")
     def answer_question(
         self, conversation: Sequence[Turn], question: str, progress: Progress = None
     ) -> GroundedAnswer:

@@ -3,11 +3,11 @@ document_id: IT-01
 title: Passwords, Account Access and MFA
 domain: IT Support
 category: IT
-version: "1.0"
+version: "1.1"
 effective_date: "2026-04-01"
 owner: NovaTech IT (fictional)
 review_status: approved
-source: "Synthetic; based on Company Fact Sheet v0.2"
+source: "Synthetic; based on Company Fact Sheet v0.3"
 external_facts: []
 ---
 
@@ -22,7 +22,7 @@ Your NovaTech password must:
 - be at least **14 characters** long. A passphrase (several unrelated words) is recommended because it's long and easy to remember;
 - not be any of your **last 10 passwords**.
 
-NovaTech passwords **don't expire on a schedule**, so you won't be forced to change yours every few months. You must change it **immediately** if you think anyone else knows it or that your account has been compromised. In that case, also report it as a security incident (see *Reporting an IT Security Incident*).
+NovaTech passwords **don't expire on a schedule**, so you won't be forced to change yours every few months. If you think anyone else knows it or that your account has been compromised, **tell the security team first** on extension 2911 or at security@novatech.example, then **change your password immediately** (see *Reporting an IT Security Incident*).
 
 Never share your password with anyone, including IT staff. The IT helpdesk will never ask for it.
 
@@ -46,7 +46,7 @@ If your account locks repeatedly without you mistyping your password, an old pas
 
 ## Setting up MFA
 
-MFA is required for **Microsoft 365, the VPN, PeopleHub and the NovaDesk IT Portal**. New joiners must set it up **within their first working day**.
+MFA is required for **Microsoft 365, the VPN, PeopleHub and the NovaDesk IT Portal**. New joiners must set it up **at their first successful sign-in**, normally on their first working day. If their equipment or access is delayed, they set it up when access becomes available.
 
 NovaTech's approved MFA app is **Microsoft Authenticator**. SMS codes are available only as a fallback.
 
@@ -69,7 +69,7 @@ NovaTech's approved MFA app is **Microsoft Authenticator**. SMS codes are availa
 
 ### How often do I have to change my password?
 
-Only when you need to. NovaTech passwords don't expire on a schedule. Change yours immediately if you think it has been exposed, and report a suspected compromise as a security incident.
+Only when you need to. NovaTech passwords don't expire on a schedule. If you think it has been exposed, tell the security team first, then change your password immediately.
 
 ### Can I reuse an old password?
 

@@ -68,10 +68,10 @@ CONFIRM_SHOWN_DRAFT = "Before I create the ticket, please check this draft and c
 NO_DRAFT_TO_CONFIRM = "There's no ticket draft to confirm right now."
 CREATION_UNAVAILABLE = "Ticket creation isn't available in this setup, so nothing was sent."
 CREATED = (
-    "Your ticket {key} has been created. You can follow it here: {url}\n\n"
+    "Your ticket {key} has been created. You can follow it here: [Jira link]({url})\n\n"
     "SmartDesk Reference: {reference}"
 )
-ALREADY_CREATED = "That draft was already submitted: your ticket is {key} ({url})."
+ALREADY_CREATED = "That draft was already submitted: your ticket is {key} ([Jira link]({url}))."
 IN_PROGRESS = (
     "Your ticket is already being created. Please wait a moment rather than confirming again."
 )
@@ -87,7 +87,7 @@ _CHECK_AGAIN = re.compile(
     re.IGNORECASE,
 )
 FOUND_AFTER_CHECK = (
-    "Good news: your ticket {key} was created. You can follow it here: {url}\n\n"
+    "Good news: your ticket {key} was created. You can follow it here: [Jira link]({url})\n\n"
     "SmartDesk Reference: {reference}"
 )
 STILL_UNCERTAIN = (
@@ -241,9 +241,14 @@ class DraftingFlow:
         if waiting_for_email and context.classification.ticket_topic != "new_problem":
             # Still about the same request (such as "why do you need my email?"): keep it.
             return self._ask_again(context, EMAIL_REASON, "email_requested_again")
-        if context.pending is not None and context.pending.step == "detail":
+        if context.pending is not None and context.pending.step in ("detail", "category"):
             # The reply to "what should the ticket be about?", recognised by the classifier.
-            return self._begin(context, UnresolvedRequest(context.message), has_context=True)
+            request = (
+                context.pending.request.with_follow_up(context.message)
+                if context.pending.step == "category"
+                else UnresolvedRequest(context.message)
+            )
+            return self._begin(context, request, has_context=True)
         previous, topic = context.previous_request, context.classification.ticket_topic
         if context.open_offer is not None and is_bare_confirmation(context.message):
             previous, topic = context.open_offer.request, "previous_topic"  # accepting the offer
@@ -272,6 +277,13 @@ class DraftingFlow:
         email = found[0]
         if not is_valid_email(email):
             return self._ask_again(context, INVALID_EMAIL, "email_invalid")
+        if context.authenticated_email and email.strip().lower() != context.authenticated_email:
+            return _reply(
+                context,
+                "email_provided",
+                "Tickets use your signed-in email. Sign out to use a different account.",
+                action="email_change_refused",
+            )
         if context.pending is not None and context.pending.step == "email":
             return self._begin(context, context.pending.request, email=email, has_context=True)
         if context.draft is not None:
@@ -418,6 +430,19 @@ class DraftingFlow:
                 action="detail_requested",
                 request=request,
             )
+        if proposal.category_uncertain:
+            return _reply(
+                context,
+                "ticket_request",
+                "Could you describe the single issue this ticket should cover? "
+                "I need to identify whether it belongs to IT support or HR before drafting it.",
+                changes=SessionChanges(
+                    email=email,
+                    pending=PendingTicket("category", request, len(context.conversation)),
+                ),
+                action="category_clarification_requested",
+                request=request,
+            )
         draft = new_draft(
             email=email,
             title=proposal.title,
@@ -438,6 +463,17 @@ class DraftingFlow:
     def _edit(
         self, context: TurnContext, draft: TicketDraft, changes: DraftChanges, *, intent: Intent
     ) -> TurnOutcome:
+        if (
+            context.authenticated_email
+            and changes.email is not None
+            and changes.email.strip().lower() != context.authenticated_email
+        ):
+            return _reply(
+                context,
+                intent,
+                _show(draft, "Tickets use your signed-in email; the email wasn't changed."),
+                action="email_change_refused",
+            )
         if changes.email is not None and not is_valid_email(changes.email):
             return _reply(context, intent, _show(draft, INVALID_EMAIL), action="email_invalid")
         problem = problems(changes)
@@ -446,16 +482,34 @@ class DraftingFlow:
         if changes.email is not None:
             changes = replace(changes, email=changes.email.strip().lower())
         updated, changed = apply_changes(draft, changes)
+        category_locked = changes.category is not None and changes.category != draft.category
+        locked_message = (
+            f"The category stays {draft.category}, based on the issue identified for this draft. "
+            "To report a different issue, cancel this draft and describe the new issue."
+        )
         if not changed:
             unclear = changes == DraftChanges()
             return _reply(
-                context, intent, _show(draft, EDIT_UNCLEAR if unclear else NOTHING_CHANGED)
+                context,
+                intent,
+                _show(
+                    draft,
+                    locked_message
+                    if category_locked
+                    else EDIT_UNCLEAR
+                    if unclear
+                    else NOTHING_CHANGED,
+                ),
             )
         email_change = changes.email if "email" in changed else None
         return _reply(
             context,
             intent,
-            _show(updated, _changed_summary(updated, changed)),
+            _show(
+                updated,
+                _changed_summary(updated, changed)
+                + (" " + locked_message if category_locked else ""),
+            ),
             changes=SessionChanges(
                 email=email_change, draft=updated, clear_status_view=email_change is not None
             ),
@@ -567,6 +621,6 @@ def next_pending(
         return None
     if changes is not None and changes.pending is not None:
         return changes.pending
-    if pending is not None and pending.step == "detail":
+    if pending is not None and pending.step in ("detail", "category"):
         return None
     return pending

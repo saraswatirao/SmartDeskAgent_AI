@@ -1,0 +1,77 @@
+datasets:
+  pilot-set.yaml:
+    version: '1.1'
+    sha256: def4aa228db9f613f6d23865fc43720f38c807762ccea23277bbb6d775536e79
+    uses:
+    - evaluate
+    - judge
+    - publish
+    references:
+      file: reference-facts.yaml
+      version: '1.2'
+      sha256: 47415809946c8c90335bdfcd19c34804346193b2b6e32e8ad775ae60dde2c40d
+    approved: '2026-11-05, Owner (D-31): the 12-question pilot and its 12 reference
+      entries'
+  rag-eval-2-set.yaml:
+    version: '1.0'
+    sha256: 3bada3279e997632ef783b176aa8021530d806c6a346b5daafcd5add7cbb5427
+    uses:
+    - evaluate
+    - judge
+    - publish
+    references:
+      file: rag-eval-2-references.yaml
+      version: '1.0'
+      sha256: 36b9329c28c59c64189ec9c7b89cc7d0314690ff8bbabfcd9db65acd38b945eb
+    approved: '2026-11-05, Owner (D-32): one run, judged and published to a new LangSmith
+      dataset'
+  retrieval-set.yaml:
+    sha256: 25670294083e3b478005a8b28f6fb26588763043b71894b64dfe2bcc74e8f332
+    uses:
+    - evaluate
+  kb-expansion-set.yaml:
+    sha256: 1c8b36b57b12ea183d14659e50855376669afc34ca6ef1a353d6c0f1d66b3257
+    uses:
+    - evaluate
+  behaviour-controls.yaml:
+    sha256: 889ae4f5571c3822883a7819ed874c186e6fe341f34d7cd8e17497efe9e861d8
+    uses:
+    - evaluate
+  routing-synthetic-v1.yaml:
+    version: '1.0'
+    sha256: d63341f297f32041f67e6f97c1bb0b7a7b414120b28df6ef0e9c5e42c44b6ab0
+    uses:
+    - evaluate
+    - publish
+    approved: '2026-11-12, Owner: routing-only evaluation; explicit request to publish
+      saved synthetic run'
+    references:
+      file: routing-synthetic-v1.yaml
+      version: '1.0'
+      sha256: d63341f297f32041f67e6f97c1bb0b7a7b414120b28df6ef0e9c5e42c44b6ab0
+  answer-quality-60.yaml:
+    version: '1.0'
+    sha256: 6d3531834f13c1c8a9e0ad9b4416eb6db4a1d54ecaf7e067465e9345bd0a9738
+    uses:
+    - evaluate
+    - judge
+    - publish
+    approved: 2026-11-13, User requested a single 60-question answer-quality set;
+      executing paid calls still requires run approval. References are KB excerpts,
+      not independently reviewed.
+    references:
+      file: answer-quality-60-references.yaml
+      version: '1.0'
+      sha256: 764f6c0d391fb41e7250a25835518eae77aa974278a1a6a145ebcc8a800d33f7
+  retrieval-checks-v1.yaml:
+    version: '1.0'
+    sha256: 1253c1fbb34b8b8d83c23f31014e8606d18e4866fe21bba9a2478a825dc2691c
+    uses:
+    - evaluate
+    - publish
+    approved: 2026-11-14, User requested Retrieval UI and automatic publishing of
+      synthetic checks.
+    references:
+      file: retrieval-checks-v1.yaml
+      version: '1.0'
+      sha256: 1253c1fbb34b8b8d83c23f31014e8606d18e4866fe21bba9a2478a825dc2691c

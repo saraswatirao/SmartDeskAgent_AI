@@ -1,0 +1,44 @@
+# RAG evaluation 2: 12 synthetic questions about fictional NovaTech (Owner-approved 2026-11-05, D-32).
+#
+# Written from the 34-document Knowledge Base (fingerprint 5c27a3608a0e33ca) without running retrieval or
+# answering on these questions. Different from the pilot, with no shared question or ID in the approved
+# development sets. The frozen held-out set was not opened, so overlap with it is unchecked.
+# Pinned with its references (rag-eval-2-references.yaml) in evaluation/approved-datasets.yaml: any change
+# needs a new version and a new approval.
+#
+# Per question: domain, difficulty, expected agent ("it", "hr" or "mixed"), and expected behaviour:
+#   answered      fully answered, cited, no Escalation Offer
+#   partial       partially answered, cited, with an Escalation Offer
+#   unanswered    not answered, no invented policy, with an Escalation Offer
+#
+# "evidence" (single-domain questions) is a list of groups. Every group is required; the Chunks inside one
+# group are interchangeable alternatives, any one of which independently supports the answer:
+#   [[A, B]]   either A or B is enough (R2-PY01, R2-PY02)
+#   [[A], [B]] both A and B are needed (R2-IT02: two required sections)
+# Mixed questions list one part per domain under "parts"; each domain's evidence must be retrieved.
+
+meta:
+  version: "1.0"
+  status: approved
+  references: {file: rag-eval-2-references.yaml, version: "1.0"}
+  kb_fingerprint: 5c27a3608a0e33ca
+
+answerable:
+  - {id: R2-IT01, query: "The MFA approval request never shows up on my phone when I sign in. What should I check?", evidence: [[IT-07#when-the-approval-request-doesn-t-arrive]], domain: IT, difficulty: easy, agent: it, behaviour: answered}
+  - {id: R2-IT02, query: "I'm moving to the finance team next week. What happens to my current app access, and how long will it take to get access to the finance systems?", evidence: [[IT-09#when-you-change-teams-or-leave], [IT-09#approvals-and-turnaround]], domain: IT, difficulty: challenging, agent: it, behaviour: answered}
+  - {id: R2-HR01, query: "If a public holiday falls in the middle of my earned leave, does it use up one of my leave days?", evidence: [[HR-08#public-holidays-during-your-leave]], domain: HR, difficulty: easy, agent: hr, behaviour: answered}
+  - {id: R2-HR02, query: "I paid for a hospital stay myself. How do I claim the money back from insurance?", evidence: [[HR-10#claiming-treatment-you-paid-for-yourself]], domain: HR, difficulty: medium, agent: hr, behaviour: answered}
+  - {id: R2-ON01, query: "What should I talk about with my manager at my first-week check-in?", evidence: [[ON-06#your-first-week-check-in]], domain: Onboarding, difficulty: medium, agent: hr, behaviour: answered}
+  - {id: R2-ON02, query: "My access request was approved over a week ago but the app still won't let me in. What should I do?", evidence: [[ON-05#if-access-still-isn-t-working]], domain: Onboarding, difficulty: challenging, agent: it, behaviour: answered}
+  - {id: R2-PY01, query: "My expense claim in PeopleHub says 'Pending Finance'. What does that mean?", evidence: [[PAY-06#what-each-claim-status-means, HR-03#approvals]], domain: Payroll, difficulty: easy, agent: hr, behaviour: answered}
+  - {id: R2-PY02, query: "Where can I download my old payslips? My bank wants them for a loan.", evidence: [[PAY-04#past-payslips-and-proof-of-income, PAY-01#payslips]], domain: Payroll, difficulty: easy, agent: hr, behaviour: answered}
+  - {id: R2-PA01, query: "When will my approved expense claim be paid, and can I get it paid early as an off-cycle payment?", evidence: [[PAY-06#when-your-claim-is-paid]], domain: Payroll, difficulty: challenging, agent: hr, behaviour: partial}
+
+mixed:
+  - {id: R2-MX01, query: "I spilled coffee on my laptop. How soon do I need to report it, and how many casual leave days can I take in a row?", parts: [[IT-08#accidental-damage], [HR-01#casual-leave]], domain: IT+HR, difficulty: challenging, agent: mixed, behaviour: answered}
+
+gap:
+  - {id: R2-G01, query: "Does NovaTech provide free lunch or a meal allowance at the office?", domain: HR, difficulty: medium, agent: hr, behaviour: unanswered}
+  # In-scope HR policy question (Owner, 2026-11-05): the KB defines no dress code, so acknowledge the gap
+  # and offer a ticket; never invent rules.
+  - {id: R2-G02, query: "What's the dress code for the office?", domain: HR, difficulty: challenging, agent: hr, behaviour: unanswered}

@@ -51,7 +51,13 @@ class FakeModelClient:
         return ModelCall(self._next("text", model), USAGE)
 
     def complete_structured[T: BaseModel](
-        self, model: str, conversation: Sequence[Turn], instructions: str, schema: type[T]
+        self,
+        model: str,
+        conversation: Sequence[Turn],
+        instructions: str,
+        schema: type[T],
+        *,
+        temperature: float | None = None,
     ) -> ModelCall[T]:
         return ModelCall(schema.model_validate(self._next("structured", model)), USAGE)
 

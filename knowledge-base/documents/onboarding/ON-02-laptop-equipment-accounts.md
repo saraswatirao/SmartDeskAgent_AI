@@ -3,11 +3,11 @@ document_id: ON-02
 title: Your Laptop, Equipment and Accounts
 domain: Onboarding
 category: IT
-version: "1.0"
+version: "1.1"
 effective_date: "2026-04-01"
 owner: NovaTech IT (fictional)
 review_status: approved
-source: "Synthetic; based on Company Fact Sheet v0.2"
+source: "Synthetic; based on Company Fact Sheet v0.3"
 external_facts: []
 ---
 
@@ -37,7 +37,7 @@ Your **Microsoft 365** (Outlook, Teams) and **PeopleHub** accounts are **active 
 
 ## IT setup in your first days
 
-1. **Set up MFA within your first working day.** MFA is required for Microsoft 365, the VPN, PeopleHub and the NovaDesk IT Portal (see *Passwords, Account Access and MFA*).
+1. **Set up MFA at your first successful sign-in**, normally on your first day. If your laptop or access is delayed, set it up when access becomes available. MFA is required for Microsoft 365, the VPN, PeopleHub and the NovaDesk IT Portal (see *Passwords, Account Access and MFA*).
 2. **Install the VPN** if you'll work outside the office network (see *VPN and Remote Access*).
 3. **Set up work email on your phone**, if you want it (see *Wi-Fi, Email and Mobile Devices*).
 

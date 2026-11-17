@@ -79,11 +79,34 @@ Maps every **IK-required topic** (brief §2.1.1) and every **SmartDesk-required 
 | "Has my insurance enrolment gone through?" | ON-03 | PeopleHub > Benefits status; Ticket if unclear |
 | "How many ESOPs have vested for me?" | PAY-03 | PeopleHub > Equity |
 
+## B2. Expansion coverage (2026-11-04)
+
+Awaiting Owner review. Representative questions and expected answers are in `retrieval-checks/kb-expansion.md`.
+
+| Topic | Document | Representative question | Answerability |
+|---|---|---|---|
+| VPN drops, slowness, client errors | IT-06 | "Why does my VPN keep disconnecting?" | Answered (other operating systems: G-10) |
+| MFA requests, offline codes, recovery | IT-07 | "How do I sign in with MFA when I have no data on my phone?" | Answered |
+| Laptop faults and repairs | IT-08 | "My laptop won't start, what should I do?" | Answered (monitors, displays and printers: G-01, G-02) |
+| Application access | IT-09 | "How do I get access to an internal application?" | Answered |
+| After reporting an incident | IT-10 | "What happens after I report a security incident?" | Answered |
+| Leave exceptions | HR-08 | "I fell ill during my earned leave. Can I change it to sick leave?" | Answered (encashment, sabbatical: G-05, G-06) |
+| Remote work requests and allowances | HR-09 | "How do I request a fully remote period?" | Answered |
+| Benefits changes and claims | HR-10 | "How do I add my newborn to my insurance?" | Answered (gym and wellness: G-08) |
+| Grievance process | HR-11 | "How do I raise a formal grievance?" | Answered (policy question); a disclosure still takes the confidential route |
+| First sign-in | ON-04 | "My setup link expired, what do I do?" | Answered |
+| New-joiner access | ON-05 | "What access do new joiners get on day one?" | Answered |
+| First week | ON-06 | "What should I finish in my first week?" | Answered |
+| Payslip lines | PAY-04 | "Why did my take-home pay change this month?" | Answered (Provident Fund percentage: not covered) |
+| Payroll corrections | PAY-05 | "I was underpaid. How is it corrected?" | Answered |
+| Claim problems | PAY-06 | "My expense claim was returned. What do I do?" | Answered (international travel: G-07) |
+| Compensation | PAY-07 | "Am I eligible for variable pay if I joined part-way through the year?" | Answered (relocation: G-04; ESOP tax: G-09) |
+
 ## C. Coverage checks
 
 - [x] Every IK topic (brief §2.1.1) maps to a planned document
 - [x] Every IK example question maps to a planned document and is answerable
-- [x] All four domains have at least three documents (IT 5, HR 7, Onboarding 3, Payroll 3)
+- [x] All four domains have at least three documents (IT 10, HR 11, Onboarding 6, Payroll 7, after the expansion)
 - [x] Security-incident, confidential-reporting, wellbeing and self-service content is planned (AC-H10)
 - [x] No Gap Register entry overlaps an IK-required topic
 - [x] Mix of simple factual ("When is payday?"), procedural ("How do I reset my password?") and policy-interpretation ("Can I accept a gift from a vendor?") questions (IK §3.4 diversity)

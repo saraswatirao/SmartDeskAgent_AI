@@ -31,6 +31,10 @@ class TransientModelError(ModelError):
     """Temporary failure worth retrying: timeout, connection error, rate limit, server error."""
 
 
+class UnsupportedTemperatureError(ModelError):
+    """The model doesn't accept the requested temperature. The request itself is fine."""
+
+
 class PermanentModelError(ModelError):
     """The request will not succeed if repeated unchanged (e.g. rejected request, no quota)."""
 

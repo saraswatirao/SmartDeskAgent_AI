@@ -56,7 +56,7 @@ class TicketDraft:
 class PendingTicket:
     """A Ticket the Employee asked for, waiting for their email or a short problem description."""
 
-    step: Literal["email", "detail", "status"]  # status: the email for a Status Check
+    step: Literal["email", "detail", "category", "status"]
     request: UnresolvedRequest = field(repr=False)
     asked_at: int = 0  # conversation length when SmartDesk asked, to recognise the direct reply
 
@@ -106,8 +106,7 @@ def apply_changes(
         values["title"] = clip(changes.title, MAX_TITLE_CHARS, single_line=True)
     if changes.description is not None and changes.description.strip():
         values["description"] = clip(changes.description, MAX_DESCRIPTION_CHARS)
-    if changes.category is not None:
-        values["category"] = changes.category
+    # Category is inferred when the draft is created and cannot be edited.
     if changes.priority is not None:
         values["priority"] = changes.priority
     changed: tuple[DraftField, ...] = tuple(
@@ -116,8 +115,6 @@ def apply_changes(
     if not changed:
         return draft, ()
     updates: dict[str, object] = {name: values[name] for name in changed}
-    if "category" in changed:
-        updates["category_uncertain"] = False  # the Employee has chosen
     edited: tuple[DraftField, ...] = tuple(dict.fromkeys((*draft.edited, *changed)))
     return replace(draft, version=draft.version + 1, edited=edited, **updates), changed
 

@@ -67,6 +67,16 @@ class Settings(BaseSettings):
     )
 
     llm_provider: LLMProviderName = Field(validation_alias="SMARTDESK_LLM_PROVIDER")
+    auth_db_path: Path = Field(
+        default=Path("var/auth/users.sqlite3"), validation_alias="SMARTDESK_AUTH_DB_PATH"
+    )
+    conversation_db_path: Path = Field(
+        default=Path("var/conversations/history.sqlite3"),
+        validation_alias="SMARTDESK_CONVERSATION_DB_PATH",
+    )
+    feedback_db_path: Path = Field(
+        default=Path("var/feedback/feedback.sqlite3"), validation_alias="SMARTDESK_FEEDBACK_DB_PATH"
+    )
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
     chat_model: str | None = Field(default=None, validation_alias="SMARTDESK_CHAT_MODEL")
     fallback_model: str | None = Field(default=None, validation_alias="SMARTDESK_FALLBACK_MODEL")
@@ -91,6 +101,29 @@ class Settings(BaseSettings):
     retrieval_min_score: float = Field(
         default=0.35, ge=0, le=1, validation_alias="SMARTDESK_RETRIEVAL_MIN_SCORE"
     )
+    # Ticket 32: "hybrid" adds BM25 keyword search fused with the dense ranking (RRF). The
+    # optional model reranker (either mode) reorders the top candidates with one extra call per
+    # search. Both stay off until the evaluation shows they help; cosine scores drive the
+    # confidence gate in every mode.
+    retrieval_mode: Literal["dense", "hybrid"] = Field(
+        default="dense", validation_alias="SMARTDESK_RETRIEVAL_MODE"
+    )
+    rerank: bool = Field(default=False, validation_alias="SMARTDESK_RERANK")
+    sparse_backend: Literal["local", "qdrant"] = Field(
+        default="local", validation_alias="SMARTDESK_SPARSE_BACKEND"
+    )
+    rerank_provider: Literal["llm", "bge"] = Field(
+        default="llm", validation_alias="SMARTDESK_RERANK_PROVIDER"
+    )
+    model_cache_dir: Path = Field(
+        default=Path("var/models"), validation_alias="SMARTDESK_MODEL_CACHE_DIR"
+    )
+
+    # The order the answer model sees hybrid or reranked passages in: "cosine" (as in dense
+    # mode) or "rank" (the fused or reranked order). Dense retrieval is always cosine order.
+    retrieval_passage_order: Literal["cosine", "rank"] = Field(
+        default="cosine", validation_alias="SMARTDESK_RETRIEVAL_PASSAGE_ORDER"
+    )
     chunk_max_chars: int = Field(
         default=1500, ge=200, le=8000, validation_alias="SMARTDESK_CHUNK_MAX_CHARS"
     )
@@ -98,6 +131,15 @@ class Settings(BaseSettings):
         default=1, ge=0, le=3, validation_alias="SMARTDESK_CHUNK_OVERLAP_PARAGRAPHS"
     )
     log_level: str = Field(default="INFO", validation_alias="SMARTDESK_LOG_LEVEL")
+    # Optional LangSmith traces of each turn's workflow, never its content
+    # (`observability.tracing`). LangSmith's standard variable names.
+    langsmith_tracing: bool = Field(default=False, validation_alias="LANGSMITH_TRACING")
+    langsmith_capture_content: bool = Field(
+        default=False, validation_alias="SMARTDESK_LANGSMITH_CAPTURE_CONTENT"
+    )
+    langsmith_api_key: SecretStr | None = Field(default=None, validation_alias="LANGSMITH_API_KEY")
+    langsmith_project: str = Field(default="smartdesk", validation_alias="LANGSMITH_PROJECT")
+    langsmith_endpoint: str | None = Field(default=None, validation_alias="LANGSMITH_ENDPOINT")
     # Specialist IT and HR agents with domain-aware retrieval (ticket 33); "false" restores the
     # single answer path for comparison, or if reliability drops.
     agents: bool = Field(default=True, validation_alias="SMARTDESK_AGENTS")

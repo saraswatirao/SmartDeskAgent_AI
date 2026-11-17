@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from smartdesk.app.factory import build_service
+from smartdesk.auth import Identity
 from smartdesk.config import Settings
 from smartdesk.kb.chunking import ChunkingConfig
 from smartdesk.llm.fake import HashingEmbedder
@@ -15,9 +16,9 @@ FIXTURES = Path(__file__).parent / "fixtures" / "kb"
 
 def test_offline_configuration_builds_a_working_service() -> None:
     service = build_service(Settings(llm_provider="offline"))
-    session_id = service.start_session()
-
-    reply = service.send_message(session_id, "Hello")
+    with service.authenticated(Identity("demo@novatech.example")):
+        session_id = service.start_session()
+        reply = service.send_message(session_id, "Hello")
 
     assert "offline development mode" in reply.text
 
@@ -40,7 +41,8 @@ def test_openai_configuration_builds_a_service_without_calling_the_api(tmp_path:
 
     service = build_service(_openai_settings(index_dir))
 
-    assert service.start_session()
+    with service.authenticated(Identity("demo@novatech.example")):
+        assert service.start_session()
     service.close()
 
 

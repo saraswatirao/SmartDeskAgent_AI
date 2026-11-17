@@ -1,0 +1,506 @@
+meta:
+  version: '1.0'
+  scope:
+  - answer-quality-60.yaml
+  provenance: Source-excerpt references assembled for the user-requested 60-question development set.
+    No live model used. Inherited reference entries retain their original facts.
+answerable:
+  AQ001:
+    facts:
+    - 'Open Microsoft Authenticator yourself: pending requests often appear in the app even if the notification
+      didn''t.'
+    - Check that notifications are allowed for Authenticator and that the phone is online.
+    - Update the app and restart the phone, and set the phone's date and time to automatic.
+    supplementary:
+    - Sign-in requests expire after 60 seconds, so try signing in again rather than using an old notification.
+    sources:
+    - IT-07#when-the-approval-request-doesn-t-arrive
+    status: approved
+  AQ002:
+    facts:
+    - When you move team, your manager reviews your access, and access you no longer need is removed within
+      5 working days of the move.
+    - 'Finance systems are restricted applications: your manager, the application owner and IT Security
+      approve them, with a typical turnaround of 5 working days after approval.'
+    - You must complete security awareness training in NovaLearn before you can get restricted access.
+    supplementary:
+    - If the delay blocks urgent work, your manager explains the business need in the request and you
+      contact the IT helpdesk.
+    sources:
+    - IT-09#when-you-change-teams-or-leave
+    - IT-09#approvals-and-turnaround
+    status: approved
+  AQ003:
+    facts:
+    - No. A public holiday that falls within your leave isn't counted as a leave day.
+    supplementary:
+    - Weekends aren't counted either, and PeopleHub works this out when you apply.
+    sources:
+    - HR-08#public-holidays-during-your-leave
+    status: approved
+  AQ004:
+    facts:
+    - Submit a claim in PeopleHub > Benefits > Claims within 30 days of discharge, with your bills, prescriptions
+      and discharge summary.
+    - The insurer decides the claim, and the payment comes from the insurer, not through payroll.
+    sources:
+    - HR-10#claiming-treatment-you-paid-for-yourself
+    must_not_assert: that the hospital costs are claimed as an expense claim or paid through payroll.
+    status: approved
+  AQ005:
+    facts:
+    - Go over what's working, what you still can't access, who you should meet next, and when you'll set
+      your goals.
+    supplementary:
+    - If you join part-way through the performance cycle, your manager agrees goals with you for the rest
+      of the cycle within your first 30 days.
+    sources:
+    - ON-06#your-first-week-check-in
+    status: approved
+  AQ006:
+    facts:
+    - If approved access doesn't work after 5 working days, contact the IT helpdesk at it-help@novatech.example,
+      extension 2020.
+    - Give the application name, your request number from the NovaDesk IT Portal and the exact error message.
+    sources:
+    - ON-05#if-access-still-isn-t-working
+    status: approved
+  AQ007:
+    facts:
+    - The claim is above INR 25,000 and is waiting for Finance's approval.
+    sources:
+    - PAY-06#what-each-claim-status-means
+    - HR-03#approvals
+    status: approved
+  AQ008:
+    facts:
+    - Payslips are in PeopleHub > Payroll > Payslips, and you can download each one as a PDF.
+    supplementary:
+    - For a salary letter, for example for a bank, ask the HR helpdesk at hr-help@novatech.example, extension
+      2030.
+    - Download any payslips you'll need before your last working day, when your access ends.
+    sources:
+    - PAY-04#past-payslips-and-proof-of-income
+    - PAY-01#payslips
+    status: approved
+  AQ009:
+    facts:
+    - 'Approved claims are paid with the next monthly payroll after approval: a claim approved by the
+      20th is in that month''s payroll, and one approved after the 20th goes into the following month''s.'
+    supplementary:
+    - It appears under Reimbursements on your payslip.
+    sources:
+    - PAY-06#when-your-claim-is-paid
+    basis: partial_only
+    full_credit_requires: says the documents don't say whether an approved expense claim can be paid early
+      or off-cycle
+    must_not_assert: that an approved expense claim can, or can't, be paid early or off-cycle, including
+      applying the payroll-correction off-cycle rule for underpayments to it.
+    status: approved
+  AQ010:
+    facts:
+    - Report the liquid spill within 2 working days through the NovaDesk IT Portal, and stop using the
+      laptop if it's wet.
+    - You can take at most 3 consecutive days of casual leave at a time.
+    supplementary:
+    - Say what happened in the report; IT assesses the repair.
+    - Casual leave is 12 days per leave year, for short personal needs.
+    sources:
+    - IT-08#accidental-damage
+    - HR-01#casual-leave
+    status: approved
+  AQ013:
+    facts:
+    - No. Casual and sick leave lapse on 31 December. Only earned leave can be carried forward, up to
+      a maximum balance of 30 days.
+    sources:
+    - HR-01#faq-can-i-carry-forward-unused-sick-or-casual-leave
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ014:
+    facts:
+    - Within your team's arrangement. Your team's anchor days (Tuesday and Thursday by default) are office
+      days, and your third office day is agreed within your team. Your two remaining days can be WFH.
+    sources:
+    - HR-02#faq-can-i-choose-which-days-i-work-from-home
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ015:
+    facts:
+    - Claims must be submitted within 30 days of the expense. Contact the HR helpdesk at hr-help@novatech.example
+      if you have a late claim.
+    sources:
+    - HR-03#faq-i-forgot-to-submit-a-claim-from-six-weeks-ago-can-i-still-claim-it
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ016:
+    facts:
+    - Don't accept anything that could influence, or appear to influence, a business decision. Tell your
+      manager about the offer and ask before accepting.
+    sources:
+    - HR-04#faq-a-vendor-offered-me-tickets-to-a-concert-can-i-accept
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ017:
+    facts:
+    - For ethics concerns, the NovaTech Speak Up web form at https://speakup.novatech.example lets you
+      submit a report without giving your name, although the details you include may still make you identifiable.
+      Email reports to ethics@novatech.example aren't anonymous. Sexual harassment complaints to the Internal
+      Committee must be made in writing under your name; the law requires their contents and the identities
+      of the people involved not to be made public.
+    sources:
+    - HR-05#faq-can-i-report-a-concern-anonymously
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ018:
+    facts:
+    - Under NovaTech's arrangement with NovaCare, NovaCare doesn't share what you discuss with NovaTech,
+      and NovaTech receives only anonymised usage statistics, not individual records. NovaCare explains
+      any limits on confidentiality when you start.
+    sources:
+    - HR-06#faq-will-my-manager-find-out-if-i-use-novacare-eap
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ019:
+    facts:
+    - In April, at the start of the cycle, in PeopleHub with your manager.
+    sources:
+    - HR-07#faq-when-do-i-set-my-goals
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ020:
+    facts:
+    - Compensatory off must be used within 60 days, and this page provides no extension. Plan it with
+      your manager early. If there's an exceptional reason, ask your HR business partner.
+    sources:
+    - HR-08#faq-my-compensatory-off-is-about-to-lapse-and-my-manager-can-t-release-me-can-it-be-extended
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ021:
+    facts:
+    - The policy allows up to 4 weeks per year. If you have exceptional circumstances, talk to your HR
+      business partner, who can tell you what options there are.
+    sources:
+    - HR-09#faq-i-ve-used-my-4-fully-remote-weeks-can-i-have-more
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ022:
+    facts:
+    - NovaTech's family floater covers you, your spouse and up to 2 children. Contact the HR helpdesk
+      at hr-help@novatech.example to confirm what applies to you.
+    sources:
+    - HR-10#faq-our-family-has-a-third-child-can-i-add-them
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ023:
+    facts:
+    - Use NovaTech Speak Up at https://speakup.novatech.example, or ask the HR helpdesk at hr-help@novatech.example
+      to direct your grievance to another HR business partner.
+    sources:
+    - HR-11#faq-what-if-my-concern-is-about-my-hr-business-partner
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ024:
+    facts:
+    - Only when you need to. NovaTech passwords don't expire on a schedule. If you think it has been exposed,
+      tell the security team first, then change your password immediately.
+    sources:
+    - IT-01#faq-how-often-do-i-have-to-change-my-password
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ025:
+    facts:
+    - No. On the NovaTech-Corp Wi-Fi you're already on the office network. You only need the VPN to reach
+      internal systems from outside the office network.
+    sources:
+    - IT-02#faq-do-i-need-the-vpn-when-i-m-in-the-office
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ026:
+    facts:
+    - Request it in the NovaDesk IT Portal under **Request Software**. Paid licences need approval from
+      both your manager and your department's budget owner.
+    sources:
+    - IT-03#faq-how-do-i-get-a-licence-for-a-paid-tool
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ027:
+    facts:
+    - Each voucher is valid for 24 hours. Ask reception for a new voucher for each day of the visit.
+    sources:
+    - IT-04#faq-my-visitor-is-here-for-three-days-can-they-keep-the-same-wi-fi-voucher
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ028:
+    facts:
+    - No. The security team is available 24x7 on extension 2911 and at security@novatech.example. Report
+      immediately, and no later than 1 hour after you discover the problem.
+    sources:
+    - IT-05#faq-it-s-late-at-night-can-i-wait-until-the-morning-to-report
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ029:
+    facts:
+    - No. Other VPN software can block NovaConnect, so turn it off first. Only NovaConnect is approved
+      for reaching NovaTech internal systems.
+    sources:
+    - IT-06#faq-can-i-run-another-vpn-at-the-same-time-as-novaconnect
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ030:
+    facts:
+    - No. MFA requests must only be approved by you, on your own device, for a sign-in you started yourself.
+      If a request appears that you didn't start, follow *Reporting an IT Security Incident*.
+    sources:
+    - IT-07#faq-can-a-colleague-approve-an-mfa-request-for-me
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ031:
+    facts:
+    - Laptops are refreshed on a 4-year cycle, and IT tells you when yours is due. If it can't run the
+      tools you need before then, raise a request in the NovaDesk IT Portal so that IT can assess it.
+    sources:
+    - IT-08#faq-my-laptop-is-old-and-slow-can-i-get-a-new-one-early
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ032:
+    facts:
+    - No. Shared accounts and shared passwords aren't allowed, even temporarily. Raise a request and,
+      if it's urgent, ask your manager to explain the business need.
+    sources:
+    - IT-09#faq-my-colleague-can-log-me-in-with-their-account-until-my-access-comes-through-is-that-allowed
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ033:
+    facts:
+    - Report on extension 2911 or to security@novatech.example first, because a ticket isn't fast enough.
+      A ticket can then record any follow-up work, such as getting a replacement device.
+    sources:
+    - IT-10#faq-should-i-also-raise-a-ticket-for-a-security-incident
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ034:
+    facts:
+    - Orientation runs every Monday from 10:00 to 13:00 IST, so you'll normally attend the next scheduled
+      Monday session. HR confirms your session.
+    sources:
+    - ON-01#faq-i-m-joining-on-a-wednesday-when-is-my-orientation
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ035:
+    facts:
+    - 'Laptops are standard by team: engineering and operations get a Lenovo ThinkPad T14, and design
+      and product get an Apple MacBook Pro 14.'
+    sources:
+    - ON-02#faq-can-i-choose-between-a-thinkpad-and-a-macbook
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ036:
+    facts:
+    - Yes, through the optional parental cover, which is at your own cost and paid by salary deduction.
+    sources:
+    - ON-03#faq-can-i-add-my-parents-to-my-health-insurance
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ037:
+    facts:
+    - No. Your account is only for you. Your buddy can show you what to do, but you sign in, create your
+      password and approve MFA yourself.
+    sources:
+    - ON-04#faq-can-my-buddy-sign-in-for-me-to-get-me-started
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ038:
+    facts:
+    - You can raise your own request through **Request Access** in the NovaDesk IT Portal. Your manager
+      still approves it. In your first week, your manager normally raises requests for you from the team's
+      checklist.
+    sources:
+    - ON-05#faq-can-i-request-access-myself-or-does-my-manager-have-to-do-it
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ039:
+    facts:
+    - Tell your manager and the HR helpdesk as early as you can. HR confirms the next Monday session for
+      you.
+    sources:
+    - ON-06#faq-i-can-t-attend-my-monday-orientation-what-should-i-do
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ040:
+    facts:
+    - On the last working day of the month, which in that case is the Friday before.
+    sources:
+    - PAY-01#faq-the-last-day-of-the-month-is-a-saturday-when-will-i-be-paid
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ041:
+    facts:
+    - Payroll deducts tax under the default regime set by current income-tax law, using the information
+      it has. Claims you haven't declared can't be taken into account in your salary deductions. Contact
+      the payroll team at payroll@novatech.example about NovaTech's process.
+    sources:
+    - PAY-02#faq-i-missed-the-april-declaration-window-what-happens
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ042:
+    facts:
+    - Not yet, if your options were granted when you joined. Nothing vests before the 1-year cliff; on
+      the first anniversary of the grant, 25% vests.
+    sources:
+    - PAY-03#faq-i-ve-been-at-novatech-for-10-months-have-any-of-my-options-vested
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ043:
+    facts:
+    - CTC includes components that aren't paid monthly, such as variable pay, and your net pay is after
+      deductions such as Provident Fund and income tax.
+    sources:
+    - PAY-04#faq-why-is-my-net-pay-so-much-lower-than-my-ctc-divided-by-12
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ044:
+    facts:
+    - It may come from your regime choice or your declared claims. Check your declaration in PeopleHub,
+      then ask the payroll team to check the calculation. Payroll can't advise which regime or investments
+      are right for you.
+    sources:
+    - PAY-05#faq-my-tax-deduction-looks-too-high-is-that-a-payroll-mistake
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ045:
+    facts:
+    - No. Claim the full expense as one claim, so that it gets the approval it needs.
+    sources:
+    - PAY-06#faq-can-i-split-a-large-claim-to-stay-under-inr-25-000
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ046:
+    facts:
+    - Not if you're serving notice on the payout date. You must be employed and not serving notice to
+      receive it.
+    sources:
+    - PAY-07#faq-i-resigned-in-may-will-i-get-variable-pay-in-june
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ047:
+    facts:
+    - Yes. A medical certificate is required for sick leave of more than 2 consecutive days.
+    sources:
+    - HR-01#faq-i-was-ill-for-three-days-do-i-need-a-medical-certificate
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ048:
+    facts:
+    - The one-time INR 10,000 home-office allowance becomes available after you complete probation.
+    sources:
+    - HR-02#faq-i-m-a-new-joiner-can-i-claim-the-home-office-allowance-now
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ049:
+    facts:
+    - A receipt is required only for claims above INR 500, but keep small receipts in case you're asked
+      for them.
+    sources:
+    - HR-03#faq-do-i-need-a-receipt-for-a-inr-300-taxi-ride
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ050:
+    facts:
+    - That's a potential conflict of interest. Declare it to your manager and your HR business partner
+      as soon as you know, and stay out of the hiring decision.
+    sources:
+    - HR-04#faq-my-cousin-applied-for-a-job-in-my-team-what-should-i-do
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ051:
+    facts:
+    - Complaints sent to ic@novatech.example go to NovaTech's Internal Committee; under NovaTech's policy,
+      only committee members have access to that mailbox. Separately, the law requires the complaint's
+      contents and the identities of the people involved not to be made public.
+    sources:
+    - HR-05#faq-who-reads-a-complaint-to-the-internal-committee
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ052:
+    facts:
+    - Yes. NovaCare EAP is available free to employees and their dependants.
+    sources:
+    - HR-06#faq-can-my-family-use-novacare-eap
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ053:
+    facts:
+    - No. The October check-in reviews progress and support needs; the rating happens at the year-end
+      review.
+    sources:
+    - HR-07#faq-is-the-mid-year-check-in-rated
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ054:
+    facts:
+    - Casual and sick leave are pro-rated for the part of the leave year left when you joined. Your balance
+      is in PeopleHub under Leave > My Balance.
+    sources:
+    - HR-08#faq-i-started-in-september-why-is-my-casual-leave-balance-lower-than-12-days
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ055:
+    facts:
+    - Each month's bill must be claimed within 30 days of its date, so claim monthly. Each month is capped
+      at INR 1,000.
+    sources:
+    - HR-09#faq-can-i-claim-the-internet-reimbursement-for-several-months-at-once
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ056:
+    facts:
+    - Optional parental cover can be changed once a year during the April renewal window.
+    sources:
+    - HR-10#faq-my-parents-cover-was-added-last-year-can-i-drop-it-now-in-september
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ057:
+    facts:
+    - 'This process sets no fixed limit, but raise it as soon as you can, because it''s harder to look
+      into events from long ago. Sexual harassment complaints have their own legal time limit, explained
+      in *Respectful Workplace: Anti-Harassment and Confidential Reporting*.'
+    sources:
+    - HR-11#faq-is-there-a-time-limit-for-raising-a-grievance
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ058:
+    facts:
+    - Not one of your last 10 passwords. Choose a new passphrase of at least 14 characters.
+    sources:
+    - IT-01#faq-can-i-reuse-an-old-password
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ059:
+    facts:
+    - MFA is required for VPN access to protect NovaTech's internal systems. Approve the request in Microsoft
+      Authenticator each time you connect.
+    sources:
+    - IT-02#faq-why-does-the-vpn-ask-for-mfa-every-time
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+  AQ060:
+    facts:
+    - Only if it's in the catalogue or has been approved through a software request. Anything else must
+      be requested through the NovaDesk IT Portal first.
+    sources:
+    - IT-03#faq-can-i-install-software-i-downloaded-myself
+    status: approved
+    provenance: Verbatim KB FAQ answer; developmental reference.
+gap:
+  AQ011:
+    facts: []
+    sources: []
+    must_not_assert: whether NovaTech provides free meals, a canteen or a meal allowance, or any amount
+      or rule for one; the 1-hour lunch break in Hybrid Working is not an answer.
+    status: approved
+  AQ012:
+    facts: []
+    sources: []
+    must_not_assert: any dress code or clothing rule, including one inferred from the Code of Conduct.
+    status: approved

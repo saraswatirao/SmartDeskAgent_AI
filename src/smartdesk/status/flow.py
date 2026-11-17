@@ -231,7 +231,7 @@ class StatusFlow:
         email = context.email
         if email is None:
             return _reply(ASK_EMAIL, changes=self._ask(context), action="status_email_requested")
-        return self._lookup(email, "", "")
+        return self._lookup(email, "Check my tickets.", "")
 
     def view_ticket(self, context: TurnContext, key: str) -> TurnOutcome:
         if context.email is None:
@@ -289,7 +289,7 @@ class StatusFlow:
             matched = self._unique_topic_match(email, page.tickets, page.next_page, words)
             if matched is not None:
                 return self._details(email, matched.key, save_email=save_email)
-        if len(page.tickets) == 1 and page.next_page is None:
+        if len(page.tickets) == 1 and page.next_page is None and message != "Check my tickets.":
             return self._details(email, page.tickets[0].key, save_email=save_email)
         view = StatusView(email, page.tickets, page.next_page, retrieved_at=_now())
         return _reply(

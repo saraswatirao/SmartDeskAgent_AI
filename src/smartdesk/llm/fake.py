@@ -24,6 +24,7 @@ class ScriptedLLM:
         self._outputs = list(outputs)
         self.calls: list[list[Turn]] = []
         self.instructions: list[str] = []  # per call; "" for free-text replies
+        self.temperatures: list[float | None] = []  # per structured call
 
     def _next(self, conversation: Sequence[Turn], instructions: str = "") -> ScriptedOutput:
         self.calls.append(list(conversation))
@@ -36,8 +37,14 @@ class ScriptedLLM:
         return str(self._next(conversation))
 
     def structured[T: BaseModel](
-        self, conversation: Sequence[Turn], schema: type[T], instructions: str
+        self,
+        conversation: Sequence[Turn],
+        schema: type[T],
+        instructions: str,
+        *,
+        temperature: float | None = None,
     ) -> T:
+        self.temperatures.append(temperature)
         output = self._next(conversation, instructions)
         return schema.model_validate(
             output.model_dump() if isinstance(output, BaseModel) else output
@@ -78,6 +85,11 @@ class OfflineLLM:
         )
 
     def structured[T: BaseModel](
-        self, conversation: Sequence[Turn], schema: type[T], instructions: str
+        self,
+        conversation: Sequence[Turn],
+        schema: type[T],
+        instructions: str,
+        *,
+        temperature: float | None = None,
     ) -> T:
         raise LLMUnavailableError("offline_mode")

@@ -26,6 +26,7 @@ from datetime import UTC, datetime
 from typing import Literal, Protocol
 
 from smartdesk.drafting.models import TicketDraft
+from smartdesk.observability import tracing
 from smartdesk.observability.logging import log_event
 from smartdesk.ticketing.models import (
     NewTicket,
@@ -179,7 +180,9 @@ class ConfirmationGate:
             self._record(reference, state="failed", error_kind="unavailable")
             return GateResult("failed", reference, error_kind="unavailable")
         try:
-            created = self._ticketing.create_ticket(ticket)
+            with tracing.span("ticketing.create_ticket", "tool") as span:
+                created = self._ticketing.create_ticket(ticket)
+                span.set(status="created")
         except TicketingError as exc:
             if exc.kind == "uncertain":
                 return self._reconcile_once(reference)

@@ -361,25 +361,27 @@ def test_same_document_ambiguity_gets_an_overview_from_one_retry(retriever: Retr
     assert "Do not ask for clarification" in llm.instructions[2]
 
 
-def test_a_failed_overview_retry_asks_for_clarification_instead_of_guessing(
+def test_an_overview_retry_that_finds_no_answer_is_unanswered_with_an_offer(
     retriever: Retriever,
 ) -> None:
-    message = "sick leave earned leave"
+    message = "Can I encash my unused leave?"
     labels = labels_within_one_document(retriever, message)
     llm = ScriptedLLM(
         [
             KB_QUESTION,
             generated([], needs_clarification=True, clarification_labels=labels),
-            generated([("sick leave earned leave", "unanswered", "", [])]),  # retry fails
+            generated([(message, "unanswered", "", [])]),  # the retry finds no answer
         ]
     )
     service = ApplicationService(llm=llm, answers=AnswerEngine(llm, retriever, min_score=MIN_SCORE))
+    session = service.start_session()
 
-    reply = service.send_message(service.start_session(), message)
+    reply = service.send_message(session, message)
 
-    assert reply.text.count("?") == 1 and "Which one do you mean?" in reply.text
-    assert "Leave Policy" in reply.text
+    assert "don't have information" in reply.text
+    assert "Which one do you mean?" not in reply.text
     assert reply.citations == ()
+    assert service.session_view(session).offer_open
     assert len(llm.calls) == 3  # no further retries
 
 

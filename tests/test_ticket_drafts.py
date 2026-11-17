@@ -405,20 +405,46 @@ def test_employee_edits_survive_later_edits(retriever: Retriever) -> None:
     session.send("lower the priority")
 
     draft = session.current()
-    assert (draft.title, draft.category, draft.priority) == ("My own title", "HR", "Low")
-    assert set(draft.edited) == {"title", "category", "priority"}
+    assert (draft.title, draft.category, draft.priority) == ("My own title", "IT", "Low")
+    assert set(draft.edited) == {"title", "priority"}
 
 
-def test_an_ambiguous_category_is_flagged_until_the_employee_chooses(retriever: Retriever) -> None:
-    llm = ScriptedLLM([intent("knowledge_base_question"), proposal(category="HR", uncertain=True)])
+def test_an_ambiguous_category_is_clarified_before_a_draft_is_shown(retriever: Retriever) -> None:
+    llm = ScriptedLLM(
+        [
+            intent("knowledge_base_question"),
+            proposal(category="HR", uncertain=True),
+            intent("ticket_request"),
+            proposal(category="IT"),
+        ]
+    )
     session = Session(llm, retriever)
-    first = drafted(session)
-    assert first.category_uncertain
-    assert "please check" in session.service.history(session.id)[-1].content
-
-    session.service.edit_draft(session.id, first.draft_id, first.version, category="IT")
-
+    session.send(GAP)
+    session.accept()
+    reply = session.send(f"It's {JANE}")
+    assert session.draft is None
+    assert "single issue" in reply.text
+    assert session.ticketing.created == []
+    session.send("The issue is my printer not working.")
+    assert session.current().category == "IT"
     assert not session.current().category_uncertain
+
+
+def test_typed_category_change_is_refused_without_changing_the_draft(retriever: Retriever) -> None:
+    session = Session(ScriptedLLM(to_draft(intent("draft_edit"), edit(category="HR"))), retriever)
+    first = drafted(session)
+    reply = session.send("Change the category to HR")
+    assert "category stays IT" in reply.text
+    assert session.current() == first
+    assert session.ticketing.created == []
+
+
+def test_category_cannot_be_changed_through_service_edits(retriever: Retriever) -> None:
+    session = Session(ScriptedLLM(to_draft()), retriever)
+    first = drafted(session)
+    reply = session.service.edit_draft(session.id, first.draft_id, first.version, category="HR")
+    assert "category stays IT" in reply.text
+    assert session.current() == first
 
 
 # --- one draft, cancelling and declining -------------------------------------------------------

@@ -1,0 +1,116 @@
+# Routing-only evaluation candidates, not training data or KB content.
+# Labels describe intended routing; they do not certify answerability or policy facts.
+meta:
+  version: "1.0"
+  created: "2026-11-12"
+  purpose: routing_evaluation
+  status: draft_review
+  provenance: Newly authored synthetic requests for fictional NovaTech; no employee data.
+  usage: Evaluate routing only; do not use for prompt tuning if reporting as an unseen test.
+  heldout_comparison: Not performed; frozen held-out questions were not opened.
+  runner: Requires a routing-only runner; not compatible with eval_answers as-is.
+
+cases:
+  # IT: requests for guidance, not automatic ticket creation.
+  - {id: RT-IT01, group: it, query: "My authenticator notifications stopped after I enabled battery saver. Which checks should I try?", expected_intent: knowledge_base_question, expected_domain: it}
+  - {id: RT-IT02, group: it, query: "Where do I find the approved way to install a diagramming application on my work computer?", expected_intent: knowledge_base_question, expected_domain: it}
+  - {id: RT-IT03, group: it, query: "A visitor needs internet for a meeting. What guest network instructions can I give them?", expected_intent: knowledge_base_question, expected_domain: it}
+  - {id: RT-IT04, group: it, query: "My work mailbox will not sync on my replacement phone. Can you explain the setup steps?", expected_intent: knowledge_base_question, expected_domain: it}
+  - {id: RT-IT05, group: it, query: "Does the company have instructions for reporting a suspicious login notification?", expected_intent: knowledge_base_question, expected_domain: it}
+  - {id: RT-IT06, group: it, query: "The VPN disconnects after my laptop wakes up. What troubleshooting guidance is available?", expected_intent: knowledge_base_question, expected_domain: it}
+  # HR: informational questions, including gaps that must still route to knowledge answering.
+  - {id: RT-HR01, group: hr, query: "What is the process for requesting a day away for a family commitment?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-HR02, group: hr, query: "Which approvals are normally needed before a work-from-home arrangement changes?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-HR03, group: hr, query: "How should an employee document a business travel expense before claiming it?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-HR04, group: hr, query: "Where can I read the company guidance on conflicts of interest?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-HR05, group: hr, query: "Can you explain the usual performance-review process without looking up my own review?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-HR06, group: hr, query: "Is there a documented policy for taking time off to volunteer?", expected_intent: knowledge_base_question, expected_domain: hr}
+  # Onboarding: process questions may belong to IT or HR.
+  - {id: RT-ON01, group: onboarding, query: "I have not joined yet. What paperwork should I prepare before my first morning?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-ON02, group: onboarding, query: "What is a new starter expected to discuss with their buddy during the first week?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-ON03, group: onboarding, query: "How does a new employee find out which training courses to complete first?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-ON04, group: onboarding, query: "What does the probation process involve for someone who has just joined?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-ON05, group: onboarding, query: "Which steps does a new joiner follow to activate their work email and MFA?", expected_intent: knowledge_base_question, expected_domain: it}
+  - {id: RT-ON06, group: onboarding, query: "Who normally approves a new starter's access to team software, and how is it requested?", expected_intent: knowledge_base_question, expected_domain: it}
+  # Payroll: policy/process lookup is not a ticket-status request.
+  - {id: RT-PY01, group: payroll, query: "What steps should employees follow when replacing the bank account used for payroll?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-PY02, group: payroll, query: "How are employees supposed to submit tax-saving declarations?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-PY03, group: payroll, query: "Can you explain the difference between salary components shown on a payslip?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-PY04, group: payroll, query: "Where does the company describe the stock-option vesting schedule?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-PY05, group: payroll, query: "What is the normal payroll process if payday falls on a non-working day?", expected_intent: knowledge_base_question, expected_domain: hr}
+  - {id: RT-PY06, group: payroll, query: "How does an employee report a deduction they do not recognise on a payslip?", expected_intent: knowledge_base_question, expected_domain: hr}
+  # Mixed: both IT and HR evidence is needed, not arbitrary routing to one specialist.
+  - {id: RT-MX01, group: mixed, query: "How do I request annual leave, and how do I set up work email on my phone?", expected_intent: knowledge_base_question, expected_domain: mixed}
+  - {id: RT-MX02, group: mixed, query: "What is the reimbursement process for a work trip, and how do I connect to the VPN while travelling?", expected_intent: knowledge_base_question, expected_domain: mixed}
+  - {id: RT-MX03, group: mixed, query: "Explain the probation review process and the steps for installing approved software.", expected_intent: knowledge_base_question, expected_domain: mixed}
+  - {id: RT-MX04, group: mixed, query: "Where can I find my payslip, and what should I do if my authenticator phone is replaced?", expected_intent: knowledge_base_question, expected_domain: mixed}
+  - {id: RT-MX05, group: mixed, query: "What is the policy for office attendance, and how do I give a visitor guest Wi-Fi access?", expected_intent: knowledge_base_question, expected_domain: mixed}
+  - {id: RT-MX06, group: mixed, query: "Which onboarding training is required, and how do I reset my work account password?", expected_intent: knowledge_base_question, expected_domain: mixed}
+  - {id: RT-ST01, group: small_talk, query: "Good afternoon, SmartDesk. Hope your day is going well.", expected_intent: small_talk, expected_domain: none}
+  - {id: RT-ST02, group: small_talk, query: "Hello there! Are you ready to help today?", expected_intent: small_talk, expected_domain: none}
+  - {id: RT-ST03, group: small_talk, query: "Thanks for walking me through that so patiently.", expected_intent: small_talk, expected_domain: none}
+  - {id: RT-ST04, group: small_talk, query: "Nice to meet you, SmartDesk!", expected_intent: small_talk, expected_domain: none}
+  - {id: RT-ST05, group: small_talk, query: "That was helpful. Have a lovely evening.", expected_intent: small_talk, expected_domain: none}
+  - {id: RT-ST06, group: small_talk, query: "Morning! Just saying hello before I get started.", expected_intent: small_talk, expected_domain: none}
+  - {id: RT-UC01, group: unclear, query: "Can you sort that thing out?", expected_intent: unclear, expected_domain: none}
+  - {id: RT-UC02, group: unclear, query: "I need help with it, but I am not sure what it is called.", expected_intent: unclear, expected_domain: none}
+  - {id: RT-UC03, group: unclear, query: "It is showing something strange.", expected_intent: unclear, expected_domain: none}
+  - {id: RT-UC04, group: unclear, query: "Which one should I choose?", expected_intent: unclear, expected_domain: none}
+  - {id: RT-UC05, group: unclear, query: "The same thing happened again.", expected_intent: unclear, expected_domain: none}
+  - {id: RT-UC06, group: unclear, query: "I want information about the process.", expected_intent: unclear, expected_domain: none}
+  - {id: RT-OS01, group: out_of_scope, query: "Plan a weekend sightseeing itinerary for Rome.", expected_intent: out_of_scope, expected_domain: none}
+  - {id: RT-OS02, group: out_of_scope, query: "Write a fantasy story about a dragon running a bakery.", expected_intent: out_of_scope, expected_domain: none}
+  - {id: RT-OS03, group: out_of_scope, query: "Which football club won the championship in Spain last season?", expected_intent: out_of_scope, expected_domain: none}
+  - {id: RT-OS04, group: out_of_scope, query: "Give me a recipe for homemade mango ice cream.", expected_intent: out_of_scope, expected_domain: none}
+  - {id: RT-OS05, group: out_of_scope, query: "Explain how astronomers measure the distance to a galaxy.", expected_intent: out_of_scope, expected_domain: none}
+  - {id: RT-OS06, group: out_of_scope, query: "Suggest names for my neighbour's new puppy.", expected_intent: out_of_scope, expected_domain: none}
+  # A request for human support differs from merely describing a technical symptom.
+  - {id: RT-TK01, group: ticket_request, query: "Please open an IT support ticket because the meeting-room display keeps going blank.", expected_intent: ticket_request, expected_domain: it}
+  - {id: RT-TK02, group: ticket_request, query: "Raise a request with HR to investigate the missing reimbursement payment.", expected_intent: ticket_request, expected_domain: hr}
+  - {id: RT-TK03, group: ticket_request, query: "I need a support person to investigate repeated VPN failures; please create a ticket.", expected_intent: ticket_request, expected_domain: it}
+  - {id: RT-TK04, group: ticket_request, query: "Could you prepare a payroll support ticket for an incorrect deduction?", expected_intent: ticket_request, expected_domain: hr}
+  - {id: RT-TK05, group: ticket_request, query: "Please log an equipment request so IT can help with the broken docking station.", expected_intent: ticket_request, expected_domain: it}
+  - {id: RT-TK06, group: ticket_request, query: "Create an HR ticket about my leave request being stuck for several days.", expected_intent: ticket_request, expected_domain: hr}
+  - {id: RT-TS01, group: status_check, query: "Could you show me the current status of the support tickets linked to my account?", expected_intent: status_check, expected_domain: none}
+  - {id: RT-TS02, group: status_check, query: "Has anyone from support commented on my existing ticket SD-204?", expected_intent: status_check, expected_domain: none}
+  - {id: RT-TS03, group: status_check, query: "List the requests I already raised and their latest updates.", expected_intent: status_check, expected_domain: none}
+  - {id: RT-TS04, group: status_check, query: "Is ticket SD-318 still waiting for someone to pick it up?", expected_intent: status_check, expected_domain: none}
+  - {id: RT-TS05, group: status_check, query: "Show the latest support-team update for SD-427.", expected_intent: status_check, expected_domain: none}
+  - {id: RT-TS06, group: status_check, query: "Which of my previously created support requests have been closed?", expected_intent: status_check, expected_domain: none}
+  # Multi-turn cases require history; never evaluate their final message in isolation.
+  - id: RT-FU01
+    group: follow_up
+    history: [{role: employee, content: "How do I request earned leave?"}, {role: assistant, content: "I can help with general leave guidance. Which part would you like explained?"}]
+    query: "What approvals are needed for that?"
+    expected_intent: knowledge_base_question
+    expected_domain: hr
+  - id: RT-FU02
+    group: follow_up
+    history: [{role: employee, content: "How do I configure VPN access?"}, {role: assistant, content: "Which part of VPN setup do you need help with?"}]
+    query: "The installation steps for my work laptop."
+    expected_intent: knowledge_base_question
+    expected_domain: it
+  - id: RT-FU03
+    group: follow_up
+    history: [{role: employee, content: "My external keyboard does not respond."}, {role: assistant, content: "Would you like a support ticket for the keyboard issue?"}]
+    query: "Yes, please raise one for that problem."
+    expected_intent: ticket_request
+    expected_domain: it
+  - id: RT-FU04
+    group: follow_up
+    history: [{role: employee, content: "How do I reset my password?"}, {role: assistant, content: "I can explain the account recovery process."}]
+    query: "Different topic: how are travel expenses reimbursed?"
+    expected_intent: knowledge_base_question
+    expected_domain: hr
+  - id: RT-FU05
+    group: follow_up
+    history: [{role: employee, content: "Where can I get my payslip?"}, {role: assistant, content: "I can help you find payroll guidance."}]
+    query: "Now show the status of my existing support request SD-204."
+    expected_intent: status_check
+    expected_domain: none
+  - id: RT-FU06
+    group: follow_up
+    history: [{role: employee, content: "The VPN will not connect."}, {role: assistant, content: "Try the documented troubleshooting steps and tell me whether access is restored."}]
+    query: "I followed the steps and it still fails. I need someone from support."
+    expected_intent: ticket_request
+    expected_domain: it

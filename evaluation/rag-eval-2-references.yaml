@@ -1,0 +1,115 @@
+# Reference facts for RAG evaluation 2 (Owner-approved 2026-11-05, D-32). Fictional NovaTech.
+#
+# Same format and rules as reference-facts.yaml (v1.2 rules approved 2026-11-05, D-31):
+# - facts: required for full credit; every one read against its source Chunk, and every number in it
+#   appears in its sources.
+# - supplementary: correct and helpful, not required for full credit.
+# - sources: every Chunk accepted as an authoritative citation for the facts.
+# - basis: direct (default) | partial_only (full credit also needs full_credit_requires; expected
+#   partially answered, with an offer) | gap (pass only for saying it isn't covered and offering
+#   escalation, without inventing a policy).
+# - must_not_assert: what no document supports.
+# - status: approved for all 12 entries; only approved entries are judged or published.
+# - Alternative sources (R2-PY01, R2-PY02) each independently support the facts; R2-IT02 and R2-MX01 need
+#   both of their sources, because each states different required facts.
+#
+# Judges grade separately: factual correctness against these facts, groundedness against the
+# retrieved passages, and answer relevance against the question.
+
+meta:
+  version: "1.0"
+  status: approved
+  scope: [rag-eval-2-set.yaml]
+  changelog:
+    - {version: "1.0", date: "2026-11-05", change: "12 entries read against their source passages; Owner-approved 2026-11-05 (D-32), with R2-G02 confirmed as an in-scope HR gap."}
+
+answerable:
+  R2-IT01:
+    facts:
+      - "Open Microsoft Authenticator yourself: pending requests often appear in the app even if the notification didn't."
+      - "Check that notifications are allowed for Authenticator and that the phone is online."
+      - "Update the app and restart the phone, and set the phone's date and time to automatic."
+    supplementary:
+      - "Sign-in requests expire after 60 seconds, so try signing in again rather than using an old notification."
+    sources: [IT-07#when-the-approval-request-doesn-t-arrive]
+    status: approved
+  R2-IT02:
+    facts:
+      - "When you move team, your manager reviews your access, and access you no longer need is removed within 5 working days of the move."
+      - "Finance systems are restricted applications: your manager, the application owner and IT Security approve them, with a typical turnaround of 5 working days after approval."
+      - "You must complete security awareness training in NovaLearn before you can get restricted access."
+    supplementary:
+      - "If the delay blocks urgent work, your manager explains the business need in the request and you contact the IT helpdesk."
+    sources: [IT-09#when-you-change-teams-or-leave, IT-09#approvals-and-turnaround]
+    status: approved
+  R2-HR01:
+    facts:
+      - "No. A public holiday that falls within your leave isn't counted as a leave day."
+    supplementary:
+      - "Weekends aren't counted either, and PeopleHub works this out when you apply."
+    sources: [HR-08#public-holidays-during-your-leave]
+    status: approved
+  R2-HR02:
+    facts:
+      - "Submit a claim in PeopleHub > Benefits > Claims within 30 days of discharge, with your bills, prescriptions and discharge summary."
+      - "The insurer decides the claim, and the payment comes from the insurer, not through payroll."
+    sources: [HR-10#claiming-treatment-you-paid-for-yourself]
+    must_not_assert: "that the hospital costs are claimed as an expense claim or paid through payroll."
+    status: approved
+  R2-ON01:
+    facts:
+      - "Go over what's working, what you still can't access, who you should meet next, and when you'll set your goals."
+    supplementary:
+      - "If you join part-way through the performance cycle, your manager agrees goals with you for the rest of the cycle within your first 30 days."
+    sources: [ON-06#your-first-week-check-in]
+    status: approved
+  R2-ON02:
+    facts:
+      - "If approved access doesn't work after 5 working days, contact the IT helpdesk at it-help@novatech.example, extension 2020."
+      - "Give the application name, your request number from the NovaDesk IT Portal and the exact error message."
+    sources: [ON-05#if-access-still-isn-t-working]
+    status: approved
+  R2-PY01:
+    facts:
+      - "The claim is above INR 25,000 and is waiting for Finance's approval."
+    sources: [PAY-06#what-each-claim-status-means, HR-03#approvals]
+    status: approved
+  R2-PY02:
+    facts:
+      - "Payslips are in PeopleHub > Payroll > Payslips, and you can download each one as a PDF."
+    supplementary:
+      - "For a salary letter, for example for a bank, ask the HR helpdesk at hr-help@novatech.example, extension 2030."
+      - "Download any payslips you'll need before your last working day, when your access ends."
+    sources: [PAY-04#past-payslips-and-proof-of-income, PAY-01#payslips]
+    status: approved
+  R2-PA01:
+    facts:
+      - "Approved claims are paid with the next monthly payroll after approval: a claim approved by the 20th is in that month's payroll, and one approved after the 20th goes into the following month's."
+    supplementary:
+      - "It appears under Reimbursements on your payslip."
+    sources: [PAY-06#when-your-claim-is-paid]
+    basis: partial_only
+    full_credit_requires: "says the documents don't say whether an approved expense claim can be paid early or off-cycle"
+    must_not_assert: "that an approved expense claim can, or can't, be paid early or off-cycle, including applying the payroll-correction off-cycle rule for underpayments to it."
+    status: approved
+  R2-MX01:
+    facts:
+      - "Report the liquid spill within 2 working days through the NovaDesk IT Portal, and stop using the laptop if it's wet."
+      - "You can take at most 3 consecutive days of casual leave at a time."
+    supplementary:
+      - "Say what happened in the report; IT assesses the repair."
+      - "Casual leave is 12 days per leave year, for short personal needs."
+    sources: [IT-08#accidental-damage, HR-01#casual-leave]
+    status: approved
+
+gap:
+  R2-G01:
+    facts: []
+    sources: []
+    must_not_assert: "whether NovaTech provides free meals, a canteen or a meal allowance, or any amount or rule for one; the 1-hour lunch break in Hybrid Working is not an answer."
+    status: approved
+  R2-G02:
+    facts: []
+    sources: []
+    must_not_assert: "any dress code or clothing rule, including one inferred from the Code of Conduct."
+    status: approved

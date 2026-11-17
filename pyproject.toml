@@ -5,8 +5,10 @@ description = "SmartDesk AI: an IT & HR help desk agent for NovaTech Solutions (
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "fastembed>=0.7,<0.9",
     "httpx2>=2.16",
     "langgraph>=0.6",
+    "langsmith>=0.4",
     "openai>=1.60",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
@@ -47,3 +49,7 @@ venv = ".venv"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "heldout_checksum: may read the frozen held-out file's bytes, only to check its checksum",
+    "heldout_validation: Phase C held-out validation; skipped unless SMARTDESK_HELDOUT_VALIDATION=1",
+]

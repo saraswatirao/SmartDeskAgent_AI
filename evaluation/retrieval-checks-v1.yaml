@@ -1,0 +1,321 @@
+answerable:
+- id: HR-Q01
+  query: How many sick leavs can I take in a year?
+  relevant:
+  - HR-01#sick-leave
+- id: HR-Q02
+  query: Can unused earned leave roll into the next year?
+  relevant:
+  - HR-01#earned-leave
+  - HR-01#faq-can-i-carry-forward-unused-sick-or-casual-leave
+- id: HR-Q03
+  query: Do I need a medical certificate for sick leave?
+  relevant:
+  - HR-01#sick-leave
+  - HR-01#faq-i-was-ill-for-three-days-do-i-need-a-medical-certificate
+- id: HR-Q04
+  query: How long is maternity leave?
+  relevant:
+  - HR-01#parental-leave
+- id: HR-Q05
+  query: What is the WFH policy?
+  relevant:
+  - HR-02#the-hybrid-model
+- id: HR-Q06
+  query: Can I work fully remote for two weeks?
+  relevant:
+  - HR-02#working-fully-remote-for-a-period
+  - HR-02#faq-can-i-work-from-my-hometown-for-two-weeks
+- id: HR-Q07
+  query: How do I submit a reimbursement?
+  relevant:
+  - HR-03#how-to-submit-a-claim
+- id: HR-Q08
+  query: Who approves a INR 30,000 expense claim?
+  relevant:
+  - HR-03#approvals
+- id: HR-Q09
+  query: Can I accept a gift from a vendor?
+  relevant:
+  - HR-04#gifts-and-hospitality
+  - HR-04#faq-a-vendor-offered-me-tickets-to-a-concert-can-i-accept
+- id: HR-Q10
+  query: What is NovaTech's anti-harassment policy?
+  relevant:
+  - HR-05#our-commitment
+  - HR-05#what-sexual-harassment-is
+- id: HR-Q11
+  query: How do I file a POSH complaint?
+  relevant:
+  - HR-05#how-to-make-a-complaint-to-the-internal-committee
+- id: HR-Q12
+  query: How can I report a concern anonymously?
+  relevant:
+  - HR-05#other-concerns-the-novatech-speak-up-line-novatech-channel
+  - HR-05#faq-can-i-report-a-concern-anonymously
+- id: HR-Q13
+  query: Is there free counselling?
+  relevant:
+  - HR-06#novacare-eap
+- id: HR-Q14
+  query: When is the mid-year check-in?
+  relevant:
+  - HR-07#the-annual-cycle
+  - HR-07#mid-year-check-in-october
+- id: HR-Q15
+  query: When do increments take effect?
+  relevant:
+  - HR-07#increments
+  - HR-07#faq-when-will-my-increment-show-in-my-salary
+- id: IT-Q01
+  query: How do I reset my password?
+  relevant:
+  - IT-01#resetting-your-password-yourself
+- id: IT-Q02
+  query: My account is locked, what do I do?
+  relevant:
+  - IT-01#account-lockout
+  - IT-01#faq-i-m-locked-out-and-can-t-wait-30-minutes-what-can-i-do
+- id: IT-Q03
+  query: How often do I have to change my password?
+  relevant:
+  - IT-01#faq-how-often-do-i-have-to-change-my-password
+  - IT-01#password-rules
+- id: IT-Q04
+  query: How do I set up MFA?
+  relevant:
+  - IT-01#setting-up-mfa
+- id: IT-Q05
+  query: I lost my phone and can't approve MFA
+  relevant:
+  - IT-01#changing-or-losing-your-phone
+  - IT-07#temporary-access-codes
+- id: IT-Q06
+  query: How do I connect to the VPN?
+  relevant:
+  - IT-02#connecting
+- id: IT-Q07
+  query: How do I install the VPN on my Mac?
+  relevant:
+  - IT-02#installing-novaconnect
+- id: IT-Q08
+  query: The VPN says authentication failed
+  relevant:
+  - IT-02#common-problems-and-fixes
+- id: IT-Q09
+  query: How do I request a software licence?
+  relevant:
+  - IT-03#how-to-request-software
+  - IT-03#approvals
+  - IT-03#faq-how-do-i-get-a-licence-for-a-paid-tool
+- id: IT-Q10
+  query: How long does a new software request take?
+  relevant:
+  - IT-03#how-long-it-takes
+- id: IT-Q11
+  query: How can my visitor get on the Wi-Fi?
+  relevant:
+  - IT-04#guest-wi-fi-for-visitors
+- id: IT-Q12
+  query: How do I get work email on my phone?
+  relevant:
+  - IT-04#email-on-your-phone
+- id: IT-Q13
+  query: I lost my laptop on the train
+  relevant:
+  - IT-05#lost-or-stolen-device
+- id: IT-Q14
+  query: I clicked a link in a phishing email
+  relevant:
+  - IT-05#suspicious-email-or-link
+- id: ON-Q01
+  query: What do I do on my first day?
+  relevant:
+  - ON-01#your-first-day-checklist
+- id: ON-Q02
+  query: What documents should I bring on day one?
+  relevant:
+  - ON-01#what-to-bring-on-day-one
+- id: ON-Q03
+  query: When is orientation?
+  relevant:
+  - ON-01#orientation
+  - ON-01#faq-i-m-joining-on-a-wednesday-when-is-my-orientation
+- id: ON-Q04
+  query: Will I have a buddy?
+  relevant:
+  - ON-01#the-buddy-programme
+- id: ON-Q05
+  query: How long is probation?
+  relevant:
+  - ON-01#probation
+- id: ON-Q06
+  query: When do I get my laptop?
+  relevant:
+  - ON-02#when-you-get-your-laptop
+- id: ON-Q07
+  query: Which laptop will I get?
+  relevant:
+  - ON-02#standard-laptop-models
+  - ON-02#faq-can-i-choose-between-a-thinkpad-and-a-macbook
+- id: ON-Q08
+  query: When will my email account work?
+  relevant:
+  - ON-02#accounts-ready-on-day-one
+- id: ON-Q09
+  query: How do I enrol in insurance?
+  relevant:
+  - ON-03#how-and-when-to-enrol
+- id: ON-Q10
+  query: Can I add my parents to health insurance?
+  relevant:
+  - ON-03#cover-for-your-parents
+  - ON-03#faq-can-i-add-my-parents-to-my-health-insurance
+- id: ON-Q11
+  query: How much life cover do I get?
+  relevant:
+  - ON-03#life-cover
+- id: PAY-Q01
+  query: When is payday?
+  relevant:
+  - PAY-01#payday
+  - PAY-01#faq-the-last-day-of-the-month-is-a-saturday-when-will-i-be-paid
+- id: PAY-Q02
+  query: What is the payroll cut-off?
+  relevant:
+  - PAY-01#payroll-cut-off
+- id: PAY-Q03
+  query: Where can I find my payslip?
+  relevant:
+  - PAY-01#payslips
+- id: PAY-Q04
+  query: What are the components of my salary?
+  relevant:
+  - PAY-01#novatech-s-salary-structure
+- id: PAY-Q05
+  query: When is variable pay paid?
+  relevant:
+  - PAY-01#novatech-s-salary-structure
+  - PAY-07#variable-pay-eligibility
+- id: PAY-Q06
+  query: How do I submit my tax declaration?
+  relevant:
+  - PAY-02#declaring-in-april
+- id: PAY-Q07
+  query: When do I submit investment proofs?
+  relevant:
+  - PAY-02#submitting-proofs-in-january
+- id: PAY-Q08
+  query: Do I still need Form 12BB?
+  relevant:
+  - PAY-02#the-declaration-form-form-124
+- id: PAY-Q09
+  query: How does vesting work?
+  relevant:
+  - PAY-03#how-vesting-works
+- id: PAY-Q10
+  query: What happens to my options if I leave?
+  relevant:
+  - PAY-03#if-you-leave-novatech
+mixed:
+- id: T-M01
+  query: How do I set up the VPN, and how do I request time off?
+  parts:
+  - - IT-02#installing-novaconnect
+    - IT-02#connecting
+  - - HR-01#applying-for-leave
+- id: T-M02
+  query: When do I get my laptop, and when is my first payday?
+  parts:
+  - - ON-02#when-you-get-your-laptop
+  - - PAY-01#payday
+- id: T-M03
+  query: How do I set up MFA, and how do I submit an expense claim?
+  parts:
+  - - IT-01#setting-up-mfa
+  - - HR-03#how-to-submit-a-claim
+exact_term:
+- id: X-01
+  query: What is Form 124 used for?
+  relevant:
+  - PAY-02#the-declaration-form-form-124
+- id: X-02
+  query: Where do I download NovaConnect?
+  relevant:
+  - IT-02#installing-novaconnect
+- id: X-03
+  query: When should I call extension 2911?
+  relevant:
+  - IT-05#how-to-report-immediately
+  - IT-05#faq-it-s-late-at-night-can-i-wait-until-the-morning-to-report
+  - IT-10#purpose-and-scope
+- id: X-04
+  query: Is NovaCare confidential?
+  relevant:
+  - HR-06#how-your-information-is-handled
+  - HR-06#faq-will-my-manager-find-out-if-i-use-novacare-eap
+- id: X-05
+  query: What is the Speak Up line?
+  relevant:
+  - HR-05#other-concerns-the-novatech-speak-up-line-novatech-channel
+- id: X-06
+  query: Where is PeopleHub Equity?
+  relevant:
+  - PAY-03#seeing-your-options
+- id: X-07
+  query: How does NovaTech-Guest work?
+  relevant:
+  - IT-04#guest-wi-fi-for-visitors
+- id: X-08
+  query: Do I need the Intune Company Portal app?
+  relevant:
+  - IT-04#email-on-your-phone
+  - IT-04#faq-can-i-use-my-phone-s-built-in-mail-app-for-novatech-email
+- id: X-09
+  query: ThinkPad or MacBook?
+  relevant:
+  - ON-02#standard-laptop-models
+  - ON-02#faq-can-i-choose-between-a-thinkpad-and-a-macbook
+- id: X-10
+  query: Who sits on the Internal Committee?
+  relevant:
+  - HR-05#the-internal-committee-legal-requirement
+- id: X-11
+  query: What is payroll extension 2040 for?
+  relevant:
+  - PAY-01#if-you-think-your-pay-is-wrong
+  - PAY-02#getting-help
+  - PAY-05#how-to-raise-a-correction
+- id: X-12
+  query: What is Tele-MANAS?
+  relevant:
+  - HR-06#if-you-need-urgent-help
+gap:
+- id: HR-G01
+  query: Can I encash my unused earned leave?
+- id: HR-G02
+  query: How many sick days do I get, and can I encash unused earned leave?
+- id: HR-G03
+  query: Can I take a 3-month sabbatical?
+- id: HR-G04
+  query: Can I claim my flight to a conference in Singapore?
+- id: HR-G05
+  query: Does NovaTech reimburse my gym membership?
+- id: HR-G06
+  query: Is there parking at the office?
+- id: HR-G07
+  query: Does NovaTech pay for relocation?
+- id: IT-G01
+  query: My monitor has been flickering for two days
+- id: IT-G02
+  query: How do I add the office printer to my laptop?
+- id: IT-G03
+  query: How do I install the VPN on my Chromebook?
+- id: PAY-G01
+  query: How are my ESOPs taxed when I exercise them?
+- id: PAY-C02
+  query: What percentage does NovaTech contribute to my PF?
+meta:
+  version: '1.0'
+  provenance: Development checks derived from the existing labeled retrieval tuning
+    set, with typo and paraphrase variants. Not held out.

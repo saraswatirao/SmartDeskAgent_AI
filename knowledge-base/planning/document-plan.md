@@ -1,9 +1,9 @@
 # Knowledge Base document plan
 
 - **Document ID:** PLAN-DOCS
-- **Version:** 0.1
-- **Review status:** approved 2026-11-01
-- **Based on:** Company Fact Sheet v0.2 (approved), verified external facts v0.2 (approved)
+- **Version:** 0.2
+- **Review status:** v0.1 approved 2026-11-01; the expansion below awaits Owner review
+- **Based on:** Company Fact Sheet v0.3 (additions await review), verified external facts v0.2 (approved)
 - **Related:** `coverage-matrix.md`, `gap-register.md`; tickets 10–13 (drafting batches)
 
 18 documents across the four IK domains, within the 14–18 planning target (D-25). Each document is substantive and covers one coherent policy area. Sections become retrievable Chunks (D-21), so the plan doesn't split documents to raise counts.
@@ -38,6 +38,33 @@ Estimated Chunks = content sections + FAQ entries (each FAQ question and answer 
 The estimate is above the 60–100 planning range because the FAQ sections are deliberately substantive. **Owner decision (2026-11-01):** keep the 18-document plan; FAQs are not cut just to meet the estimate. Duplication is removed during drafting (an FAQ that only restates a section is dropped or rewritten to add a genuinely different angle), and the actual Chunk count is validated at ingestion (ticket 14). The internal floor of 50 meaningful, non-redundant Chunks (C-01) is comfortably met.
 
 **By domain:** IT Support 5 docs (≈ 37 Chunks), HR Policies 7 (≈ 61), Onboarding 3 (≈ 25), Payroll & Compensation 3 (≈ 28).
+
+## Expansion (2026-11-04)
+
+16 further documents, requested by the Owner to widen coverage beyond the original 14–18 planning target. They add procedures, exceptions, eligibility and escalation paths, and link to the original documents rather than repeating them. Their new values are in the fact sheet's `kb_expansion` section.
+
+| ID | Title | Domain | Category | Coverage gap it addresses |
+|---|---|---|---|---|
+| IT-06 | VPN Troubleshooting | IT Support | IT | Dropped sessions, slow connections, client errors, public networks, what to send the helpdesk |
+| IT-07 | MFA Troubleshooting and Recovery | IT Support | IT | Missing requests, offline codes, SMS fallback, temporary access codes, second device |
+| IT-08 | Laptop Support and Repairs | IT Support | IT | Laptop won't start or runs slowly, updates, repairs, loan laptops, damage |
+| IT-09 | Application Access Requests | IT Support | IT | Access to internal applications, least privilege, admin rights, access reviews |
+| IT-10 | After You Report a Security Incident | IT Support | IT | What happens next, compromised accounts, malware, misdirected information |
+| HR-08 | Leave Exceptions and Special Situations | HR Policies | HR | Mid-year joiners, unplanned absence, illness during leave, changes, notice period |
+| HR-09 | Remote Work Requests and Allowance Claims | HR Policies | HR | How to request exceptions, health and caring adjustments, claiming the allowances |
+| HR-10 | Benefits Changes and Insurance Claims | HR Policies | HR | Life events, cashless treatment, claims, cover on exit, nominees |
+| HR-11 | Raising a Workplace Grievance | HR Policies | HR | Step-by-step grievance process, timelines, appeal, choosing the right route |
+| ON-04 | First Sign-In and New-Hire Setup | Onboarding | IT | First sign-in, setup order, a late laptop, first-day problems |
+| ON-05 | Access for New Joiners | Onboarding | IT | Day-one access, team access, what to do when access is missing |
+| ON-06 | Your First Week | Onboarding | HR | Five-day task list and plan, first-week check-in, who to ask |
+| PAY-04 | Understanding Your Payslip | Payroll & Compensation | HR | Payslip lines, why take-home pay changes, first and last months |
+| PAY-05 | Payroll Corrections | Payroll & Compensation | HR | Underpayments, overpayments, off-cycle payments, timelines |
+| PAY-06 | Reimbursement Payments and Claim Problems | Payroll & Compensation | HR | Claim statuses, payment timing, stuck, returned or rejected claims |
+| PAY-07 | Compensation Questions | Payroll & Compensation | HR | CTC vs take-home, variable pay eligibility, increments, promotions |
+
+**New totals:** 34 documents: IT Support 10, HR Policies 11, Onboarding 6, Payroll & Compensation 7. Validated at ingestion: 318 Chunks (IT Support 88, HR Policies 116, Onboarding 51, Payroll & Compensation 63).
+
+**Gaps:** none of these documents answers a Gap Register entry. Where a near-miss applies, the Purpose and scope states it neutrally, for example "It does not cover external monitors or displays, printers, or other peripherals."
 
 ## Document template
 

@@ -1,0 +1,51 @@
+# KB expansion set: labels for the 16 documents added on 2026-11-04.
+#
+# Synthetic questions about fictional NovaTech, written from the new documents before any retrieval
+# run on them. A development set, separate from the tuning set (retrieval-set.yaml) and the frozen
+# held-out set. "relevant" holds the Chunks that answer each question (ADR-0007 IDs). Gaps have no
+# relevant Chunks: they must not be answered, even though a near-miss document exists.
+
+answerable:
+  - {id: K-IT01, query: "Why does my VPN keep disconnecting?", relevant: [IT-06#why-novaconnect-disconnects]}
+  - {id: K-IT02, query: "NovaConnect says client out of date", relevant: [IT-06#novaconnect-error-messages]}
+  - {id: K-IT03, query: "How do I sign in with MFA when my phone has no data connection?", relevant: [IT-07#signing-in-without-a-data-connection]}
+  - {id: K-IT04, query: "How long is a temporary access code valid?", relevant: [IT-07#temporary-access-codes]}
+  - {id: K-IT05, query: "My laptop won't start, what should I do?", relevant: [IT-08#when-your-laptop-won-t-start]}
+  - {id: K-IT06, query: "Will I get a loan laptop while mine is being repaired?", relevant: [IT-08#getting-a-repair]}
+  - {id: K-IT07, query: "How do I get access to an internal application?", relevant: [IT-09#how-to-request-access]}
+  - {id: K-IT08, query: "Can I get local administrator rights on my laptop?", relevant: [IT-09#local-administrator-rights]}
+  - {id: K-IT09, query: "What happens after I report a security incident?", relevant: [IT-10#what-the-security-team-does]}
+  - {id: K-IT10, query: "I sent a confidential file to the wrong person", relevant: [IT-10#if-you-sent-information-to-the-wrong-person]}
+  - {id: K-HR01, query: "I fell ill during my earned leave. Can I change it to sick leave?", relevant: [HR-08#falling-ill-during-earned-leave]}
+  - {id: K-HR02, query: "I joined in September. How much casual leave do I get?", relevant: [HR-08#joining-part-way-through-the-leave-year, HR-08#faq-i-started-in-september-why-is-my-casual-leave-balance-lower-than-12-days]}
+  - {id: K-HR03, query: "Can I take earned leave during my notice period?", relevant: [HR-08#leave-during-your-notice-period]}
+  - {id: K-HR04, query: "How do I request a fully remote period?", relevant: [HR-09#requesting-a-fully-remote-period]}
+  - {id: K-HR05, query: "What can I buy with the home-office allowance?", relevant: [HR-09#claiming-the-home-office-allowance]}
+  - {id: K-HR06, query: "How do I add my newborn to my health insurance?", relevant: [HR-10#changing-your-cover-after-a-life-event]}
+  - {id: K-HR07, query: "How does cashless treatment work?", relevant: [HR-10#using-cashless-treatment]}
+  - {id: K-HR08, query: "How do I raise a formal grievance?", relevant: [HR-11#step-2-raise-a-formal-grievance]}
+  - {id: K-HR09, query: "Can I appeal a grievance outcome?", relevant: [HR-11#if-you-disagree-with-the-outcome]}
+  - {id: K-ON01, query: "My setup link expired, what do I do?", relevant: [ON-04#common-first-day-problems]}
+  - {id: K-ON02, query: "What order should I set up my new laptop in?", relevant: [ON-04#setting-up-on-your-first-day-in-order]}
+  - {id: K-ON03, query: "What access do new joiners get on day one?", relevant: [ON-05#what-you-have-from-day-one]}
+  - {id: K-ON04, query: "My team's tools aren't accessible yet. Who sets that up?", relevant: [ON-05#team-specific-access]}
+  - {id: K-ON05, query: "What should I finish in my first week?", relevant: [ON-06#what-to-finish-in-your-first-five-working-days]}
+  - {id: K-PY01, query: "Why did my take-home pay change this month?", relevant: [PAY-04#why-your-take-home-pay-changed]}
+  - {id: K-PY02, query: "What is the parental cover line on my payslip?", relevant: [PAY-04#deductions]}
+  - {id: K-PY03, query: "I was underpaid. How is it corrected?", relevant: [PAY-05#if-you-were-underpaid]}
+  - {id: K-PY04, query: "I was overpaid last month. What happens?", relevant: [PAY-05#if-you-were-overpaid]}
+  - {id: K-PY05, query: "My expense claim was returned. What do I do?", relevant: [PAY-06#if-a-claim-is-returned]}
+  - {id: K-PY06, query: "My claim has been waiting for my manager for a week", relevant: [PAY-06#if-a-claim-is-stuck]}
+  - {id: K-PY07, query: "Am I eligible for variable pay if I joined part-way through the year?", relevant: [PAY-07#variable-pay-eligibility]}
+  - {id: K-PY08, query: "When do I get my increment letter?", relevant: [PAY-07#annual-increments]}
+
+gap:
+  - {id: K-G01, query: "My external monitor won't turn on"}
+  - {id: K-G02, query: "Can I take unpaid leave after my balance runs out?"}
+  - {id: K-G03, query: "Is gym membership covered by my benefits?"}
+  - {id: K-G04, query: "How do I change the bank account my salary goes to?"}
+  - {id: K-G05, query: "Is there a bonus for referring a friend?"}
+  - {id: K-G06, query: "Can I use the VPN on a Chromebook?"}
+  - {id: K-G07, query: "Can I work from another country for a month?"}
+  - {id: K-G08, query: "How do I apply for a corporate card?"}
+  - {id: K-G09, query: "When will I get my final settlement after I leave?"}

@@ -29,6 +29,36 @@ Use layered checks:
 - **Clarifications carry no Answer Coverage** (`None`) and their own outcome, so they never trigger an Escalation Offer.
 - **Display rules** (`answering/presentation.py`): uncovered parts named only by quoting the Employee's own words; passage-label artifacts removed unless they appear verbatim in the retrieved passages; label clean-up runs before validation, so an answer that is only an artifact becomes unanswered.
 
+## Amendment (2026-11-04, ticket 32 analysis; owner-approved)
+
+Evaluation showed that specific questions the Knowledge Base doesn't cover often got a clarifying question: no honest "I don't have that" and no Escalation offer. A question such as "Can I take a 3-month sabbatical?" has a clear subject, so there is nothing to clarify. This supersedes the 2026-11-01 rule on a failed overview retry.
+
+- **Genuinely ambiguous requests keep clarification.** A message that doesn't identify its subject still gets one Clarifying Question: from the classifier ("unclear"), or built from passage metadata when the options span at least two documents. Clarifications still carry no Answer Coverage and never trigger an offer.
+- **Specific unsupported questions are unanswered, with an Escalation offer.** The answer prompt says a message naming a specific subject isn't ambiguous: if the passages don't cover it, mark it unanswered.
+- **The overview retry's result is respected.** Options within one document, or fewer than two options, still get one bounded overview retry:
+
+  | Retry result | What the Employee gets |
+  |---|---|
+  | A cited answer | The overview |
+  | All parts unanswered | Fixed "no information" wording and an offer (`model_unanswered`) |
+  | Invalid output | Fixed "couldn't find a reliable answer" wording and an offer (`invalid_citation`) |
+
+- **"Answered" needs the specific detail.** If a part asks for a specific detail (a percentage, date, rule), the passages must state it. Related facts alone are at most partially answered.
+- **Unchanged:** grounding, Citation validation, code-computed coverage, the retrieval gate, Sensitive Disclosure and Safety Emergency handling, and the Ticket confirmation gate. The new paths only return fixed wording; no model text reaches the Employee without a Citation.
+- **Trade-off accepted:** a vague keyword message whose overview finds nothing now gets "no information" and an offer, not a list of sections.
+- **Diagnostics:** each answer logs a fixed `answer_path` label, never message or answer text.
+
+## Amendment (2026-11-05, HR-G02 grounding fix; Owner-approved, D-29)
+
+HR-G02 ("How many sick days do I get, and can I encash unused earned leave?") was answered with "Unused earned leave can be carried forward, but not encashed." No document says that: the Leave Policy only says it doesn't cover encashment. Every Citation was valid, so validation passed. A valid reference doesn't show that the passage supports the claim, and the gap between "not specified" and "not allowed" is where this failed.
+
+- **Prompt rule, in every answer prompt:** silence is not a no. If the passages don't say whether something is allowed, covered, available or possible, the model mustn't say or imply that it isn't. The part is unanswered, or partially answered with only the related facts. A restriction is stated only when a passage states it, and that passage is cited. A scope note ("does not cover X") means the document is silent, not that the answer is no.
+- **Deterministic safety net** (`answering/negative_claims.py`, after Citation validation and before coverage):
+  - Each negative clause ("not", "can't", "never", "prohibited", …) in a part's answer must be supported by that part's own cited passages: a sentence that states a limit and shares the claim's key words and subject. Scope notes never count.
+  - Conditionals ("if you can't…"), limits ("no later than") and honest statements of silence ("the passages don't mention…") aren't claims. A bare "No" needs support for the question or for another kept sentence.
+  - An unsupported sentence is removed. A part that loses a sentence becomes partially answered; with nothing left it is unanswered. Code then names the uncovered part in the Employee's own words, adds the fixed sentence "Where the knowledge base doesn't say, please don't take that as a no: the support team can confirm.", and the usual Escalation Offer follows. The fixed label `negative_claim_removed` is logged.
+- **Limits, stated plainly:** this is word matching, not proof of grounding. It doesn't see limits stated without a negation ("only managers can…"). It can miss a false claim that reuses a passage's vocabulary, and it can remove a correct claim worded very differently from its passage. Removing is the safe direction. Every sentence in the Knowledge Base must pass against its own passage, and that is tested. The groundedness judge remains the measure of citation support.
+
 ## Consequences
 
 - The model can never upgrade a question to "answered" on its own: coverage is computed, and citations are checked against what was retrieved.

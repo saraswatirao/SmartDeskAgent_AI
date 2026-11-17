@@ -178,6 +178,7 @@ class TurnContext:
     ticket_result: "TicketResult | None" = None  # the latest confirmed draft's outcome
     status_view: "StatusView | None" = None  # the Ticket list or details last shown
     notes: tuple[str, ...] = ()  # a specialist agent's notes for a Ticket started this turn
+    authenticated_email: str | None = None
 
     @property
     def message(self) -> str:

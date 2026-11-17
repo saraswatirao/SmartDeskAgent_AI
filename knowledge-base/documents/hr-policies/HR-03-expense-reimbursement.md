@@ -3,11 +3,11 @@ document_id: HR-03
 title: Expense Reimbursement
 domain: HR Policies
 category: HR
-version: "1.0"
+version: "1.1"
 effective_date: "2026-04-01"
 owner: NovaTech Finance & People Operations (fictional)
 review_status: approved
-source: "Synthetic; based on Company Fact Sheet v0.2"
+source: "Synthetic; based on Company Fact Sheet v0.3"
 external_facts: []
 ---
 
@@ -34,14 +34,14 @@ An **itemised receipt or invoice** is required for **every claim above INR 500**
 
 ## Approvals
 
-- Every claim is approved by **your manager**.
+- Every claim is approved by **your manager**, or by the delegate they've set in PeopleHub if they're away for more than 2 working days.
 - Claims **above INR 25,000** also need approval from **Finance**.
 
 You can follow your claim's status in PeopleHub.
 
 ## When you're paid
 
-Approved claims are paid with the **next monthly payroll after approval**. They appear on your payslip for that month.
+Approved claims are paid with the **next monthly payroll after approval**. A claim approved by the 20th is included in that month's payroll, and one approved after the 20th goes into the following month's. They appear on your payslip for that month.
 
 ## FAQ
 

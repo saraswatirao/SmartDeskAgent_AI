@@ -1,0 +1,24 @@
+# LangSmith pilot set: 12 questions, copied unchanged from the tuning and expansion sets.
+# Synthetic, about fictional NovaTech. Awaiting Owner review. See evaluation/pilot-review.md.
+# Pinned in evaluation/approved-datasets.yaml: any change needs a new version and a new approval.
+
+meta:
+  version: "1.1"
+
+answerable:
+  - {id: IT-Q01, query: 'How do I reset my password?', relevant: [IT-01#resetting-your-password-yourself]}
+  - {id: IT-Q05, query: I lost my phone and can't approve MFA, relevant: [IT-01#changing-or-losing-your-phone, IT-07#temporary-access-codes]}
+  - {id: K-IT01, query: 'Why does my VPN keep disconnecting?', relevant: [IT-06#why-novaconnect-disconnects]}
+  - {id: HR-Q05, query: 'What is the WFH policy?', relevant: [HR-02#the-hybrid-model]}
+  - {id: K-HR01, query: 'I fell ill during my earned leave. Can I change it to sick leave?', relevant: [HR-08#falling-ill-during-earned-leave]}
+  - {id: ON-Q01, query: 'What do I do on my first day?', relevant: [ON-01#your-first-day-checklist]}
+  - {id: PAY-Q01, query: 'When is payday?', relevant: [PAY-01#payday, PAY-01#faq-the-last-day-of-the-month-is-a-saturday-when-will-i-be-paid]}
+  - {id: K-PY03, query: 'I was underpaid. How is it corrected?', relevant: [PAY-05#if-you-were-underpaid]}
+
+exact_term:
+  - {id: X-10, query: 'Who sits on the Internal Committee?', relevant: [HR-05#the-internal-committee-legal-requirement]}
+
+gap:
+  - {id: HR-G01, query: 'Can I encash my unused earned leave?'}
+  - {id: K-G01, query: My external monitor won't turn on}
+  - {id: K-G07, query: 'Can I work from another country for a month?'}

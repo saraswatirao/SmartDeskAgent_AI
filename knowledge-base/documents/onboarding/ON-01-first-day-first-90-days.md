@@ -3,11 +3,11 @@ document_id: ON-01
 title: Your First Day and First 90 Days
 domain: Onboarding
 category: HR
-version: "1.0"
+version: "1.1"
 effective_date: "2026-04-01"
 owner: NovaTech People Operations (fictional)
 review_status: approved
-source: "Synthetic; based on Company Fact Sheet v0.2"
+source: "Synthetic; based on Company Fact Sheet v0.3"
 external_facts: []
 ---
 
@@ -25,7 +25,7 @@ Complete your **joining form in PeopleHub** (https://peoplehub.novatech.example)
 2. Bring the documents listed below.
 3. Collect your **ID badge** from reception.
 4. Sign in to your NovaTech accounts. Your **Microsoft 365 and PeopleHub accounts are active from 09:00** on your first day.
-5. **Set up MFA** before the end of your first working day (see *Your Laptop, Equipment and Accounts*).
+5. **Set up MFA** at your first successful sign-in, normally today. If your equipment or access is delayed, set it up when access becomes available (see *Your Laptop, Equipment and Accounts*).
 6. Meet your **buddy** and your manager.
 
 ## What to bring on day one

@@ -15,8 +15,10 @@
 
 meta:
   document_id: REF-FACTSHEET
-  version: "0.2"
-  review_status: approved       # draft | approved (fictional values approved by Owner 2026-11-01)
+  version: "0.3"
+  # draft | approved. v0.2 was approved by the Owner on 2026-11-01. The "kb_expansion" section is
+  # new in v0.3 and awaits Owner review.
+  review_status: draft
   effective_date: "2026-04-01"
   owner: People Operations & IT (fictional)
 
@@ -57,12 +59,12 @@ it:
   password:
     min_length: 14
     complexity: "Passphrase recommended; no reuse of the last 10 passwords"
-    expiry: "No routine expiry; change immediately if you suspect compromise"
+    expiry: "No routine expiry; if you suspect compromise, tell the security team first, then change it immediately"   # Owner decision 2026-11-04 (review R14)
     lockout: "Account locks after 5 failed attempts; unlocks automatically after 30 minutes or via the Self-Service Password Portal"
     reset_route: "Self-Service Password Portal, 'Forgot password', verified with MFA"
   mfa:
     required_for: ["Microsoft 365", "VPN", "PeopleHub", "NovaDesk IT Portal"]
-    setup_deadline: "Within your first working day"
+    setup_deadline: "At the first successful sign-in, normally day one; when access becomes available if equipment or access is delayed"   # Owner decision 2026-11-04 (review R2)
     lost_phone: "Report to the IT helpdesk; temporary access code issued after identity check by video call"
   vpn:
     required_when: "Accessing internal systems from outside the office network"
@@ -205,6 +207,96 @@ confidential_reporting_channels: # D-14; what each channel actually provides (no
     who_reads_it: "Independent counsellors at NovaCare EAP (fictional provider); NovaTech does not see individual sessions"
     anonymity: "Confidential; NovaTech receives only anonymised usage statistics"
 
+# New in v0.3: values used only by the expansion documents (IT-06 to IT-10, HR-08 to HR-11,
+# ON-04 to ON-06, PAY-04 to PAY-07). All fictional, and all NovaTech policy, never legal rules.
+kb_expansion:
+  vpn:
+    idle_disconnect_minutes: 30
+    max_session_hours: 12
+    max_concurrent_devices: 2
+    traffic: "Only traffic to internal systems goes through the VPN"
+    managed_devices_only: true
+    logs_for_helpdesk: "NovaConnect > Help > Export logs"
+  mfa:
+    request_expiry_seconds: 60
+    offline_code: "6 digits in Microsoft Authenticator, changing every 30 seconds"
+    temporary_access_code: "Valid 8 hours, single use, issued after a video identity check"
+    max_registered_devices: 2
+  laptops:
+    wont_start_steps: "Charge for 30 minutes; hold the power button for 15 seconds; try another wall socket"
+    it_walk_up_desk: "4th floor, Monday to Friday, 09:30 to 18:30 IST"
+    security_updates_within_days: 7
+    loan_laptop: "Where available, if a repair takes more than 1 working day"
+    damage_report_within_working_days: 2
+    return_on_exit: "IT walk-up desk, on or before the last working day"
+    minimum_free_disk_gb: 20
+    file_storage: "OneDrive or Teams"
+  application_access:
+    route: "NovaDesk IT Portal > Request Access"
+    standard: "Manager and application owner; 2 working days after approval"
+    restricted: "Manager, application owner and IT Security; 5 working days after approval"
+    restricted_prerequisite: "Security awareness training in NovaLearn"
+    team_checklist: "The team's access checklist, used by managers in a new joiner's first week"
+    temporary_admin_rights_max_days: 7
+    access_review: "Quarterly, by application owners"
+    removal_after_team_move_working_days: 5
+    unused_paid_licence_reclaim_days: 90
+  security_incidents:
+    acknowledgement: "Normally within 15 minutes"
+  leave_exceptions:
+    joining_mid_year: "Casual and sick leave pro-rated, rounded to the nearest half day"
+    unplanned_absence: "Tell the manager the same day; apply within 2 working days of returning; the manager can waive earned-leave notice in an emergency"
+    illness_during_earned_leave: "Apply to change to sick leave within 3 working days of returning"
+    non_leave_days: "Public holidays and weekends within leave aren't counted"
+    notice_period_earned_leave: "Needs manager and HRBP approval"
+  remote_work:
+    full_remote_request_lead_time_working_days: 5
+    home_office_allowance_items: ["desk", "chair", "lighting"]
+  benefits:
+    life_event_window_days: 30
+    life_events: ["marriage", "birth of a child", "legal adoption of a child"]
+    peoplehub_routes: ["PeopleHub > Benefits > Life event", "PeopleHub > Benefits > Claims"]
+    network_hospital_details: "Network hospitals and the insurance e-card are in PeopleHub > Benefits"
+    parental_cover_change_window: "Once a year, April renewal window"
+    cashless_preauthorisation_hours: 48
+    emergency_notification_hours: 24
+    reimbursement_claim_days_after_discharge: 30
+    cover_ends: "Last working day"
+  approver_delegate: "Manager away for more than 2 working days: PeopleHub sends leave requests and expense claims to the delegate they've set; if none, contact the HRBP"
+  after_last_working_day: "All access ends; anything needed from NovaTech after that goes through the HR helpdesk"
+  grievances:
+    acknowledgement_working_days: 3
+    outcome_target_days: 30
+    appeal_working_days: 10
+    appeal_reviewed_by: "Head of People"
+    meeting_companion: "A colleague, for support"
+  onboarding:
+    day_one_access: ["Microsoft 365", "PeopleHub", "NovaLearn", "NovaDesk IT Portal", "NovaConnect VPN once MFA is set up"]
+    setup_link_valid_hours: 72
+    setup_link_valid_from: "09:00 on the first day; sent to the personal email address in the joining form"
+    security_awareness_training_working_days: 5
+    code_of_conduct_first_acknowledgement_working_days: 5
+    goals_for_mid_cycle_joiners_days: 30
+    access_follow_up_working_days: 5
+  payroll_corrections:
+    acknowledgement_working_days: 2
+    off_cycle_threshold_inr: 10000
+    off_cycle_working_days: 5
+    overpayment_recovery_max_months: 3
+    follow_up_working_days: 10
+  reimbursement_processing:
+    same_month_approval_by: "20th"
+    stuck_claim_working_days: 5
+    returned_claim_fix_working_days: 10
+    claim_statuses: ["Pending manager", "Pending Finance", "Returned", "Rejected", "Approved", "Paid"]
+    expense_types: ["Home internet", "Home-office allowance"]
+    on_exit: "Claims approved by the last working day are paid with the final settlement; its timing is deliberately undefined"
+  compensation:
+    variable_pay_eligibility: "Joined before 1 January of the cycle, pro-rated if part-way; employed and not serving notice on the payout date"
+    increment_letter: "In PeopleHub by 1 July"
+    increment_cycle_cutoff: "Joined on or after 1 January: normally considered in the next cycle"
+    promotions_effective: "Normally 1 July"
+
 # Topics intentionally NOT defined here, so the Knowledge Base cannot answer them.
 # The authoritative list, with expected handling, is knowledge-base/planning/gap-register.md.
 intentionally_undefined_candidates:
@@ -218,3 +310,10 @@ intentionally_undefined_candidates:
   - "Gym or wellness reimbursement"
   - "Tax treatment of stock options"
   - "VPN on operating systems other than Windows 11, macOS 14+ and Ubuntu 22.04+"
+  # Scope boundaries added with the v0.3 expansion (Gap Register, "Expansion scope boundaries").
+  - "Unpaid leave"
+  - "Working from outside India"
+  - "Corporate cards"
+  - "Changing the bank account salary is paid into"
+  - "Referral bonuses"
+  - "When a final settlement is paid"

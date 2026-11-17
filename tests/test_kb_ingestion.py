@@ -146,7 +146,7 @@ def test_the_real_knowledge_base_passes_validation_with_enough_chunks() -> None:
     documents = load_documents(REAL_KB)
     chunks = [c for d in documents for c in chunk_document(d, ChunkingConfig())]
 
-    assert len(documents) == 18
+    assert len(documents) == 34
     assert {d.metadata.domain for d in documents} == {
         "IT Support",
         "HR Policies",

@@ -82,6 +82,14 @@ def _time(value: datetime) -> str:
     return f"{value.astimezone():%H:%M}"
 
 
+def _timestamp(value: datetime) -> str:
+    local = value.astimezone()
+    zone = local.tzname() or ""
+    if " " in zone:
+        zone = "".join(word[0] for word in zone.split()).upper()
+    return f"{_date(local)}, {local:%I:%M %p} {zone}".strip()
+
+
 def brand() -> str:
     return (
         '<div class="sd-brand"><div class="sd-brand-mark">'
@@ -106,7 +114,7 @@ def privacy_note() -> str:
 
 def email_block(email: str | None) -> str:
     value = escape(email) if email else "Not given yet"
-    return f'<h2 class="sd-label">Your email</h2><p class="sd-email">{value}</p>'
+    return f'<h2 class="sd-label">Your email</h2><p class="sd-email" title="{value}">{value}</p>'
 
 
 _BADGES = {  # mode: (class, short label, full wording)
@@ -117,9 +125,9 @@ _BADGES = {  # mode: (class, short label, full wording)
 
 
 def header(mode: str, *, compact: bool = False) -> str:
-    """The top bar with the always-visible ticketing badge (never silently mock). The welcome
-    shows the full wording; the other screens the short label, with the full wording as its
-    tooltip and accessible name (design)."""
+    """The top bar, with a ticketing badge for mock or unconfigured modes."""
+    if mode == "jira":
+        return '<header class="sd-header"><span class="sd-header-title">Help desk</span></header>'
     css, short, full = _BADGES.get(mode, _BADGES["none"])
     label = short if compact else full
     return (
@@ -145,10 +153,14 @@ def category_heading(category: CategoryCard) -> str:
     )
 
 
-def nav_current(label: str) -> str:
+def discover_page() -> str:
+    return '<div class="sd-hero"><h1>Discover SmartDesk</h1><p>Content coming soon.</p></div>'
+
+
+def nav_current(label: str, *, icon_name: str = "chat") -> str:
     return (
         '<nav aria-label="Main"><div class="sd-nav-current" aria-current="page">'
-        f"{icon('chat')}{escape(label)}</div></nav>"
+        f"{icon(icon_name)}{escape(label)}</div></nav>"
     )
 
 
@@ -290,20 +302,28 @@ def ticket_details(
     explanation: str,
     updates: tuple[EmployeeUpdate, ...] | None,
     link_label: str = "",
+    *,
+    email: str = "",
 ) -> str:
     if updates is None:
         timeline = (
             "<p class=\"sd-muted\">The Support Team's updates couldn't be loaded right now.</p>"
         )
     elif not updates:
-        timeline = '<p class="sd-muted">No updates from the Support Team yet.</p>'
+        timeline = (
+            '<h4 class="sd-label">Latest update from the Support Team</h4>'
+            '<div class="sd-update-empty">'
+            + icon("info")
+            + "<p>No updates from the Support Team yet.</p></div>"
+        )
     else:
-        items = "".join(
-            f'<li><span class="sd-muted">{_date(u.created)}</span><p>{escape(u.text)}</p></li>'
-            for u in updates
+        latest = max(updates, key=lambda update: update.created)
+        items = (
+            f'<li><span class="sd-muted">{escape(_timestamp(latest.created))}</span>'
+            f"<p>{escape(latest.text)}</p></li>"
         )
         timeline = (
-            '<h4 class="sd-label">Updates from the Support Team</h4>'
+            '<h4 class="sd-label">Latest update from the Support Team</h4>'
             f'<ul class="sd-timeline">{items}</ul>'
         )
     link = ""
@@ -317,6 +337,18 @@ def ticket_details(
         f'<h3 class="sd-details-title">{escape(details.title)}</h3></div>'
         f'<div class="sd-status-box">{pill(details.status, details.status_category)}'
         f"<span>{escape(explanation)}</span></div>"
+        '<div class="sd-field"><span>Email</span>'
+        f"<p>{escape(email or 'Not available')}</p></div>"
+        '<div class="sd-ticket-meta">'
+        '<div class="sd-field"><span>Category</span>'
+        f"<p>{escape(details.category or 'Not available')}</p></div>"
+        '<div class="sd-field"><span>Priority</span>'
+        f"<p>{escape(details.priority or 'Not available')}</p></div>"
+        '<div class="sd-field"><span>Created on</span>'
+        f"<p>{escape(_timestamp(details.created))}</p></div>"
+        '<div class="sd-field"><span>Updated on</span>'
+        f"<p>{escape(_timestamp(details.updated))}</p></div>"
+        "</div>"
         f'<div class="sd-updates">{timeline}</div>{link}'
     )
 

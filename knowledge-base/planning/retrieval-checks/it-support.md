@@ -9,8 +9,8 @@
 |---|---|---|---|
 | IT-Q01 | How do I reset my password? *(IK example)* | IT-01 › Resetting your password yourself | Self-Service Password Portal (passwords.novatech.example) → Forgot password → approve MFA → new password |
 | IT-Q02 | My account is locked, what do I do? | IT-01 › Account lockout | Locks after 5 failed attempts; unlocks after 30 min, or immediately via password reset |
-| IT-Q03 | How often do I have to change my password? | IT-01 › FAQ | No routine expiry; change immediately if compromised |
-| IT-Q04 | How do I set up MFA? | IT-01 › Setting up MFA | Microsoft Authenticator; required for M365, VPN, PeopleHub, NovaDesk; within the first working day |
+| IT-Q03 | How often do I have to change my password? | IT-01 › FAQ | No routine expiry; if compromised, tell the security team first, then change it immediately |
+| IT-Q04 | How do I set up MFA? | IT-01 › Setting up MFA | Microsoft Authenticator; required for M365, VPN, PeopleHub, NovaDesk; at the first successful sign-in, normally day one |
 | IT-Q05 | I lost my phone and can't approve MFA | IT-01 › Changing or losing your phone | Contact IT helpdesk; video identity check; temporary access code; report the lost phone as a security incident |
 | IT-Q06 | How do I connect to the VPN? *(IK example)* | IT-02 › Connecting | NovaConnect, server vpn.novatech.example, NovaTech sign-in + MFA |
 | IT-Q07 | How do I install the VPN on my Mac? | IT-02 › Installing NovaConnect | NovaDesk IT Portal > Software > NovaConnect VPN; macOS 14+; allow the VPN configuration |

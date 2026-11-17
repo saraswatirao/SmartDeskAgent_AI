@@ -24,6 +24,7 @@ from smartdesk.llm.errors import (
     PermanentModelError,
     TokenUsage,
     TransientModelError,
+    UnsupportedTemperatureError,
 )
 from smartdesk.llm.provider import ModelCall
 
@@ -57,6 +58,8 @@ def _translated_errors() -> Iterator[None]:
             raise TransientModelError(f"provider server error ({exc.status_code})") from None
         if exc.code == "model_not_found":
             raise ModelNotAvailableError("model not found or not available") from None
+        if exc.status_code == 400 and getattr(exc, "param", None) == "temperature":
+            raise UnsupportedTemperatureError("model rejected the temperature") from None
         raise PermanentModelError(f"provider rejected the request ({exc.status_code})") from None
     except openai.LengthFinishReasonError as exc:
         raise MalformedOutputError(
@@ -105,13 +108,22 @@ class OpenAIModelClient:
         return ModelCall(content, _usage(response.usage))
 
     def complete_structured[T: BaseModel](
-        self, model: str, conversation: Sequence[Turn], instructions: str, schema: type[T]
+        self,
+        model: str,
+        conversation: Sequence[Turn],
+        instructions: str,
+        schema: type[T],
+        *,
+        temperature: float | None = None,
     ) -> ModelCall[T]:
+        # Sent only when asked for: some models reject any non-default temperature.
+        options: dict[str, Any] = {} if temperature is None else {"temperature": temperature}
         with _translated_errors():
             response = self._client.chat.completions.parse(
                 model=model,
                 messages=self._messages(conversation, instructions),
                 response_format=schema,
+                **options,
             )
             message = response.choices[0].message
             if message.refusal or message.parsed is None:

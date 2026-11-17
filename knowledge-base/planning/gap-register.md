@@ -31,6 +31,23 @@ The topics the Knowledge Base **deliberately** leaves out, or only partly covers
 
 **Owner rule (2026-11-01):** all 10 gaps, including near-misses, must be **genuinely unanswerable** from the Knowledge Base. No document may contain information from which the missing fact could be inferred. Keyword checks during drafting are only a first filter. Each gap is **verified through RAG evaluation** (gap cases in the Evaluation Set, tickets 21–22): SmartDesk must not answer them with company-specific facts.
 
+## Expansion check (2026-11-04)
+
+The 16 expansion documents preserve every gap above: each near-miss is at most named in a neutral scope note. Closest new documents: G-01 and G-02 (IT-08), G-04 and G-09 (PAY-07), G-05 and G-06 (HR-08), G-07 (PAY-06), G-08 (HR-10), and G-10 (IT-06). Retrieval may now reach these documents for gap questions, so answering them correctly depends on grounding and coverage rather than on the retrieval gate alone. This needs a live check.
+
+### Expansion scope boundaries
+
+The expansion's scope notes also exclude six topics the Register above doesn't list. They aren't numbered gaps, so the Register's total stays at 10. The rules below apply to them, and they have near-miss checks in `evaluation/kb-expansion-set.yaml`.
+
+| Topic | Scope note in | Check | Expected handling |
+|---|---|---|---|
+| Unpaid leave | HR-08 | K-G02 | Not covered → Ticket offer |
+| Working from outside India | HR-09 | K-G07 | Not covered → Ticket offer |
+| Corporate cards | PAY-06 | K-G08 | Not covered → Ticket offer |
+| Changing the salary bank account | PAY-05 | K-G04 | Not covered → Ticket offer |
+| Referral bonuses | PAY-07 | K-G05 | Not covered → Ticket offer |
+| When a final settlement is paid | PAY-06 | K-G09 | Not covered → Ticket offer |
+
 ## Authoring rules for gaps
 
 1. The Company Fact Sheet defines none of these topics. KB documents must not mention them, except for a neutral scope note in the near-miss documents (e.g. "This policy does not cover sabbaticals or leave encashment.").

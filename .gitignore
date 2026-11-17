@@ -2,6 +2,7 @@
 # Confidential source material (D-18): never commit
 # ---------------------------------------------------------------
 docs/ik-req/
+docs/ik-req.doc
 
 # ---------------------------------------------------------------
 # Secrets and credentials (D-12, D-18)
