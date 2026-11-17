@@ -20,7 +20,9 @@ import logging
 import sqlite3
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any, get_args
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 
@@ -739,7 +741,11 @@ def render_app() -> None:
                     with st.container(border=True, horizontal=True, vertical_alignment="center"):
                         with st.container():
                             st.write(title)
-                            st.caption(f"Last updated: {updated} UTC")
+                            timestamp = datetime.fromisoformat(updated)
+                            if timestamp.tzinfo is None:
+                                timestamp = timestamp.replace(tzinfo=UTC)
+                            local_time = timestamp.astimezone(ZoneInfo("America/Los_Angeles"))
+                            st.caption(f"Last updated: {local_time:%d %b %Y, %I:%M %p %Z}")
                         if st.button("Resume", key=f"sd-resume-{saved_id}"):
                             service.resume_conversation(saved_id)
                             st.session_state.session_id = saved_id
