@@ -1,0 +1,25 @@
+# Allow only application build inputs. Credentials/runtime data never enter the context.
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!src/**
+!.streamlit/
+!.streamlit/config.toml
+!knowledge-base/
+!knowledge-base/documents/
+!knowledge-base/documents/**
+!evaluation/
+!evaluation/**
+!docs/
+!docs/architecture/
+!docs/architecture/**
+**/__pycache__/
+**/*.pyc
+**/.env
+**/*.pem
+**/*.key
+**/*.sqlite3
+**/*.db

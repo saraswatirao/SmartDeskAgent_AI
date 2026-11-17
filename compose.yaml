@@ -1,0 +1,45 @@
+services:
+  smartdesk:
+    image: smartdesk:local
+    build:
+      context: .
+    user: "${SMARTDESK_UID:-1000}:${SMARTDESK_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports:
+      - "${SMARTDESK_BIND_ADDRESS:-127.0.0.1}:${SMARTDESK_HOST_PORT:-8501}:8501"
+    volumes:
+      - type: bind
+        source: ./.env
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./var
+        target: /app/var
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./eval-runs
+        target: /app/eval-runs
+        bind:
+          create_host_path: false
+    environment:
+      SMARTDESK_KB_DIR: /app/knowledge-base/documents
+      SMARTDESK_INDEX_DIR: /app/var/index
+      SMARTDESK_MODEL_CACHE_DIR: /app/var/models
+      SMARTDESK_AUTH_DB_PATH: /app/var/auth/users.sqlite3
+      SMARTDESK_CONVERSATION_DB_PATH: /app/var/conversations/history.sqlite3
+      SMARTDESK_FEEDBACK_DB_PATH: /app/var/feedback/feedback.sqlite3
+      SMARTDESK_LEDGER_PATH: /app/var/ledger/creation-requests.sqlite3
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

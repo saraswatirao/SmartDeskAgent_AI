@@ -181,6 +181,10 @@ Tickets use the signed-in email, which cannot be changed through draft edits or 
 
 ## Run the app
 
+For the final single-server EC2 deployment, use the [Docker Compose deployment guide](docs/docker-deployment.md).
+It preserves the existing index, databases, and model cache through host bind mounts.
+The direct command below remains available for development and rollback.
+
 After creating an account, launch SmartDesk:
 
 ```powershell
@@ -335,7 +339,7 @@ Evaluation cases and reports are in [evaluation/](evaluation/). Evaluation tools
 - NovaTech and its policies are fictional. SmartDesk does not access personal HR records or verify employee-specific eligibility or fulfilment status.
 - Authentication uses local administrator-provisioned accounts, without SSO, self-service password reset, or email verification.
 - Saved conversations, accounts, feedback, and creation-ledger records use local SQLite files. Mock tickets remain in memory and do not survive a server restart. Snapshots save completed turns; an interrupted in-flight turn is not a resumable execution checkpoint.
-- Multiple workers or instances require additional deployment design for the local Qdrant index and in-memory session ownership. AWS deployment instructions are not yet included.
+- Multiple workers or instances require additional deployment design for the local Qdrant index and in-memory session ownership. The Docker Compose guide targets one EC2 instance and one app process; HTTPS and live workflow verification remain deployment tasks.
 - Similarity-based confidence is imperfect: an unsupported query can retrieve a related passage above the threshold. Answer coverage and grounding checks provide additional safeguards, but unknown-query rejection still needs broader end-to-end validation.
 - Activity Monitor shows tracing configuration and a conversation filter; it does not verify application trace delivery. Quality Checks publishes separate synthetic experiments. Your Session shows current or resumed conversation data; offline development responses do not have recorded routing metadata.
 
