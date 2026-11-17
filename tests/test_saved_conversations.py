@@ -46,6 +46,38 @@ def test_saved_chat_survives_new_chat_logout_and_restart(tmp_path: Path) -> None
         assert len(restarted.saved_conversations()) == 1
 
 
+def test_ticket_navigation_does_not_create_saved_chat(tmp_path: Path) -> None:
+    service = service_at(tmp_path / "history.sqlite3")
+    with service.authenticated(Identity(EMAIL)):
+        session = service.start_session()
+        service.check_my_tickets(session)
+        assert service.saved_conversations() == []
+        assert service._conversations.list_for(EMAIL) == []
+        service.send_message(session, "Hello")
+        assert service.saved_conversations()[0][1] == "Hello"
+        before = service._conversations.load(session, EMAIL)
+        service.check_my_tickets(session)
+        assert service._conversations.load(session, EMAIL) == before
+
+
+def test_legacy_navigation_only_snapshot_is_hidden_without_deleting(tmp_path: Path) -> None:
+    path = tmp_path / "history.sqlite3"
+    service = service_at(path)
+    with service.authenticated(Identity(EMAIL)):
+        session = service.start_session()
+        service.check_my_tickets(session)
+        state = dict(service._state(session))
+        kind, payload = service._checkpointer.serde.dumps_typed(state)
+        service._conversations.save(session, EMAIL, "Check my tickets.", kind, payload)
+    restarted = service_at(path)
+    with restarted.authenticated(Identity(EMAIL)):
+        assert restarted.saved_conversations() == []
+        assert len(restarted._conversations.list_for(EMAIL)) == 1
+        restarted.resume_conversation(session)
+        restarted.send_message(session, "Hello")
+        assert restarted.saved_conversations()[0][1] == "Hello"
+
+
 def test_history_ui_resumes_owned_chat(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from smartdesk.auth import AccountStore
 

@@ -196,7 +196,29 @@ class ApplicationService:
         identity = _IDENTITY.get()
         if not self.requires_auth or identity is None:
             raise PermissionError("Sign in to view saved conversations.")
-        return self._conversations.list_for(identity.email) if self._conversations else []
+        if self._conversations is None:
+            return []
+        saved = []
+        for session, _, updated in self._conversations.list_for(identity.email):
+            state = self._checkpointer.serde.loads_typed(
+                self._conversations.load(session, identity.email)
+            )
+            title = self._conversation_title(state)
+            if title is not None:
+                saved.append((session, title, updated))
+        return saved
+
+    @staticmethod
+    def _conversation_title(state: dict[str, Any]) -> str | None:
+        navigation = set(state.get("navigation_turns", []))
+        return next(
+            (
+                turn.content[:100]
+                for index, turn in enumerate(state.get("turns", []))
+                if turn.role == "employee" and index not in navigation
+            ),
+            None,
+        )
 
     def resume_conversation(self, session_id: str) -> None:
         identity = _IDENTITY.get()
@@ -216,8 +238,9 @@ class ApplicationService:
         owner = self._authorize(session_id)
         state = dict(self._state(session_id))
         state["action"] = None
-        turns = state.get("turns", [])
-        title = next((t.content for t in turns if t.role == "employee"), "Conversation")
+        title = self._conversation_title(state)
+        if title is None:
+            return
         kind, payload = self._checkpointer.serde.dumps_typed(state)
         self._conversations.save(session_id, str(owner), title[:100], kind, payload)
 
@@ -385,7 +408,8 @@ class ApplicationService:
         if metadata:
             self._graph.update_state(self._config(session_id), metadata)
         self._resumed.discard(session_id)
-        self._save_conversation(session_id)
+        if not navigation:
+            self._save_conversation(session_id)
         log_event(
             "turn_completed",
             session_id=session_id,
