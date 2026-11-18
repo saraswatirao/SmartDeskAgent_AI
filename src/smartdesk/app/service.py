@@ -211,11 +211,28 @@ class ApplicationService:
     @staticmethod
     def _conversation_title(state: dict[str, Any]) -> str | None:
         navigation = set(state.get("navigation_turns", []))
+        turns = state.get("turns", [])
+        latest = state.get("latest_question_index")
+        if (
+            isinstance(latest, int)
+            and 0 <= latest < len(turns)
+            and latest not in navigation
+            and turns[latest].role == "employee"
+        ):
+            return turns[latest].content[:100]
+        workflow_messages = {
+            "confirm and create the ticket.",
+            "cancel the ticket draft.",
+            "check whether my ticket was created.",
+        }
         return next(
             (
                 turn.content[:100]
-                for index, turn in enumerate(state.get("turns", []))
-                if turn.role == "employee" and index not in navigation
+                for index, turn in reversed(list(enumerate(turns)))
+                if turn.role == "employee"
+                and index not in navigation
+                and not is_bare_confirmation(turn.content)
+                and turn.content.strip().lower() not in workflow_messages
             ),
             None,
         )
