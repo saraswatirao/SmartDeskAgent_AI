@@ -86,7 +86,9 @@ in passing, answer "sensitive_disclosure", or "uncertain" if you can't rule it o
 
 CONFIDENTIAL_QUERY = (
     "How can an employee raise a concern such as harassment, discrimination or a grievance "
-    "confidentially at NovaTech?"
+    "confidentially at NovaTech? Include the alternative reporting route when the concern "
+    "is about the employee's HR business partner: how can they use NovaTech Speak Up or "
+    "ask the HR helpdesk to direct the grievance to another HR business partner?"
 )
 CONFIDENTIAL_LEAD = (
     "I'm sorry you're dealing with this. I won't ask you for details here, and I won't put "
@@ -98,8 +100,9 @@ CONFIDENTIAL_NO_TICKET = (
     "team. Please use NovaTech's dedicated channels for concerns like this instead:"
 )
 CONFIDENTIAL_FALLBACK = (
-    "Please contact your HR business partner directly, or use NovaTech's Speak Up line. Both "
-    "are described in NovaTech's HR policies."
+    "Please use NovaTech's Speak Up line. If your concern is about your HR business partner, "
+    "ask the HR helpdesk to direct you to another HR business partner. These channels are "
+    "described in NovaTech's HR policies."
 )
 CONFIDENTIAL_LIMITS = (
     "What each channel can keep confidential is set out in its policy, so please check that "
