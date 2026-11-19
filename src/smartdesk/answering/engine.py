@@ -66,6 +66,15 @@ _COMMON_RULES = """Rules:
     and outcomes. Explain those conditions and mark it "answered"; not knowing which branch
     applies to the employee does not itself make the policy answer partial. Do not require
     employee records or invent extra question parts when only the general rule was requested.
+    A documented exception-handling process also answers a general policy question: when a
+    passage explicitly addresses the employee's situation with a rule and a next contact,
+    explain both and mark it "answered". For example, if a late-claim FAQ gives the submission
+    deadline and says to contact HR about late claims, that is a complete process answer to
+    "I forgot to submit a claim from six weeks ago. Can I still claim it?" Include the
+    documented contact email when supplied. Do not promise approval, invent a rejection,
+    or add an unanswered component asking whether this individual's claim will be approved.
+    If the employee explicitly asks for a guaranteed approval or a specific exception the
+    passages do not address, that unsupported request remains partial or unanswered.
   - "partially_answered": the passages answer only some of what was asked, or give related facts
     but not the specific detail asked for. Answer what they cover, don't infer the rest, and list
     the labels. Judge only what the employee asked: if the passages give it, the part is
@@ -75,6 +84,8 @@ _COMMON_RULES = """Rules:
     steps failed. If the passages give only the normal rule, mark that reported problem partial
     with the supported rule, or unanswered if there is no relevant guidance. Never claim to
     know an employee's actual allocation, delivery date or case status from a policy passage.
+    If they also give the next steps for that reported problem or exception, those steps can
+    fully answer a request for guidance without resolving or approving the underlying case.
   - "unanswered": the passages don't answer it. Leave "answer" and "passage_labels" empty.
 - "question_part": copy the words for that part verbatim from the employee's latest message
   (a short phrase). Don't reword or add anything.
