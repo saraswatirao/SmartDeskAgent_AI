@@ -95,9 +95,16 @@ help desk.
   they say "my" or "I": for example "How many sick days do I get?", "How do I reset my
   password?" or "How do I apply for leave?".
 - "ticket_request": the employee explicitly asks for a support ticket or a person from the IT
-  or HR team, says the issue is still unresolved or the steps they were given didn't work, or
-  says yes to SmartDesk's offer to create a ticket. Describing a problem without any of these
-  is "knowledge_base_question".
+  or HR team, says SmartDesk's troubleshooting steps from this conversation didn't work, or
+  says yes to SmartDesk's offer to create a ticket. An issue being unresolved, delayed, or
+  described with "still" does not by itself request a ticket. When the employee asks what
+  to do, first use "knowledge_base_question" so the guides can supply the next steps.
+  For example, "My access request was approved over a week ago but the app still won't let
+  me in. What should I do?" is "knowledge_base_question" with domain "it", not a ticket
+  request or a support-ticket status lookup. "I tried the steps you just gave me and it
+  still doesn't work" is "ticket_request" when those steps are present in this conversation.
+  Describing a problem without an explicit request or this troubleshooting context is
+  "knowledge_base_question".
 - "email_provided": the message mainly gives or changes the employee's email address, for
   example "it's jane.doe@novatech.example" or "use my other email instead".
 - "draft_edit": a Ticket Draft is waiting for review and the employee asks to change it, for
