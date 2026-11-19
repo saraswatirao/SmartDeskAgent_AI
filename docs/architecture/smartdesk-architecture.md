@@ -12,7 +12,7 @@ flowchart LR
   subgraph C["Cross-cutting"]
     direction LR
     GR["<b>Guardrails</b><br/>Safety · Privacy · Escalation"]:::guard
-    LS["<b>LangSmith Observability</b><br/>Online turns, metadata only"]:::observe
+    LS["<b>LangSmith Observability</b><br/>Metadata by default; optional content"]:::observe
   end
 
   subgraph P["Presentation"]
@@ -110,18 +110,18 @@ flowchart LR
 | **Ticket Creation** | A question RAG can't fully answer gets an offer → LangGraph → Ticket Service drafts from the conversation → the employee confirms → SQLite ledger claim → Jira Cloud or the mock adapter | Only an explicit confirmation creates a ticket, at most once per draft version |
 | **Status Tracking** | Status request → LangGraph → Ticket Service looks up the employee's tickets by exact email → Jira Cloud or the mock adapter → current status | Reads the live status, and invents nothing |
 
-### Current runtime configuration
+### Verified deployment configuration
 
-Read from `load_settings` with the local `.env`. The slide leaves retrieval modes out, so this table is the reference for them.
+The EC2 deployment was verified with the following configuration during the November 2026 manual review. These are deployment settings, not application defaults; the defaults are listed in section 6. The slide leaves retrieval modes out, so this table is the reference for them.
 
 | Capability | Setting | State |
 |---|---|---|
-| Dense retrieval | `SMARTDESK_RETRIEVAL_MODE=dense` (default) | **Active** |
-| Hybrid retrieval (Dense + BM25) | `SMARTDESK_RETRIEVAL_MODE=hybrid` | Implemented, off |
-| Reranker | `SMARTDESK_RERANK=true` | Implemented, off |
+| Dense retrieval | Dense vector search within hybrid retrieval | **Active** |
+| Hybrid retrieval (Dense + BM25) | `SMARTDESK_RETRIEVAL_MODE=hybrid`, `SMARTDESK_SPARSE_BACKEND=qdrant` | **Active** |
+| Reranker | `SMARTDESK_RERANK=true`, `SMARTDESK_RERANK_PROVIDER=bge`, `SMARTDESK_RETRIEVAL_PASSAGE_ORDER=rank` | **Active**, local BGE cross-encoder |
 | IT and HR agents | `SMARTDESK_AGENTS=true` (default) | **Active** |
-| LangSmith tracing | `LANGSMITH_TRACING` (off by default) | **Active** locally |
-| Ticketing | `SMARTDESK_TICKETING_PROVIDER` | Defaults to **real Jira**; set `mock` for demos |
+| LangSmith tracing | `LANGSMITH_TRACING=true` | **Active**, IT/HR execution verified in a trace |
+| Ticketing | `SMARTDESK_TICKETING_PROVIDER=jira` | **Active**, live creation and status lookup verified |
 
 ### What the slide simplifies
 
@@ -129,8 +129,9 @@ Read from `load_settings` with the local `.env`. The slide leaves retrieval mode
 - **Guardrails** groups the safety pre-screen and response (`agents/safety.py`), the HR sensitive screen and confidential route (`agents/hr_agent.py`), log and trace redaction, and escalation from code-computed coverage.
 - **OpenAI** also serves the Intent Classifier, the agents' triage, ticket drafting and offline embedding. To keep the slide readable, only the RAG arrow is drawn.
 - **Retrieval, Grounding and Citations** are stages of one engine, in `answering/` and `retrieval/`. They aren't separate services.
-- **LangSmith** covers online turns only, and ingestion isn't traced. Message content is never uploaded.
-- **The Knowledge Base** is 18 Markdown documents used offline. At runtime, answers read only the Qdrant index built from them.
+- **LangSmith** workflow tracing covers online turns; ingestion isn't traced. Metadata is captured by default. With `SMARTDESK_LANGSMITH_CAPTURE_CONTENT=true`, root traces can also include questions and answers, up to 12,000 characters each. Emails and configured API secrets are masked, and sensitive disclosures and safety requests are excluded. Other personal details can still be uploaded. Evaluation publishing is separate from workflow tracing.
+- **The rendered architecture slide** uses the older label "metadata only"; interpret it as the default. The Mermaid source above and this text describe the optional content capture.
+- **The Knowledge Base** contains 34 approved Markdown documents, producing 318 chunks with the default chunking settings. At runtime, answers read the Qdrant index built from them.
 - **Routing, the safety response, polite replies and the confidential route** are in the code but deliberately not drawn. Sections 2 to 7 give the detail.
 
 ## 2. RAG pipeline in detail
@@ -247,7 +248,7 @@ Offline ingestion isn't traced: tracing covers online turns only.
 | Status flow | Reads tickets live, by exact email match | `status/flow.py` | `ticketing.find_by_email`, `ticketing.get_ticket`, `ticketing.get_employee_updates` |
 | Ticketing interface | Jira adapter or in-memory mock; defaults to Jira | `ticketing/` | `ticketing.*` (provider, counts only) |
 | Ingestion | Validates, chunks, embeds, then safely replaces the index | `tools/ingest.py`, `kb/`, `retrieval/index.py` | Not traced |
-| Hybrid search, reranker | Optional, off; evaluated in ticket 32 | `retrieval/sparse.py`, `retrieval/rerank.py` | Would add `llm.structured` for reranking |
+| Hybrid search, reranker | Enabled in the verified deployment: Qdrant BM25, weighted rank fusion, and local BGE cross-encoder reranking | `retrieval/` | Local BM25/BGE inference makes no LLM calls; the optional LLM reranker uses `llm.structured` |
 
 ## 5. Trust and security boundaries
 
@@ -257,7 +258,7 @@ Offline ingestion isn't traced: tracing covers online turns only.
 | SmartDesk → OpenAI | Employee messages, conversation and retrieved passages; KB text for embedding. A disclosure reaches the classifier and screen, then is withheld from later turns. Pre-screened emergencies aren't sent | Explicit timeouts, bounded retries, key from environment |
 | Knowledge Base → model | Passages | Wrapped as untrusted reference data; every citation is validated against what was retrieved |
 | SmartDesk → Jira Cloud | Email, title, description, category and priority, only after confirmation; status reads by exact email | Confirmation gate, ledger; sensitive disclosures never go to Jira |
-| SmartDesk → LangSmith (optional) | Step names, timings, models, tokens, intents, passage IDs and a random conversation ID | Allow-list redaction: no messages, answers, emails, ticket text or ticket keys; sensitive labels show `restricted` |
+| SmartDesk → LangSmith (optional) | Step names, timings, models, tokens, intents, passage IDs and a random conversation ID; optional root question/answer capture | Metadata allow-list by default; content capture requires `SMARTDESK_LANGSMITH_CAPTURE_CONTENT=true`. Emails and configured secrets are masked; sensitive disclosures and safety requests are excluded. Internal prompts and full graph state remain redacted; other personal details in captured content may be uploaded |
 | Local logs and ledger | Allow-listed event fields; references and hashes | No conversation text; emails scrubbed; both stored in the git-ignored `var/` or the log stream |
 
 ## 6. Enabled and optional features
@@ -267,10 +268,11 @@ Offline ingestion isn't traced: tracing covers online turns only.
 | Dense retrieval | **On** | `SMARTDESK_RETRIEVAL_MODE=dense` |
 | IT and HR agents | **On** | `SMARTDESK_AGENTS=true` |
 | Ticketing | **Real Jira** (`mock` for demos) | `SMARTDESK_TICKETING_PROVIDER` |
-| Fallback chat model | Off unless set (`gpt-4o` is configured locally) | `SMARTDESK_FALLBACK_MODEL` |
+| Fallback chat model | Off unless set | `SMARTDESK_FALLBACK_MODEL` |
 | Hybrid search (BM25 + RRF) | Off | `SMARTDESK_RETRIEVAL_MODE=hybrid` |
 | Reranker | Off | `SMARTDESK_RERANK=true` |
 | LangSmith tracing | Off | `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` |
+| Trace question/answer capture | Off | `SMARTDESK_LANGSMITH_CAPTURE_CONTENT=true` (requires workflow tracing) |
 
 ## 7. Verified facts
 
