@@ -1,22 +1,28 @@
 # SmartDesk AI
 
-An IT & HR help desk agent for **NovaTech Solutions**, a fictional company. SmartDesk answers employee questions from a curated knowledge base, escalates questions it can't answer as Jira tickets (only after the employee confirms), and reports ticket status.
+SmartDesk AI is an employee help desk assistant for **NovaTech Solutions**. It gives employees one place to get help with IT issues, HR policies, onboarding, and payroll questions.
+
+Employees can:
+
+- **Get clear answers:** find company guidance with links to the supporting policies and instructions.
+- **Request support:** turn an unresolved issue into a Jira ticket, then review, edit, and confirm submission to the support team for resolution.
+- **Follow progress:** check ticket status and read updates from the support team.
+- **Continue later:** return to a saved conversation without starting over.
 
 ## Features
 
 | Feature | What it does |
 | --- | --- |
-| Knowledge-base answers | Answers IT, HR, onboarding, and payroll questions using retrieved company documents and clickable citations. |
-| Source viewer | Opens supporting documents inside the application, alongside the conversation. |
-| Query routing | Routes questions to IT or HR specialists and handles greetings, unclear requests, and out-of-scope questions. |
-| Support escalation | Offers help when evidence is missing or an issue needs support. Fully supported conditional policies can be answered without knowing the employee's personal circumstances. |
-| Ticket drafts | Lets employees review and edit drafts before confirmation. Category is inferred from the issue; contact email comes from the signed-in account. |
-| Confirmed creation | Creates a Jira ticket only after explicit confirmation, with a persistent request ledger to help prevent duplicates. |
-| My tickets | Lists tickets associated with the employee's email. View opens status, category, priority, email, timestamps, and the latest support update. |
-| Authentication | Administrator-created email/password accounts with expiring login sessions and sign-out. |
-| Feedback | Like or dislike individual answers and leave an optional conversation comment. |
-| Discover SmartDesk | Process flow, architecture, a browsable knowledge base, and a current-session overview with recorded routing details. |
-| Quality Checks | Run routing, answer-quality, and retrieval evaluations; review saved scores and open experiments in LangSmith. |
+| Answers with sources | Answers IT, HR, onboarding, and payroll questions using company documents, with links to supporting guidance. |
+| In-app source viewer | Opens supporting policies and instructions alongside the conversation. |
+| Follow-up questions | Uses conversation context so employees can ask follow-up questions without repeating the background. |
+| Support ticket preparation | Prepares a Jira ticket from the employee’s issue, including the contact email, summary, description, category, and priority. |
+| Review before submission | Lets employees review, edit, or cancel a draft. Creates the ticket only after explicit confirmation. |
+| Ticket tracking | Lists the employee’s tickets and shows each ticket’s current status and support updates. |
+| Saved conversations | Lets employees return to previous conversations and continue where they left off. |
+| Employee sign-in | Provides individual accounts and restricts saved conversations and ticket lookup to the signed-in employee. |
+| Answer feedback | Lets employees rate answers and leave feedback about their experience. |
+| Quality evaluation | Measures routing, retrieval, and answer quality, with saved results available for review. |
 
 ## Technology stack
 
