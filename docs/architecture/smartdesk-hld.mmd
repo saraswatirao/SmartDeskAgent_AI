@@ -1,0 +1,47 @@
+flowchart TB
+    Input(["Employee input · Streamlit"])
+
+    subgraph Graph["LangGraph StateGraph"]
+        Router["Orchestrator<br/>classify() · route()<br/>Intent, domain and conversation context"]
+
+        HR["HR agent<br/>screen() · handle()<br/>answer_question() · confidential()"]
+        IT["IT agent<br/>triage() · handle()<br/>answer_question()"]
+        Mixed["Mixed-domain handling<br/>answer_mixed()<br/>Calls both specialists"]
+        Reply["Response assembly<br/>Combine answers and citations"]
+
+        Router -->|HR| HR
+        Router -->|IT| IT
+        Router -->|IT + HR| Mixed
+        HR --> Reply
+        IT --> Reply
+        Mixed --> Reply
+    end
+
+    Input --> Router
+
+    subgraph Services["Knowledge and ticket services"]
+        KB["Knowledge-answering engine<br/>answer()<br/>Hybrid search · BGE reranking<br/>Coverage and citation checks"]
+
+        Draft["Ticket drafting<br/>ticket_request()<br/>Review · Edit · Cancel"]
+
+        Gate["Confirmation gate<br/>confirm() · reconcile()<br/>Create only after employee approval"]
+
+        Status["Ticket lookup<br/>find_by_email()<br/>get_ticket()<br/>get_employee_updates()"]
+    end
+
+    HR -.-> KB
+    IT -.-> KB
+    Mixed -.-> KB
+    KB <--> Qdrant[("Qdrant<br/>IT and HR knowledge index")]
+
+    Router -->|Ticket request| Draft
+    Draft -->|Employee confirms| Gate
+    Router -->|Status request| Status
+    Gate --> Jira[("Jira Cloud")]
+    Status <--> Jira
+    Gate <--> Ledger[("SQLite<br/>Creation ledger")]
+
+    Reply --> Output(["Employee response"])
+    Draft --> Output
+    Gate --> Output
+    Status --> Output

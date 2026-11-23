@@ -1,0 +1,34 @@
+flowchart LR
+    Query["Employee question"]
+
+    Dense["Dense search<br/>OpenAI text-embedding-3-small<br/>Cosine similarity"]
+    Sparse["Keyword search<br/>FastEmbed Qdrant/bm25<br/>BM25 with IDF"]
+
+    Fusion["Weighted Reciprocal Rank Fusion<br/>Combine dense and keyword rankings"]
+
+    Rerank["Cross-encoder reranking<br/>BAAI/bge-reranker-base<br/>Runs locally on CPU"]
+
+    Gate{"Retrieval confidence gate<br/>Original dense cosine scores<br/>Minimum score: 0.35"}
+
+    Generate["Answer generation<br/>OpenAI gpt-4o-mini<br/>Selected passages as evidence"]
+
+    Validate["Citation and coverage checks"]
+
+    Answer["Answer with sources"]
+    Partial["Partial answer with sources<br/>Offer support for missing guidance"]
+    Missing["No supported answer<br/>Offer support"]
+
+    Query --> Dense
+    Query --> Sparse
+    Dense --> Fusion
+    Sparse --> Fusion
+    Fusion --> Rerank
+    Rerank --> Gate
+
+    Gate -->|Pass| Generate
+    Gate -->|Fail or no passages| Missing
+
+    Generate --> Validate
+    Validate -->|Fully supported| Answer
+    Validate -->|Partly supported| Partial
+    Validate -->|Unsupported| Missing

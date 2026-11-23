@@ -55,7 +55,7 @@ Employees can:
 
 ## Architecture
 
-<details open>
+<details>
 <summary><strong>4.a Architecture Overview</strong></summary>
 
 SmartDesk's architecture has six main parts:
@@ -97,55 +97,7 @@ See the [architecture documentation](docs/architecture/smartdesk-architecture.md
 <details>
 <summary><strong>4.b High-Level Design</strong></summary>
 
-```mermaid
-flowchart TB
-    Input(["Employee input · Streamlit"])
-
-    subgraph Graph["LangGraph StateGraph"]
-        Router["Orchestrator<br/>classify() · route()<br/>Intent, domain and conversation context"]
-
-        HR["HR agent<br/>screen() · handle()<br/>answer_question() · confidential()"]
-        IT["IT agent<br/>triage() · handle()<br/>answer_question()"]
-        Mixed["Mixed-domain handling<br/>answer_mixed()<br/>Calls both specialists"]
-        Reply["Response assembly<br/>Combine answers and citations"]
-
-        Router -->|HR| HR
-        Router -->|IT| IT
-        Router -->|IT + HR| Mixed
-        HR --> Reply
-        IT --> Reply
-        Mixed --> Reply
-    end
-
-    Input --> Router
-
-    subgraph Services["Knowledge and ticket services"]
-        KB["Knowledge-answering engine<br/>answer()<br/>Hybrid search · BGE reranking<br/>Coverage and citation checks"]
-
-        Draft["Ticket drafting<br/>ticket_request()<br/>Review · Edit · Cancel"]
-
-        Gate["Confirmation gate<br/>confirm() · reconcile()<br/>Create only after employee approval"]
-
-        Status["Ticket lookup<br/>find_by_email()<br/>get_ticket()<br/>get_employee_updates()"]
-    end
-
-    HR -.-> KB
-    IT -.-> KB
-    Mixed -.-> KB
-    KB <--> Qdrant[("Qdrant<br/>IT and HR knowledge index")]
-
-    Router -->|Ticket request| Draft
-    Draft -->|Employee confirms| Gate
-    Router -->|Status request| Status
-    Gate --> Jira[("Jira Cloud")]
-    Status <--> Jira
-    Gate <--> Ledger[("SQLite<br/>Creation ledger")]
-
-    Reply --> Output(["Employee response"])
-    Draft --> Output
-    Gate --> Output
-    Status --> Output
-```
+![SmartDesk high-level design](docs/architecture/smartdesk-hld.png)
 
 Solid arrows show the main flow; dotted arrows show knowledge-service calls. The mixed-domain box represents calling both specialists and combining their results, without implying parallel execution.
 
@@ -158,42 +110,7 @@ Solid arrows show the main flow; dotted arrows show knowledge-service calls. The
 
 With the hybrid/BGE configuration enabled, SmartDesk combines semantic search and keyword matching before generating an answer:
 
-```mermaid
-flowchart LR
-    Query["Employee question"]
-
-    Dense["Dense search<br/>OpenAI text-embedding-3-small<br/>Cosine similarity"]
-    Sparse["Keyword search<br/>FastEmbed Qdrant/bm25<br/>BM25 with IDF"]
-
-    Fusion["Weighted Reciprocal Rank Fusion<br/>Combine dense and keyword rankings"]
-
-    Rerank["Cross-encoder reranking<br/>BAAI/bge-reranker-base<br/>Runs locally on CPU"]
-
-    Gate{"Retrieval confidence gate<br/>Original dense cosine scores<br/>Minimum score: 0.35"}
-
-    Generate["Answer generation<br/>OpenAI gpt-4o-mini<br/>Selected passages as evidence"]
-
-    Validate["Citation and coverage checks"]
-
-    Answer["Answer with sources"]
-    Partial["Partial answer with sources<br/>Offer support for missing guidance"]
-    Missing["No supported answer<br/>Offer support"]
-
-    Query --> Dense
-    Query --> Sparse
-    Dense --> Fusion
-    Sparse --> Fusion
-    Fusion --> Rerank
-    Rerank --> Gate
-
-    Gate -->|Pass| Generate
-    Gate -->|Fail or no passages| Missing
-
-    Generate --> Validate
-    Validate -->|Fully supported| Answer
-    Validate -->|Partly supported| Partial
-    Validate -->|Unsupported| Missing
-```
+![SmartDesk hybrid retrieval pipeline](docs/architecture/smartdesk-hybrid-rag.png)
 
 Dense search finds semantically related passages. BM25 helps match exact policy terms and identifiers. Weighted reciprocal rank fusion combines their rankings; the local `BAAI/bge-reranker-base` cross-encoder then scores query–passage pairs and orders the shortlisted evidence for answer generation.
 
