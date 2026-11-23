@@ -55,6 +55,9 @@ Employees can:
 
 ## Architecture
 
+<details open>
+<summary><strong>4.a Architecture Overview</strong></summary>
+
 SmartDesk's architecture has six main parts:
 
 1. **Employee interface — Streamlit**
@@ -89,7 +92,10 @@ See the [architecture documentation](docs/architecture/smartdesk-architecture.md
 
 ![SmartDesk components and data flow](docs/architecture/smartdesk-architecture.png)
 
-### High-Level Design
+</details>
+
+<details>
+<summary><strong>4.b High-Level Design</strong></summary>
 
 ```mermaid
 flowchart TB
@@ -143,7 +149,12 @@ flowchart TB
 
 Solid arrows show the main flow; dotted arrows show knowledge-service calls. The mixed-domain box represents calling both specialists and combining their results, without implying parallel execution.
 
-### Hybrid RAG
+</details>
+
+<a id="hybrid-rag"></a>
+
+<details>
+<summary><strong>4.c Hybrid RAG</strong></summary>
 
 With the hybrid/BGE configuration enabled, SmartDesk combines semantic search and keyword matching before generating an answer:
 
@@ -189,6 +200,8 @@ Dense search finds semantically related passages. BM25 helps match exact policy 
 Reranker scores determine relevance order, while the original dense cosine scores remain the basis for the confidence gate. Citation and coverage checks provide additional grounding safeguards. The retrieval evaluation compares the individual stages; answer-quality evaluation checks the resulting answers.
 
 Dense-only retrieval remains available. See [hybrid RAG configuration](#hybrid-retrieval) to enable Qdrant BM25 and local BGE reranking.
+
+</details>
 
 ## Knowledge Base and Chunking
 
