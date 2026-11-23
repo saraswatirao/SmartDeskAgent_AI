@@ -80,14 +80,6 @@ SmartDesk's architecture has six main parts:
 
 Before employees ask questions, a separate **ingestion process** reads the company documents, splits them into meaningful passages, generates embeddings, and builds the search index.
 
-The three main paths are:
-
-| Employee need | Path |
-| --- | --- |
-| Ask a question | Interface → workflow coordinator → specialist agent → knowledge search → answer with sources |
-| Create a ticket | Interface → draft → employee review and confirmation → Jira → ticket ID and link |
-| Check progress | Interface → employee email lookup → Jira → ticket list, status, and updates |
-
 See the [architecture documentation](docs/architecture/smartdesk-architecture.md) and [architecture decisions](docs/adr/).
 
 ![SmartDesk components and data flow](docs/architecture/smartdesk-architecture.png)
@@ -99,7 +91,7 @@ See the [architecture documentation](docs/architecture/smartdesk-architecture.md
 
 ![SmartDesk high-level design](docs/architecture/smartdesk-hld.png)
 
-Solid arrows show the main flow; dotted arrows show knowledge-service calls. The mixed-domain box represents calling both specialists and combining their results, without implying parallel execution.
+The mixed-domain box represents calling both specialists and combining their results, without implying parallel execution.
 
 </details>
 
@@ -141,8 +133,7 @@ Run SmartDesk directly on your computer using Python and uv.
 - **Git**
 - **Python 3.12** and **uv**
 - An **OpenAI API key**
-- **Jira Cloud credentials** for live ticketing, or mock mode to try the workflows without Jira
-- Internet access for dependency installation and API calls
+- **Jira Cloud credentials** for live ticketing
 
 ### 1. Clone and install
 
