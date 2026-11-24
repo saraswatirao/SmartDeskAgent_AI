@@ -1,3 +1,14 @@
+<p align="center">
+  <a href="#overview"><strong>Overview</strong></a> &nbsp; | &nbsp;
+  <a href="#architecture-and-configuration"><strong>Architecture &amp; Configuration</strong></a> &nbsp; | &nbsp;
+  <a href="#setup-and-deployment"><strong>Setup &amp; Deployment</strong></a> &nbsp; | &nbsp;
+  <a href="#evaluation"><strong>Evaluation</strong></a>
+</p>
+
+---
+
+<a id="overview"></a>
+
 # SmartDesk AI
 
 SmartDesk AI is an employee help desk assistant for **NovaTech Solutions**. It gives employees one place to get help with IT issues, HR policies, onboarding, and payroll questions.
@@ -8,11 +19,6 @@ Employees can:
 - **Request support:** turn an unresolved issue into a Jira ticket, then review, edit, and confirm submission to the support team for resolution.
 - **Follow progress:** check ticket status and read updates from the support team.
 - **Continue later:** return to a saved conversation without starting over.
-
-**Explore SmartDesk**
-
-| [Features](#features) | [4.b High-Level Design](#high-level-design) | [4.c Hybrid RAG](#hybrid-rag) | [Docker Compose](#run-with-docker-compose) | [Switching Models](#switching-models) | [Usage](#usage) |
-| --- | --- | --- | --- | --- | --- |
 
 <a id="features"></a>
 
@@ -64,9 +70,6 @@ Employees can:
 <a id="architecture"></a>
 
 <details>
-<summary><strong>Architecture</strong></summary>
-
-<details>
 <summary><strong>4.a Architecture Overview</strong></summary>
 
 SmartDesk's architecture has six main parts:
@@ -94,51 +97,6 @@ Before employees ask questions, a separate **ingestion process** reads the compa
 See the [architecture documentation](docs/architecture/smartdesk-architecture.md) and [architecture decisions](docs/adr/).
 
 ![SmartDesk components and data flow](docs/architecture/smartdesk-architecture.png)
-
-</details>
-
-<a id="high-level-design"></a>
-
-<details>
-<summary><strong>4.b High-Level Design</strong></summary>
-
-![SmartDesk high-level design](docs/architecture/smartdesk-hld.png)
-
-The mixed-domain box represents calling both specialists and combining their results, without implying parallel execution.
-
-</details>
-
-<a id="hybrid-rag"></a>
-
-<details>
-<summary><strong>4.c Hybrid RAG</strong></summary>
-
-With the hybrid/BGE configuration enabled, SmartDesk combines semantic search and keyword matching before generating an answer:
-
-![SmartDesk hybrid retrieval pipeline](docs/architecture/smartdesk-hybrid-rag.png)
-
-Dense search finds semantically related passages. BM25 helps match exact policy terms and identifiers. Weighted reciprocal rank fusion combines their rankings; the local `BAAI/bge-reranker-base` cross-encoder then scores query–passage pairs and orders the shortlisted evidence for answer generation.
-
-Reranker scores determine relevance order, while the original dense cosine scores remain the basis for the confidence gate. Citation and coverage checks provide additional grounding safeguards. The retrieval evaluation compares the individual stages; answer-quality evaluation checks the resulting answers.
-
-</details>
-
-</details>
-
-<a id="knowledge-base-and-chunking"></a>
-
-<details>
-<summary><strong>Knowledge Base and Chunking</strong></summary>
-
-SmartDesk uses **34 company documents** covering IT support, HR policies, onboarding, and payroll. The source documents are available in [knowledge-base/documents](knowledge-base/documents/).
-
-The documents are split into **318 searchable chunks** using headings and paragraph boundaries. Each section is processed separately so unrelated topics stay apart. Longer sections are divided into chunks targeting **1,500 characters**, with **one paragraph of overlap** to preserve context.
-
-FAQ questions remain together with their answers. Individual paragraphs and FAQ entries are kept intact even when they exceed the target size. Each chunk retains its document title, section path, and source metadata so retrieved guidance can be traced to the original document.
-
-Each chunk is stored as a **Qdrant point with a dense embedding vector**, producing **318 points in the dense collection**. Hybrid search also stores a BM25 sparse representation of the same chunks in a separate collection for keyword matching.
-
-This approach helps preserve policy conditions, exceptions, and troubleshooting steps while allowing SmartDesk to retrieve relevant passages instead of entire documents.
 
 </details>
 
@@ -177,6 +135,164 @@ SmartDeskAgent_AI/
 ```
 
 </details>
+
+<a id="submission-demo-the-three-core-flows"></a>
+
+<details>
+<summary><strong>Submission demo: the three core flows</strong></summary>
+
+Record a 3–5-minute video or annotated screenshots using OpenAI-backed answering and **live Jira**. Before recording, finish the setup, create a login account, and verify the Jira connection. The signed-in employee email supplies the ticket contact; the Jira service-account email authenticates the integration.
+
+1. **Grounded answer:** ask "How do I reset my password" Show the answer, citation, and supporting document. Ask a follow-up to demonstrate retained context.
+2. **Confirmed ticket creation:** describe a specific unresolved issue such as "My external monitor keeps flickering." Show the response or support offer, review/edit the draft, explicitly confirm, and show the returned Jira ID/link and the issue in Jira. Do not assume the model will use identical wording on every run.
+3. **Ticket status:** open **My tickets** or ask for ticket status. Show a fresh lookup and one ticket's status/update. Use an account with multiple tickets to demonstrate selection; use a separate administrator-created account with no tickets to demonstrate the empty state.
+
+Use test accounts and a project where creating demo issues is authorized. Keep credentials out of the recording. Mock ticketing is useful for rehearsals, but it does not demonstrate live external API integration. The older [mock rehearsal guide](docs/demo-guide.md) describes a previous UI and is not the current submission script.
+
+The required repository artifacts are source code, the KB documents, `.env.example`, `uv.lock`, setup instructions, and the architecture diagram. Add the video link or annotated screenshots to the submission when recorded. This README does not claim that a full live rubric audit or submission recording has been completed.
+
+</details>
+
+<a id="architecture-and-configuration"></a>
+
+---
+
+**Architecture & Configuration**
+
+<a id="high-level-design"></a>
+
+<details>
+<summary><strong>4.b High-Level Design</strong></summary>
+
+![SmartDesk high-level design](docs/architecture/smartdesk-hld.png)
+
+The mixed-domain box represents calling both specialists and combining their results, without implying parallel execution.
+
+</details>
+
+<a id="hybrid-rag"></a>
+
+<details>
+<summary><strong>4.c Hybrid RAG</strong></summary>
+
+With the hybrid/BGE configuration enabled, SmartDesk combines semantic search and keyword matching before generating an answer:
+
+![SmartDesk hybrid retrieval pipeline](docs/architecture/smartdesk-hybrid-rag.png)
+
+Dense search finds semantically related passages. BM25 helps match exact policy terms and identifiers. Weighted reciprocal rank fusion combines their rankings; the local `BAAI/bge-reranker-base` cross-encoder then scores query–passage pairs and orders the shortlisted evidence for answer generation.
+
+Reranker scores determine relevance order, while the original dense cosine scores remain the basis for the confidence gate. Citation and coverage checks provide additional grounding safeguards. The retrieval evaluation compares the individual stages; answer-quality evaluation checks the resulting answers.
+
+</details>
+
+<a id="knowledge-base-and-chunking"></a>
+
+<details>
+<summary><strong>Knowledge Base and Chunking</strong></summary>
+
+SmartDesk uses **34 company documents** covering IT support, HR policies, onboarding, and payroll. The source documents are available in [knowledge-base/documents](knowledge-base/documents/).
+
+The documents are split into **318 searchable chunks** using headings and paragraph boundaries. Each section is processed separately so unrelated topics stay apart. Longer sections are divided into chunks targeting **1,500 characters**, with **one paragraph of overlap** to preserve context.
+
+FAQ questions remain together with their answers. Individual paragraphs and FAQ entries are kept intact even when they exceed the target size. Each chunk retains its document title, section path, and source metadata so retrieved guidance can be traced to the original document.
+
+Each chunk is stored as a **Qdrant point with a dense embedding vector**, producing **318 points in the dense collection**. Hybrid search also stores a BM25 sparse representation of the same chunks in a separate collection for keyword matching.
+
+This approach helps preserve policy conditions, exceptions, and troubleshooting steps while allowing SmartDesk to retrieve relevant passages instead of entire documents.
+
+</details>
+
+<a id="configuration"></a>
+
+<details>
+<summary><strong>Configuration</strong></summary>
+
+SmartDesk reads configuration from your local `.env` file. Use [.env.example](.env.example) as the template and keep credentials out of Git.
+
+| Setting | Purpose |
+| --- | --- |
+| `SMARTDESK_LLM_PROVIDER` | Select `openai` for live answers or `offline` for development |
+| `OPENAI_API_KEY` | Authenticate OpenAI requests |
+| `SMARTDESK_CHAT_MODEL` | Model used for classification, answering, and ticket drafting |
+| `SMARTDESK_FALLBACK_MODEL` | Optional alternative chat model |
+| `SMARTDESK_EMBEDDING_MODEL` | Model used to embed documents and questions |
+| `SMARTDESK_TICKETING_PROVIDER` | Select `jira` for live integration or `mock` for development |
+| `SMARTDESK_JIRA_*` | Jira site, service-account credentials, and project settings |
+| `SMARTDESK_RETRIEVAL_MODE` | Select `dense` or `hybrid` search |
+| `SMARTDESK_RERANK` | Enable or disable reranking |
+| `LANGSMITH_TRACING` | Enable workflow tracing |
+| `LANGSMITH_API_KEY` | Authenticate tracing and evaluation publishing |
+
+### Hybrid Retrieval
+
+To use the hybrid search and local reranking configuration deployed on AWS:
+
+```dotenv
+SMARTDESK_RETRIEVAL_MODE=hybrid
+SMARTDESK_SPARSE_BACKEND=qdrant
+SMARTDESK_RERANK=true
+SMARTDESK_RERANK_PROVIDER=bge
+SMARTDESK_RETRIEVAL_PASSAGE_ORDER=rank
+SMARTDESK_MODEL_CACHE_DIR=var/models
+```
+
+BM25 and BGE model files download on first use and are cached locally. Restart the application after configuration changes. Changing the embedding model or chunking settings also requires rebuilding the index.
+
+See [config.py](src/smartdesk/config.py) for all supported settings.
+
+</details>
+
+<a id="switching-models"></a>
+
+<details>
+<summary><strong>Switching Models</strong></summary>
+
+Configure the models in `.env`:
+
+```dotenv
+SMARTDESK_CHAT_MODEL=gpt-4o-mini
+SMARTDESK_FALLBACK_MODEL=gpt-4o
+SMARTDESK_EMBEDDING_MODEL=text-embedding-3-small
+```
+
+- **Chat model:** used for classification, answering, and ticket drafting.
+- **Fallback model:** optional alternative when the primary chat model encounters a recoverable failure.
+- **Embedding model:** converts questions and document passages into vectors for search.
+
+Use model IDs supported by your OpenAI account. Restart the application after changing settings.
+
+**Changing the embedding model requires rebuilding the knowledge-base index.** Stop the app before ingestion, rebuild the index, then restart. Changing only the chat or fallback model does not require reindexing.
+
+</details>
+
+<a id="session-and-feedback"></a>
+
+<details>
+<summary><strong>Session and Feedback</strong></summary>
+
+Conversations are saved to the signed-in employee's account and remain available after sign-out or a server restart. Select **Previous conversations > Resume** to continue a saved chat. Resuming does not automatically submit a ticket; confirmation is still required.
+
+Employees can rate individual answers and leave a conversation comment. Feedback is stored locally for review.
+
+</details>
+
+<a id="project-documents"></a>
+
+<details>
+<summary><strong>Project documents</strong></summary>
+
+- [Architecture](docs/architecture/smartdesk-architecture.md)
+- [Decision log](docs/decision-log.md): decisions, assumptions, and validation tasks
+- [Architecture decision records](docs/adr/)
+- [Glossary](GLOSSARY.md): domain vocabulary
+
+</details>
+
+<a id="setup-and-deployment"></a>
+
+---
+
+**Setup & Deployment**
 
 <a id="run-locally"></a>
 
@@ -358,49 +474,6 @@ Your index, accounts, saved conversations, and other persistent data remain in t
 
 </details>
 
-<a id="tests"></a>
-
-<details>
-<summary><strong>Tests</strong></summary>
-
-Run these commands from the repository root after installing dependencies with `uv sync --locked`:
-
-```bash
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run pyright
-```
-
-The tests use offline models and mocked integrations, so they do not require API credentials or create real Jira tickets. They cover routing, answer validation, ticket confirmation, account access, saved conversations, and UI behavior.
-
-Live retrieval and answer-quality evaluations are separate. See [Evaluation and Results](#evaluation-and-results) for running them with your own API credentials.
-
-</details>
-
-<a id="switching-models"></a>
-
-<details>
-<summary><strong>Switching Models</strong></summary>
-
-Configure the models in `.env`:
-
-```dotenv
-SMARTDESK_CHAT_MODEL=gpt-4o-mini
-SMARTDESK_FALLBACK_MODEL=gpt-4o
-SMARTDESK_EMBEDDING_MODEL=text-embedding-3-small
-```
-
-- **Chat model:** used for classification, answering, and ticket drafting.
-- **Fallback model:** optional alternative when the primary chat model encounters a recoverable failure.
-- **Embedding model:** converts questions and document passages into vectors for search.
-
-Use model IDs supported by your OpenAI account. Restart the application after changing settings.
-
-**Changing the embedding model requires rebuilding the knowledge-base index.** Stop the app before ingestion, rebuild the index, then restart. Changing only the chat or fallback model does not require reindexing.
-
-</details>
-
 <a id="deploy-to-aws-ec2"></a>
 
 <details>
@@ -429,54 +502,45 @@ The current deployment uses an SSH tunnel for access. A public HTTPS endpoint re
 
 </details>
 
-<a id="session-and-feedback"></a>
+<a id="troubleshooting"></a>
 
 <details>
-<summary><strong>Session and Feedback</strong></summary>
+<summary><strong>Troubleshooting</strong></summary>
 
-Conversations are saved to the signed-in employee's account and remain available after sign-out or a server restart. Select **Previous conversations > Resume** to continue a saved chat. Resuming does not automatically submit a ticket; confirmation is still required.
-
-Employees can rate individual answers and leave a conversation comment. Feedback is stored locally for review.
+| Symptom | Action |
+| --- | --- |
+| Qdrant storage folder is already accessed | Stop other SmartDesk/ingestion processes using that index. The live Retrieval tab shares the app's open index; a separate CLI evaluator may need exclusive access. |
+| Missing, outdated, or incompatible index | Stop the app, rerun ingestion with the intended embedding/chunking settings, then restart. |
+| First hybrid/BGE startup is slow | Allow the initial model download and BM25 encoding to complete. Cached model assets are reused on later runs. |
+| Cannot sign in | Create an account with `smartdesk.tools.create_user`; check the configured auth database. No default credentials are shipped. |
+| Jira startup or lookup fails | Check the base URL, API token, project key, and service-account permissions; run `smartdesk.tools.check_jira`. Jira mode does not fall back to mock. |
+| LangSmith experiment link is missing | Configure the key and correct regional endpoint, then use the upload retry if shown. Application tracing and evaluation publishing are separate. |
 
 </details>
 
-<a id="configuration"></a>
+<a id="evaluation"></a>
+
+---
+
+**Evaluation**
+
+<a id="tests"></a>
 
 <details>
-<summary><strong>Configuration</strong></summary>
+<summary><strong>Tests</strong></summary>
 
-SmartDesk reads configuration from your local `.env` file. Use [.env.example](.env.example) as the template and keep credentials out of Git.
+Run these commands from the repository root after installing dependencies with `uv sync --locked`:
 
-| Setting | Purpose |
-| --- | --- |
-| `SMARTDESK_LLM_PROVIDER` | Select `openai` for live answers or `offline` for development |
-| `OPENAI_API_KEY` | Authenticate OpenAI requests |
-| `SMARTDESK_CHAT_MODEL` | Model used for classification, answering, and ticket drafting |
-| `SMARTDESK_FALLBACK_MODEL` | Optional alternative chat model |
-| `SMARTDESK_EMBEDDING_MODEL` | Model used to embed documents and questions |
-| `SMARTDESK_TICKETING_PROVIDER` | Select `jira` for live integration or `mock` for development |
-| `SMARTDESK_JIRA_*` | Jira site, service-account credentials, and project settings |
-| `SMARTDESK_RETRIEVAL_MODE` | Select `dense` or `hybrid` search |
-| `SMARTDESK_RERANK` | Enable or disable reranking |
-| `LANGSMITH_TRACING` | Enable workflow tracing |
-| `LANGSMITH_API_KEY` | Authenticate tracing and evaluation publishing |
-
-### Hybrid Retrieval
-
-To use the hybrid search and local reranking configuration deployed on AWS:
-
-```dotenv
-SMARTDESK_RETRIEVAL_MODE=hybrid
-SMARTDESK_SPARSE_BACKEND=qdrant
-SMARTDESK_RERANK=true
-SMARTDESK_RERANK_PROVIDER=bge
-SMARTDESK_RETRIEVAL_PASSAGE_ORDER=rank
-SMARTDESK_MODEL_CACHE_DIR=var/models
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
 ```
 
-BM25 and BGE model files download on first use and are cached locally. Restart the application after configuration changes. Changing the embedding model or chunking settings also requires rebuilding the index.
+The tests use offline models and mocked integrations, so they do not require API credentials or create real Jira tickets. They cover routing, answer validation, ticket confirmation, account access, saved conversations, and UI behavior.
 
-See [config.py](src/smartdesk/config.py) for all supported settings.
+Live retrieval and answer-quality evaluations are separate. See [Evaluation and Results](#evaluation-and-results) for running them with your own API credentials.
 
 </details>
 
@@ -525,50 +589,5 @@ Scores have different denominators because some measures do not apply to every r
 These are development results with uncalibrated model judges. They precede subsequent fixes and manual checks and do not represent a fresh evaluation of the latest deployment.
 
 See the [evaluation guide](evaluation/README.md) and [results review](evaluation/reports/november-2026-export-review.md) for datasets, scoring details, and known issues.
-
-</details>
-
-<a id="submission-demo-the-three-core-flows"></a>
-
-<details>
-<summary><strong>Submission demo: the three core flows</strong></summary>
-
-Record a 3–5-minute video or annotated screenshots using OpenAI-backed answering and **live Jira**. Before recording, finish the setup, create a login account, and verify the Jira connection. The signed-in employee email supplies the ticket contact; the Jira service-account email authenticates the integration.
-
-1. **Grounded answer:** ask "How do I reset my password" Show the answer, citation, and supporting document. Ask a follow-up to demonstrate retained context.
-2. **Confirmed ticket creation:** describe a specific unresolved issue such as "My external monitor keeps flickering." Show the response or support offer, review/edit the draft, explicitly confirm, and show the returned Jira ID/link and the issue in Jira. Do not assume the model will use identical wording on every run.
-3. **Ticket status:** open **My tickets** or ask for ticket status. Show a fresh lookup and one ticket's status/update. Use an account with multiple tickets to demonstrate selection; use a separate administrator-created account with no tickets to demonstrate the empty state.
-
-Use test accounts and a project where creating demo issues is authorized. Keep credentials out of the recording. Mock ticketing is useful for rehearsals, but it does not demonstrate live external API integration. The older [mock rehearsal guide](docs/demo-guide.md) describes a previous UI and is not the current submission script.
-
-The required repository artifacts are source code, the KB documents, `.env.example`, `uv.lock`, setup instructions, and the architecture diagram. Add the video link or annotated screenshots to the submission when recorded. This README does not claim that a full live rubric audit or submission recording has been completed.
-
-</details>
-
-<a id="troubleshooting"></a>
-
-<details>
-<summary><strong>Troubleshooting</strong></summary>
-
-| Symptom | Action |
-| --- | --- |
-| Qdrant storage folder is already accessed | Stop other SmartDesk/ingestion processes using that index. The live Retrieval tab shares the app's open index; a separate CLI evaluator may need exclusive access. |
-| Missing, outdated, or incompatible index | Stop the app, rerun ingestion with the intended embedding/chunking settings, then restart. |
-| First hybrid/BGE startup is slow | Allow the initial model download and BM25 encoding to complete. Cached model assets are reused on later runs. |
-| Cannot sign in | Create an account with `smartdesk.tools.create_user`; check the configured auth database. No default credentials are shipped. |
-| Jira startup or lookup fails | Check the base URL, API token, project key, and service-account permissions; run `smartdesk.tools.check_jira`. Jira mode does not fall back to mock. |
-| LangSmith experiment link is missing | Configure the key and correct regional endpoint, then use the upload retry if shown. Application tracing and evaluation publishing are separate. |
-
-</details>
-
-<a id="project-documents"></a>
-
-<details>
-<summary><strong>Project documents</strong></summary>
-
-- [Architecture](docs/architecture/smartdesk-architecture.md)
-- [Decision log](docs/decision-log.md): decisions, assumptions, and validation tasks
-- [Architecture decision records](docs/adr/)
-- [Glossary](GLOSSARY.md): domain vocabulary
 
 </details>
