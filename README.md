@@ -9,7 +9,7 @@
 
 <a id="overview"></a>
 
-# SmartDesk AI
+<p><strong>SmartDesk AI</strong></p>
 
 SmartDesk AI is an employee help desk assistant for **NovaTech Solutions**. It gives employees one place to get help with IT issues, HR policies, onboarding, and payroll questions.
 
@@ -22,7 +22,7 @@ Employees can:
 
 <a id="features"></a>
 
-<details>
+<details open>
 <summary><strong>Features</strong></summary>
 
 | Feature | What it does |
@@ -42,7 +42,7 @@ Employees can:
 
 <a id="technology-stack"></a>
 
-<details>
+<details open>
 <summary><strong>Technology stack</strong></summary>
 
 | Component | Technology and purpose |
@@ -69,8 +69,8 @@ Employees can:
 
 <a id="architecture"></a>
 
-<details>
-<summary><strong>4.a Architecture Overview</strong></summary>
+<details open>
+<summary><strong>Architecture Overview</strong></summary>
 
 SmartDesk's architecture has six main parts:
 
@@ -102,7 +102,7 @@ See the [architecture documentation](docs/architecture/smartdesk-architecture.md
 
 <a id="project-structure"></a>
 
-<details>
+<details open>
 <summary><strong>Project Structure</strong></summary>
 
 ```text
@@ -138,7 +138,7 @@ SmartDeskAgent_AI/
 
 <a id="submission-demo-the-three-core-flows"></a>
 
-<details>
+<details open>
 <summary><strong>Submission demo: the three core flows</strong></summary>
 
 Record a 3–5-minute video or annotated screenshots using OpenAI-backed answering and **live Jira**. Before recording, finish the setup, create a login account, and verify the Jira connection. The signed-in employee email supplies the ticket contact; the Jira service-account email authenticates the integration.

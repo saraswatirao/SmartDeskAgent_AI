@@ -9,7 +9,7 @@
 
 <a id="setup-and-deployment"></a>
 
-# Setup & Deployment
+<p><strong>Setup &amp; Deployment</strong></p>
 
 <a id="run-locally"></a>
 

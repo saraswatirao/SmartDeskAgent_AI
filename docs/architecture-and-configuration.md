@@ -9,12 +9,12 @@
 
 <a id="architecture-and-configuration"></a>
 
-# Architecture & Configuration
+<p><strong>Architecture &amp; Configuration</strong></p>
 
 <a id="high-level-design"></a>
 
 <details>
-<summary><strong>4.b High-Level Design</strong></summary>
+<summary><strong>High-Level Design</strong></summary>
 
 ![SmartDesk high-level design](architecture/smartdesk-hld.png)
 
@@ -25,7 +25,7 @@ The mixed-domain box represents calling both specialists and combining their res
 <a id="hybrid-rag"></a>
 
 <details>
-<summary><strong>4.c Hybrid RAG</strong></summary>
+<summary><strong>Hybrid RAG</strong></summary>
 
 With the hybrid/BGE configuration enabled, SmartDesk combines semantic search and keyword matching before generating an answer:
 
