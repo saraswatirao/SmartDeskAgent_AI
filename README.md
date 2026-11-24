@@ -9,22 +9,15 @@ Employees can:
 - **Follow progress:** check ticket status and read updates from the support team.
 - **Continue later:** return to a saved conversation without starting over.
 
-<a id="navigation"></a>
+**Explore SmartDesk**
 
-<details>
-<summary><h2>Navigation</h2></summary>
-
-- [Setup](#run-locally) · [Sign-in](#4-create-an-employee-account) · [Run](#5-start-smartdesk)
-- [Architecture](#architecture) · [Hybrid RAG](#hybrid-rag) · [Knowledge base](#knowledge-base-and-chunking)
-- [Deployment](#deploy-to-aws-ec2) · [Evaluation results](#evaluation-and-results)
-- [Demo walkthrough](#submission-demo-the-three-core-flows) · [Troubleshooting](#troubleshooting)
-
-</details>
+| [Features](#features) | [4.b High-Level Design](#high-level-design) | [4.c Hybrid RAG](#hybrid-rag) | [Docker Compose](#run-with-docker-compose) | [Switching Models](#switching-models) | [Usage](#usage) |
+| --- | --- | --- | --- | --- | --- |
 
 <a id="features"></a>
 
 <details>
-<summary><h2>Features</h2></summary>
+<summary><strong>Features</strong></summary>
 
 | Feature | What it does |
 | --- | --- |
@@ -44,7 +37,7 @@ Employees can:
 <a id="technology-stack"></a>
 
 <details>
-<summary><h2>Technology stack</h2></summary>
+<summary><strong>Technology stack</strong></summary>
 
 | Component | Technology and purpose |
 | --- | --- |
@@ -71,7 +64,7 @@ Employees can:
 <a id="architecture"></a>
 
 <details>
-<summary><h2>Architecture</h2></summary>
+<summary><strong>Architecture</strong></summary>
 
 <details>
 <summary><strong>4.a Architecture Overview</strong></summary>
@@ -104,6 +97,8 @@ See the [architecture documentation](docs/architecture/smartdesk-architecture.md
 
 </details>
 
+<a id="high-level-design"></a>
+
 <details>
 <summary><strong>4.b High-Level Design</strong></summary>
 
@@ -133,7 +128,7 @@ Reranker scores determine relevance order, while the original dense cosine score
 <a id="knowledge-base-and-chunking"></a>
 
 <details>
-<summary><h2>Knowledge Base and Chunking</h2></summary>
+<summary><strong>Knowledge Base and Chunking</strong></summary>
 
 SmartDesk uses **34 company documents** covering IT support, HR policies, onboarding, and payroll. The source documents are available in [knowledge-base/documents](knowledge-base/documents/).
 
@@ -150,7 +145,7 @@ This approach helps preserve policy conditions, exceptions, and troubleshooting 
 <a id="project-structure"></a>
 
 <details>
-<summary><h2>Project Structure</h2></summary>
+<summary><strong>Project Structure</strong></summary>
 
 ```text
 SmartDeskAgent_AI/
@@ -186,7 +181,7 @@ SmartDeskAgent_AI/
 <a id="run-locally"></a>
 
 <details>
-<summary><h2>Run Locally</h2></summary>
+<summary><strong>Run Locally</strong></summary>
 
 Run SmartDesk directly on your computer using Python and uv.
 
@@ -279,7 +274,7 @@ Open **http://localhost:8501** and sign in with the employee account you created
 <a id="run-with-docker-compose"></a>
 
 <details>
-<summary><h2>Run with Docker Compose</h2></summary>
+<summary><strong>Run with Docker Compose</strong></summary>
 
 Run SmartDesk in a container without installing Python or uv on your computer.
 
@@ -366,7 +361,7 @@ Your index, accounts, saved conversations, and other persistent data remain in t
 <a id="tests"></a>
 
 <details>
-<summary><h2>Tests</h2></summary>
+<summary><strong>Tests</strong></summary>
 
 Run these commands from the repository root after installing dependencies with `uv sync --locked`:
 
@@ -386,7 +381,7 @@ Live retrieval and answer-quality evaluations are separate. See [Evaluation and 
 <a id="switching-models"></a>
 
 <details>
-<summary><h2>Switching Models</h2></summary>
+<summary><strong>Switching Models</strong></summary>
 
 Configure the models in `.env`:
 
@@ -409,7 +404,7 @@ Use model IDs supported by your OpenAI account. Restart the application after ch
 <a id="deploy-to-aws-ec2"></a>
 
 <details>
-<summary><h2>Deploy to AWS EC2</h2></summary>
+<summary><strong>Deploy to AWS EC2</strong></summary>
 
 SmartDesk can be deployed on **AWS EC2 using Docker Compose**, with persistent storage for the knowledge-base index, employee accounts, saved conversations, and application records.
 
@@ -422,7 +417,7 @@ The current deployment uses an SSH tunnel for access. A public HTTPS endpoint re
 <a id="usage"></a>
 
 <details>
-<summary><h2>Usage</h2></summary>
+<summary><strong>Usage</strong></summary>
 
 - **Ask a question:** enter an IT, HR, onboarding, or payroll question. Open a source to read the supporting company guidance.
 - **Request support:** describe the issue, review and edit the ticket draft, then confirm submission. Nothing is sent before confirmation.
@@ -437,7 +432,7 @@ The current deployment uses an SSH tunnel for access. A public HTTPS endpoint re
 <a id="session-and-feedback"></a>
 
 <details>
-<summary><h2>Session and Feedback</h2></summary>
+<summary><strong>Session and Feedback</strong></summary>
 
 Conversations are saved to the signed-in employee's account and remain available after sign-out or a server restart. Select **Previous conversations > Resume** to continue a saved chat. Resuming does not automatically submit a ticket; confirmation is still required.
 
@@ -448,7 +443,7 @@ Employees can rate individual answers and leave a conversation comment. Feedback
 <a id="configuration"></a>
 
 <details>
-<summary><h2>Configuration</h2></summary>
+<summary><strong>Configuration</strong></summary>
 
 SmartDesk reads configuration from your local `.env` file. Use [.env.example](.env.example) as the template and keep credentials out of Git.
 
@@ -488,7 +483,7 @@ See [config.py](src/smartdesk/config.py) for all supported settings.
 <a id="evaluation-and-results"></a>
 
 <details>
-<summary><h2>Evaluation and Results</h2></summary>
+<summary><strong>Evaluation and Results</strong></summary>
 
 SmartDesk evaluates three parts of the application:
 
@@ -536,7 +531,7 @@ See the [evaluation guide](evaluation/README.md) and [results review](evaluation
 <a id="submission-demo-the-three-core-flows"></a>
 
 <details>
-<summary><h2>Submission demo: the three core flows</h2></summary>
+<summary><strong>Submission demo: the three core flows</strong></summary>
 
 Record a 3–5-minute video or annotated screenshots using OpenAI-backed answering and **live Jira**. Before recording, finish the setup, create a login account, and verify the Jira connection. The signed-in employee email supplies the ticket contact; the Jira service-account email authenticates the integration.
 
@@ -553,7 +548,7 @@ The required repository artifacts are source code, the KB documents, `.env.examp
 <a id="troubleshooting"></a>
 
 <details>
-<summary><h2>Troubleshooting</h2></summary>
+<summary><strong>Troubleshooting</strong></summary>
 
 | Symptom | Action |
 | --- | --- |
@@ -569,7 +564,7 @@ The required repository artifacts are source code, the KB documents, `.env.examp
 <a id="project-documents"></a>
 
 <details>
-<summary><h2>Project documents</h2></summary>
+<summary><strong>Project documents</strong></summary>
 
 - [Architecture](docs/architecture/smartdesk-architecture.md)
 - [Decision log](docs/decision-log.md): decisions, assumptions, and validation tasks
