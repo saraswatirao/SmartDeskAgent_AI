@@ -9,14 +9,22 @@ Employees can:
 - **Follow progress:** check ticket status and read updates from the support team.
 - **Continue later:** return to a saved conversation without starting over.
 
-## Navigation
+<a id="navigation"></a>
+
+<details>
+<summary><h2>Navigation</h2></summary>
 
 - [Setup](#run-locally) · [Sign-in](#4-create-an-employee-account) · [Run](#5-start-smartdesk)
 - [Architecture](#architecture) · [Hybrid RAG](#hybrid-rag) · [Knowledge base](#knowledge-base-and-chunking)
 - [Deployment](#deploy-to-aws-ec2) · [Evaluation results](#evaluation-and-results)
-- [Demo walkthrough](#submission-demo-the-three-core-flows) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting)
+- [Demo walkthrough](#submission-demo-the-three-core-flows) · [Troubleshooting](#troubleshooting)
 
-## Features
+</details>
+
+<a id="features"></a>
+
+<details>
+<summary><h2>Features</h2></summary>
 
 | Feature | What it does |
 | --- | --- |
@@ -31,7 +39,12 @@ Employees can:
 | Answer feedback | Lets employees rate answers and leave feedback about their experience. |
 | Quality evaluation | Measures routing, retrieval, and answer quality, with saved results available for review. |
 
-## Technology stack
+</details>
+
+<a id="technology-stack"></a>
+
+<details>
+<summary><h2>Technology stack</h2></summary>
 
 | Component | Technology and purpose |
 | --- | --- |
@@ -53,7 +66,12 @@ Employees can:
 | Deployment | **Docker Compose on AWS EC2** — application hosting, persistent storage, and container health checks |
 | Code checks | **pytest, Streamlit AppTest, Ruff, and Pyright** — testing, UI checks, linting, formatting, and type checking |
 
-## Architecture
+</details>
+
+<a id="architecture"></a>
+
+<details>
+<summary><h2>Architecture</h2></summary>
 
 <details>
 <summary><strong>4.a Architecture Overview</strong></summary>
@@ -108,11 +126,14 @@ Dense search finds semantically related passages. BM25 helps match exact policy 
 
 Reranker scores determine relevance order, while the original dense cosine scores remain the basis for the confidence gate. Citation and coverage checks provide additional grounding safeguards. The retrieval evaluation compares the individual stages; answer-quality evaluation checks the resulting answers.
 
-Dense-only retrieval remains available. See [hybrid RAG configuration](#hybrid-retrieval) to enable Qdrant BM25 and local BGE reranking.
+</details>
 
 </details>
 
-## Knowledge Base and Chunking
+<a id="knowledge-base-and-chunking"></a>
+
+<details>
+<summary><h2>Knowledge Base and Chunking</h2></summary>
 
 SmartDesk uses **34 company documents** covering IT support, HR policies, onboarding, and payroll. The source documents are available in [knowledge-base/documents](knowledge-base/documents/).
 
@@ -124,7 +145,48 @@ Each chunk is stored as a **Qdrant point with a dense embedding vector**, produc
 
 This approach helps preserve policy conditions, exceptions, and troubleshooting steps while allowing SmartDesk to retrieve relevant passages instead of entire documents.
 
-## Run Locally
+</details>
+
+<a id="project-structure"></a>
+
+<details>
+<summary><h2>Project Structure</h2></summary>
+
+```text
+SmartDeskAgent_AI/
+|-- src/smartdesk/
+|   |-- ui/                 # Streamlit screens and components
+|   |-- app/                # Application service and dependency setup
+|   |-- orchestrator/       # LangGraph workflow and conversation routing
+|   |-- agents/             # IT and HR specialist agents
+|   |-- answering/          # Answer generation, coverage, and citation checks
+|   |-- kb/                 # Document loading and chunking
+|   |-- retrieval/          # Qdrant indexing, hybrid search, and reranking
+|   |-- drafting/           # Ticket drafts, confirmation, and creation ledger
+|   |-- ticketing/          # Jira integration and mock adapter
+|   |-- status/             # Ticket lookup and status responses
+|   |-- llm/                # Model clients, retries, and fallback
+|   |-- observability/      # Logging and LangSmith tracing
+|   |-- evaluation/         # Evaluation execution and scoring
+|   |-- tools/              # Indexing, account, and evaluation commands
+|-- knowledge-base/
+|   |-- documents/          # Company policy and support documents
+|-- evaluation/             # Evaluation datasets and reports
+|-- tests/                  # Automated tests
+|-- docs/                   # Architecture, deployment, and design decisions
+|-- .env.example            # Environment configuration template
+|-- Dockerfile              # Container image definition
+|-- compose.yaml            # Docker Compose configuration
+|-- pyproject.toml          # Project metadata and dependencies
+|-- uv.lock                 # Locked dependency versions
+```
+
+</details>
+
+<a id="run-locally"></a>
+
+<details>
+<summary><h2>Run Locally</h2></summary>
 
 Run SmartDesk directly on your computer using Python and uv.
 
@@ -170,7 +232,7 @@ SMARTDESK_EMBEDDING_MODEL=text-embedding-3-small
 
 Choose one ticketing mode:
 
-**Live Jira ? creates and retrieves real tickets:**
+**Live Jira - creates and retrieves real tickets:**
 
 ```dotenv
 SMARTDESK_TICKETING_PROVIDER=jira
@@ -180,15 +242,13 @@ SMARTDESK_JIRA_API_TOKEN=<jira-api-token>
 SMARTDESK_JIRA_PROJECT_KEY=<project-key>
 ```
 
-**Mock ? try ticket workflows without Jira credentials:**
+**Mock - try ticket workflows without Jira credentials:**
 
 ```dotenv
 SMARTDESK_TICKETING_PROVIDER=mock
 ```
 
 Mock tickets remain in memory and are cleared when the application restarts.
-
-The default retrieval mode is dense search. To use the deployed hybrid-search and BGE-reranking configuration, follow [Hybrid RAG configuration](#hybrid-retrieval) before starting the app. The first hybrid startup downloads local model files and may take additional time.
 
 ### 3. Build the knowledge-base index
 
@@ -204,7 +264,7 @@ This processes the included documents, generates embeddings, and builds the loca
 uv run python -m smartdesk.tools.create_user --email demo@novatech.example
 ```
 
-Enter a **10?16-character password** when prompted. This employee account is separate from the Jira service account.
+Enter a **10-16-character password** when prompted. This employee account is separate from the Jira service account.
 
 ### 5. Start SmartDesk
 
@@ -214,7 +274,12 @@ uv run streamlit run src/smartdesk/ui/streamlit_app.py --server.address localhos
 
 Open **http://localhost:8501** and sign in with the employee account you created. Knowledge-base answers use your OpenAI account; confirmed ticket creation uses the ticketing mode selected above.
 
-## Run with Docker Compose
+</details>
+
+<a id="run-with-docker-compose"></a>
+
+<details>
+<summary><h2>Run with Docker Compose</h2></summary>
 
 Run SmartDesk in a container without installing Python or uv on your computer.
 
@@ -271,7 +336,7 @@ Stop any locally running SmartDesk instance before using the same index through 
 docker compose run --rm smartdesk python -m smartdesk.tools.create_user --email demo@novatech.example
 ```
 
-Enter a **10?16-character password** when prompted. Skip this step if the account already exists in the mounted database.
+Enter a **10-16-character password** when prompted. Skip this step if the account already exists in the mounted database.
 
 ### 6. Start SmartDesk
 
@@ -296,7 +361,12 @@ docker compose down
 
 Your index, accounts, saved conversations, and other persistent data remain in the mounted folders.
 
-## Tests
+</details>
+
+<a id="tests"></a>
+
+<details>
+<summary><h2>Tests</h2></summary>
 
 Run these commands from the repository root after installing dependencies with `uv sync --locked`:
 
@@ -311,7 +381,12 @@ The tests use offline models and mocked integrations, so they do not require API
 
 Live retrieval and answer-quality evaluations are separate. See [Evaluation and Results](#evaluation-and-results) for running them with your own API credentials.
 
-## Switching Models
+</details>
+
+<a id="switching-models"></a>
+
+<details>
+<summary><h2>Switching Models</h2></summary>
 
 Configure the models in `.env`:
 
@@ -329,7 +404,12 @@ Use model IDs supported by your OpenAI account. Restart the application after ch
 
 **Changing the embedding model requires rebuilding the knowledge-base index.** Stop the app before ingestion, rebuild the index, then restart. Changing only the chat or fallback model does not require reindexing.
 
-## Deploy to AWS EC2
+</details>
+
+<a id="deploy-to-aws-ec2"></a>
+
+<details>
+<summary><h2>Deploy to AWS EC2</h2></summary>
 
 SmartDesk can be deployed on **AWS EC2 using Docker Compose**, with persistent storage for the knowledge-base index, employee accounts, saved conversations, and application records.
 
@@ -337,7 +417,12 @@ See the [AWS Deployment Guide](docs/docker-deployment.md) for server setup, conf
 
 The current deployment uses an SSH tunnel for access. A public HTTPS endpoint requires additional configuration.
 
-## Usage
+</details>
+
+<a id="usage"></a>
+
+<details>
+<summary><h2>Usage</h2></summary>
 
 - **Ask a question:** enter an IT, HR, onboarding, or payroll question. Open a source to read the supporting company guidance.
 - **Request support:** describe the issue, review and edit the ticket draft, then confirm submission. Nothing is sent before confirmation.
@@ -347,13 +432,23 @@ The current deployment uses an SSH tunnel for access. A public HTTPS endpoint re
 - **Give feedback:** rate an answer using the thumbs buttons or select **Leave feedback** to add a comment.
 - **Sign out:** end your login session. Saved conversations remain available for your next visit.
 
-## Session and Feedback
+</details>
 
-Conversations are saved to the signed-in employee?s account and remain available after sign-out or a server restart. Select **Previous conversations ? Resume** to continue a saved chat. Resuming does not automatically submit a ticket; confirmation is still required.
+<a id="session-and-feedback"></a>
+
+<details>
+<summary><h2>Session and Feedback</h2></summary>
+
+Conversations are saved to the signed-in employee's account and remain available after sign-out or a server restart. Select **Previous conversations > Resume** to continue a saved chat. Resuming does not automatically submit a ticket; confirmation is still required.
 
 Employees can rate individual answers and leave a conversation comment. Feedback is stored locally for review.
 
-## Configuration
+</details>
+
+<a id="configuration"></a>
+
+<details>
+<summary><h2>Configuration</h2></summary>
 
 SmartDesk reads configuration from your local `.env` file. Use [.env.example](.env.example) as the template and keep credentials out of Git.
 
@@ -388,7 +483,12 @@ BM25 and BGE model files download on first use and are cached locally. Restart t
 
 See [config.py](src/smartdesk/config.py) for all supported settings.
 
-## Evaluation and Results
+</details>
+
+<a id="evaluation-and-results"></a>
+
+<details>
+<summary><h2>Evaluation and Results</h2></summary>
 
 SmartDesk evaluates three parts of the application:
 
@@ -396,7 +496,7 @@ SmartDesk evaluates three parts of the application:
 - **Retrieval:** whether search returns the relevant knowledge-base passages.
 - **Answer quality:** whether responses are correct, grounded, relevant, cited, and appropriately escalated.
 
-Open **Discover SmartDesk ? Quality Checks** to run evaluations or review saved results. Results can be published to **LangSmith** for comparison. Live evaluations require API credentials and may incur charges; evaluation ticket operations use mock ticketing.
+Open **Discover SmartDesk > Quality Checks** to run evaluations or review saved results. Results can be published to **LangSmith** for comparison. Live evaluations require API credentials and may incur charges; evaluation ticket operations use mock ticketing.
 
 ### Retrieval Comparison
 
@@ -431,11 +531,16 @@ These are development results with uncalibrated model judges. They precede subse
 
 See the [evaluation guide](evaluation/README.md) and [results review](evaluation/reports/november-2026-export-review.md) for datasets, scoring details, and known issues.
 
-## Submission demo: the three core flows
+</details>
+
+<a id="submission-demo-the-three-core-flows"></a>
+
+<details>
+<summary><h2>Submission demo: the three core flows</h2></summary>
 
 Record a 3–5-minute video or annotated screenshots using OpenAI-backed answering and **live Jira**. Before recording, finish the setup, create a login account, and verify the Jira connection. The signed-in employee email supplies the ticket contact; the Jira service-account email authenticates the integration.
 
-1. **Grounded answer:** ask "How do I reset my password?" Show the answer, citation, and supporting document. Ask a follow-up to demonstrate retained context.
+1. **Grounded answer:** ask "How do I reset my password" Show the answer, citation, and supporting document. Ask a follow-up to demonstrate retained context.
 2. **Confirmed ticket creation:** describe a specific unresolved issue such as "My external monitor keeps flickering." Show the response or support offer, review/edit the draft, explicitly confirm, and show the returned Jira ID/link and the issue in Jira. Do not assume the model will use identical wording on every run.
 3. **Ticket status:** open **My tickets** or ask for ticket status. Show a fresh lookup and one ticket's status/update. Use an account with multiple tickets to demonstrate selection; use a separate administrator-created account with no tickets to demonstrate the empty state.
 
@@ -443,7 +548,12 @@ Use test accounts and a project where creating demo issues is authorized. Keep c
 
 The required repository artifacts are source code, the KB documents, `.env.example`, `uv.lock`, setup instructions, and the architecture diagram. Add the video link or annotated screenshots to the submission when recorded. This README does not claim that a full live rubric audit or submission recording has been completed.
 
-## Troubleshooting
+</details>
+
+<a id="troubleshooting"></a>
+
+<details>
+<summary><h2>Troubleshooting</h2></summary>
 
 | Symptom | Action |
 | --- | --- |
@@ -454,54 +564,16 @@ The required repository artifacts are source code, the KB documents, `.env.examp
 | Jira startup or lookup fails | Check the base URL, API token, project key, and service-account permissions; run `smartdesk.tools.check_jira`. Jira mode does not fall back to mock. |
 | LangSmith experiment link is missing | Configure the key and correct regional endpoint, then use the upload retry if shown. Application tracing and evaluation publishing are separate. |
 
+</details>
 
+<a id="project-documents"></a>
 
-## Project Structure
-
-```text
-SmartDeskAgent_AI/
-??? src/smartdesk/
-?   ??? ui/                 # Streamlit screens and components
-?   ??? app/                # Application service and dependency setup
-?   ??? orchestrator/       # LangGraph workflow and conversation routing
-?   ??? agents/             # IT and HR specialist agents
-?   ??? answering/          # Answer generation, coverage, and citation checks
-?   ??? kb/                 # Document loading and chunking
-?   ??? retrieval/          # Qdrant indexing, hybrid search, and reranking
-?   ??? drafting/           # Ticket drafts, confirmation, and creation ledger
-?   ??? ticketing/          # Jira integration and mock adapter
-?   ??? status/             # Ticket lookup and status responses
-?   ??? llm/                # Model clients, retries, and fallback
-?   ??? observability/      # Logging and LangSmith tracing
-?   ??? evaluation/         # Evaluation execution and scoring
-?   ??? tools/              # Indexing, account, and evaluation commands
-??? knowledge-base/
-?   ??? documents/          # Company policy and support documents
-??? evaluation/             # Evaluation datasets and reports
-??? tests/                  # Automated tests
-??? docs/                   # Architecture, deployment, and design decisions
-??? .env.example            # Environment configuration template
-??? Dockerfile              # Container image definition
-??? compose.yaml            # Docker Compose configuration
-??? pyproject.toml          # Project metadata and dependencies
-??? uv.lock                 # Locked dependency versions
-```
-
-## Limitations
-
-- Answers depend on the curated KB and retrieved evidence. Model outputs can still require review; citations and automated checks do not guarantee correctness.
-- NovaTech and its policies are fictional. SmartDesk does not access personal HR records or verify employee-specific eligibility or fulfilment status.
-- Authentication uses local administrator-provisioned accounts, without SSO, self-service password reset, or email verification.
-- Saved conversations, accounts, feedback, and creation-ledger records use local SQLite files. Mock tickets remain in memory and do not survive a server restart. Snapshots save completed turns; an interrupted in-flight turn is not a resumable execution checkpoint.
-- Multiple workers or instances require additional deployment design for the local Qdrant index and in-memory session ownership. The Docker Compose deployment targets one EC2 instance and one app process. Core live workflows were manually checked; public HTTPS access has not been configured.
-- Manual follow-up checks still found unnecessary partial-answer wording and escalation for late expense claims and third-child insurance questions, missing access-related guidance in a first-week check-in answer, and an incomplete distinction between anonymous reporting channels. These remain unresolved; see the [evaluation review](evaluation/reports/november-2026-export-review.md).
-- Model retries, optional fallback, and friendly API-error handling exist in code, but live outage and fallback behavior were not demonstrated in the deployment review.
-- Similarity-based confidence is imperfect: an unsupported query can retrieve a related passage above the threshold. Answer coverage and grounding checks provide additional safeguards, but unknown-query rejection still needs broader end-to-end validation.
-- Activity Monitor shows tracing configuration and a conversation filter; it does not verify application trace delivery. Quality Checks publishes separate synthetic experiments. Your Session shows current or resumed conversation data; offline development responses do not have recorded routing metadata.
-
-## Project documents
+<details>
+<summary><h2>Project documents</h2></summary>
 
 - [Architecture](docs/architecture/smartdesk-architecture.md)
 - [Decision log](docs/decision-log.md): decisions, assumptions, and validation tasks
 - [Architecture decision records](docs/adr/)
 - [Glossary](GLOSSARY.md): domain vocabulary
+
+</details>
