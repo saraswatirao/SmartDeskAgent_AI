@@ -1,16 +1,18 @@
 """Qdrant sparse persistence and BGE ordering, using tiny mocked encoders (no downloads)."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 import pytest
 
 from smartdesk.kb.chunking import Chunk
+from smartdesk.kb.documents import Category
 from smartdesk.retrieval.rerank import BGEReranker
 from smartdesk.retrieval.vector_store import QdrantVectorStore, ScoredChunk
 
 
-def passage(ident, text, category="IT"):
+def passage(ident, text, category: Category = "IT"):
     return Chunk(
         chunk_id=ident,
         document_id=ident.split("#")[0],
@@ -79,23 +81,25 @@ def test_qdrant_sparse_persists_filters_and_preserves_dense(tmp_path, monkeypatc
         reopened.close()
 
 
-def test_bge_reorders_without_changing_cosine_or_passages(tmp_path):
+def test_bge_reorders_without_changing_cosine_or_passages(tmp_path, monkeypatch):
     hits = [
         ScoredChunk(passage("IT-01#a", "password"), 0.9),
         ScoredChunk(passage("IT-01#b", "reset password"), 0.8),
     ]
     reranker = BGEReranker(tmp_path)
-    reranker._model = SimpleNamespace(rerank=lambda *a, **kw: iter([-2, 4]))
+    monkeypatch.setattr(reranker, "_model", SimpleNamespace(rerank=lambda *a, **kw: iter([-2, 4])))
     ranked = reranker.rerank("reset", hits)
     assert [h.chunk.chunk_id for h in ranked] == ["IT-01#b", "IT-01#a"]
     assert [h.score for h in ranked] == [0.8, 0.9]
     assert [h.rank_score for h in ranked] == [4, -2]
-    reranker._model = SimpleNamespace(rerank=lambda *a, **kw: iter([float("nan"), 4]))
+    monkeypatch.setattr(
+        reranker, "_model", SimpleNamespace(rerank=lambda *a, **kw: iter([float("nan"), 4]))
+    )
     with pytest.raises(ValueError):
         reranker.rerank("reset", hits)
 
 
-def test_full_query_sparse_fusion_and_relevance_order_reach_caller(tmp_path):
+def test_full_query_sparse_fusion_and_relevance_order_reach_caller(tmp_path, monkeypatch):
     from smartdesk.retrieval.index import Retriever
 
     hits = [
@@ -108,15 +112,18 @@ def test_full_query_sparse_fusion_and_relevance_order_reach_caller(tmp_path):
         queries.append(query)
         return [(h.chunk, 1.0) for h in reversed(hits)]
 
-    store = SimpleNamespace(search=lambda *a, **kw: hits, sparse_search=sparse_search)
+    store: Any = SimpleNamespace(search=lambda *a, **kw: hits, sparse_search=sparse_search)
     reranker = BGEReranker(tmp_path)
-    reranker._model = SimpleNamespace(
+    model = SimpleNamespace(
         rerank=lambda query, texts, **kw: [10 if text == "passage 2" else 0 for text in texts]
     )
+    monkeypatch.setattr(reranker, "_model", model)
+    embedder: Any = SimpleNamespace(embed=lambda texts: [[1]])
+    manifest: Any = SimpleNamespace(chunk_count=3)
     retriever = Retriever(
         store,
-        SimpleNamespace(embed=lambda texts: [[1]]),
-        SimpleNamespace(chunk_count=3),
+        embedder,
+        manifest,
         2,
         mode="hybrid",
         reranker=reranker,

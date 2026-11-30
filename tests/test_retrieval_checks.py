@@ -1,6 +1,7 @@
 """Stage comparisons, confidence gating, checkpointing and UI without paid calls."""
 
 from types import SimpleNamespace as NS
+from typing import Any, cast
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -8,12 +9,13 @@ from streamlit.testing.v1 import AppTest
 from smartdesk.evaluation import retrieval_run as evaluation
 from smartdesk.evaluation.guard import require_approved
 from smartdesk.evaluation.routing_run import RoutingRuns
+from smartdesk.kb.chunking import Chunk
 from smartdesk.retrieval.index import Retriever
 from smartdesk.retrieval.vector_store import ScoredChunk
 
 
-def hit(ident, cosine=0.8, rank=1):
-    return ScoredChunk(NS(chunk_id=ident, text="Company policy"), cosine, rank)
+def hit(ident, cosine=0.8, rank: float | None = 1):
+    return ScoredChunk(cast(Chunk, NS(chunk_id=ident, text="Company policy")), cosine, rank)
 
 
 def settings():
@@ -31,16 +33,16 @@ def settings():
 def test_live_pipeline_equivalence_embedding_shared_and_no_store_close():
     calls = []
     hits = [hit("IT-01#a", 0.9, None), hit("IT-01#b", 0.85, None)]
-    store = NS(search=lambda *a, **kw: hits, sparse_search=lambda *a: [(hits[1].chunk, 1.0)])
-    reranker = NS(
+    store: Any = NS(search=lambda *a, **kw: hits, sparse_search=lambda *a: [(hits[1].chunk, 1.0)])
+    reranker: Any = NS(
         rerank=lambda query, pool: [ScoredChunk(h.chunk, h.score, i) for i, h in enumerate(pool)][
             ::-1
         ]
     )
     retriever = Retriever(
         store,
-        NS(embed=lambda texts: calls.append(texts) or [[1.0]]),
-        NS(chunk_count=2),
+        cast(Any, NS(embed=lambda texts: calls.append(texts) or [[1.0]])),
+        cast(Any, NS(chunk_count=2)),
         2,
         mode="hybrid",
         reranker=reranker,
@@ -174,7 +176,7 @@ retrieval_checks(service, "session")
     assert len(app.metric) == 4
     tables = [t.value for t in app.dataframe]
     category_table = next(t for t in tables if "Category" in t.columns)
-    assert category_table["Questions"].sum() == 10
+    assert sum(row["Questions"] for row in category_table.to_dict("records")) == 10
     assert app.selectbox(key="sd-retrieval-result").options[0].startswith("Retrieval-")
 
 

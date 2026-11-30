@@ -48,6 +48,7 @@ def test_saved_chat_survives_new_chat_logout_and_restart(tmp_path: Path) -> None
 
 def test_ticket_navigation_does_not_create_saved_chat(tmp_path: Path) -> None:
     service = service_at(tmp_path / "history.sqlite3")
+    assert service._conversations is not None
     with service.authenticated(Identity(EMAIL)):
         session = service.start_session()
         service.check_my_tickets(session)
@@ -63,6 +64,7 @@ def test_ticket_navigation_does_not_create_saved_chat(tmp_path: Path) -> None:
 def test_legacy_navigation_only_snapshot_is_hidden_without_deleting(tmp_path: Path) -> None:
     path = tmp_path / "history.sqlite3"
     service = service_at(path)
+    assert service._conversations is not None
     with service.authenticated(Identity(EMAIL)):
         session = service.start_session()
         service.check_my_tickets(session)
@@ -70,6 +72,7 @@ def test_legacy_navigation_only_snapshot_is_hidden_without_deleting(tmp_path: Pa
         kind, payload = service._checkpointer.serde.dumps_typed(state)
         service._conversations.save(session, EMAIL, "Check my tickets.", kind, payload)
     restarted = service_at(path)
+    assert restarted._conversations is not None
     with restarted.authenticated(Identity(EMAIL)):
         assert restarted.saved_conversations() == []
         assert len(restarted._conversations.list_for(EMAIL)) == 1

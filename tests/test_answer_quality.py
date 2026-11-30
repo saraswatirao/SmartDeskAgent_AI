@@ -334,7 +334,7 @@ answer_results(st.session_state.store, "test", st.session_state.settings)
     assert table.iloc[0]["Check"] == "Correctness"
     assert table.iloc[0]["Score"] == 1
     categories = app.dataframe[2].value
-    assert categories["Questions"].sum() == 5
+    assert sum(row["Questions"] for row in categories.to_dict("records")) == 5
     it = categories[categories["Category"] == "IT"].iloc[0]
     assert it["Correctness"] == "100.0%"
     assert it["Correctness judged"] == 1

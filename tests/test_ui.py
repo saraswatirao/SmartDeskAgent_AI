@@ -377,7 +377,7 @@ def test_my_tickets_lists_status_cards_and_opens_details() -> None:
     assert "Earlier investigation update." not in page
     assert "Latest update from the Support Team" in page
     details_card = next(
-        block.value
+        getattr(block, "value", "")
         for block in at.get("html")
         if 'class="sd-details-head"' in str(getattr(block, "value", ""))
     )

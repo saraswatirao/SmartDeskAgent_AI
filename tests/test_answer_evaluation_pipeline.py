@@ -2,6 +2,7 @@
 
 import threading
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from pydantic import SecretStr
@@ -122,7 +123,7 @@ def test_judge_workers_parallel_with_serial_callbacks_and_budget():
                 activity["active"] -= 1
             return result
 
-    client = Client()
+    client: Any = Client()
     tasks = plan([answered()]).tasks
     callbacks = []
     records, spent, finished = judges.run_judges_parallel(
