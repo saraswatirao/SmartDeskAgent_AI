@@ -121,6 +121,7 @@ def draft_button(at: AppTest, prefix: str) -> Any:
 @pytest.fixture(autouse=True)
 def quiet_streamlit(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("STREAMLIT_BROWSER_GATHER_USAGE_STATS", "false")
+    monkeypatch.setenv("SMARTDESK_LLM_PROVIDER", "offline")
     yield
 
 

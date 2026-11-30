@@ -89,6 +89,7 @@ def test_history_ui_resumes_owned_chat(tmp_path: Path, monkeypatch: pytest.Monke
     token = accounts.login(EMAIL, "DemoPassword!26")
     assert token is not None
     monkeypatch.setenv("SMARTDESK_AUTH_DB_PATH", str(accounts.path))
+    monkeypatch.setenv("SMARTDESK_LLM_PROVIDER", "offline")
     service = service_at(tmp_path / "history.sqlite3")
     with service.authenticated(Identity(EMAIL)):
         old = service.start_session()

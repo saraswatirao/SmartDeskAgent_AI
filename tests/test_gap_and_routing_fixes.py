@@ -359,7 +359,14 @@ def test_a_problem_report_isnt_a_ticket_request_and_a_readiness_question_isnt_a_
 ):
     text = classifier_text()
 
-    assert 'Describing a problem without any of these is "knowledge_base_question"' in text
+    assert (
+        "Describing a problem without an explicit request or this troubleshooting context is "
+        '"knowledge_base_question"'
+    ) in " ".join(text.split())
+    assert (
+        'still doesn\'t work" is "ticket_request" when those steps are present in this conversation'
+        in text
+    )
     assert "without referring to a ticket or a request they raised" in text
 
 

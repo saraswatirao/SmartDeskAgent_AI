@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from smartdesk.app.service import ApplicationService
@@ -44,7 +45,10 @@ def test_session_summary_is_owner_scoped_and_survives_resume(tmp_path: Path) -> 
             service.session_summary(session)
 
 
-def test_session_ui_empty_and_feedback_state(tmp_path: Path) -> None:
+def test_session_ui_empty_and_feedback_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SMARTDESK_LLM_PROVIDER", "offline")
     service = ApplicationService(llm=OfflineLLM(), feedback_path=tmp_path / "feedback.sqlite3")
     app = Path(__file__).parents[1] / "src/smartdesk/ui/streamlit_app.py"
     at = AppTest.from_file(str(app), default_timeout=30)

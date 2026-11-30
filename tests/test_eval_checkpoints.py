@@ -84,6 +84,8 @@ class World:
             openai=lambda: SimpleNamespace(chat_models=("gpt-4o-mini",), embedding_model="embed"),
             retrieval_top_k=5,
             retrieval_min_score=0.35,
+            sparse_backend="local",
+            rerank_provider="llm",
             chunk_max_chars=1500,
             chunk_overlap_paragraphs=1,
             model_copy=lambda update: SimpleNamespace(**update),

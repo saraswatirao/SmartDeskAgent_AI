@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from smartdesk.app.service import ApplicationService
@@ -10,7 +11,10 @@ from smartdesk.llm.fake import OfflineLLM
 APP = str(Path(__file__).parents[1] / "src/smartdesk/ui/streamlit_app.py")
 
 
-def test_kb_navigation_reads_document_without_changing_conversation(tmp_path: Path) -> None:
+def test_kb_navigation_reads_document_without_changing_conversation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SMARTDESK_LLM_PROVIDER", "offline")
     service = ApplicationService(llm=OfflineLLM(), feedback_path=tmp_path / "feedback.sqlite3")
     at = AppTest.from_file(APP, default_timeout=30)
     at.session_state["smartdesk_service"] = service
