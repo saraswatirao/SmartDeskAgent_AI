@@ -46,7 +46,7 @@ SMARTDESK_RETRIEVAL_PASSAGE_ORDER=rank
 SMARTDESK_MODEL_CACHE_DIR=var/models
 ```
 
-These settings describe the configured application, not bare Python defaults. [config.py](../../src/smartdesk/config.py) still defines dense retrieval, reranking disabled, local sparse backend, LLM reranker provider, and cosine passage order when the respective settings are absent. Model IDs, fallback, Jira credentials, and tracing settings are loaded from the environment. No configuration values containing credentials are included here.
+The [.env.example](../../.env.example) template now selects this hybrid/BGE profile for local and Docker setup. These explicit template settings override the bare Python defaults: [config.py](../../src/smartdesk/config.py) retains dense retrieval, reranking disabled, local sparse backend, LLM reranker provider, and cosine passage order when the respective settings are absent. Model IDs, fallback, Jira credentials, and tracing settings are loaded from the environment. No configuration values containing credentials are included here.
 
 ## 2. Knowledge base and indexing
 

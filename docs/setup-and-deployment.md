@@ -58,6 +58,19 @@ SMARTDESK_CHAT_MODEL=gpt-4o-mini
 SMARTDESK_EMBEDDING_MODEL=text-embedding-3-small
 ```
 
+The copied template already selects the hybrid/BGE retrieval profile used by the deployment. Keep these values in `.env`:
+
+```dotenv
+SMARTDESK_RETRIEVAL_MODE=hybrid
+SMARTDESK_SPARSE_BACKEND=qdrant
+SMARTDESK_RERANK=true
+SMARTDESK_RERANK_PROVIDER=bge
+SMARTDESK_RETRIEVAL_PASSAGE_ORDER=rank
+SMARTDESK_MODEL_CACHE_DIR=var/models
+```
+
+On first use, BM25 and BGE model files download and are cached in `var/models`. BGE reranking runs locally on CPU; query embeddings and answer generation use OpenAI. See [Hybrid Retrieval](architecture-and-configuration.md#hybrid-retrieval) for configuration details.
+
 Choose one ticketing mode:
 
 **Live Jira - creates and retrieves real tickets:**
@@ -69,6 +82,14 @@ SMARTDESK_JIRA_EMAIL=<jira-service-account-email>
 SMARTDESK_JIRA_API_TOKEN=<jira-api-token>
 SMARTDESK_JIRA_PROJECT_KEY=<project-key>
 ```
+
+Before starting in Jira mode, follow [Jira Setup for Local Evaluation](jira-setup.md) to configure the Task work type, required custom fields, priority names, account permissions, and support-update comments. Then inspect the connection:
+
+```bash
+uv run python -m smartdesk.tools.check_jira
+```
+
+This is a read-only check; review the listed Task fields as described in the guide. It does not create a ticket.
 
 **Mock - try ticket workflows without Jira credentials:**
 
@@ -116,6 +137,8 @@ Run SmartDesk in a container without installing Python or uv on your computer.
 - **Git**
 - **Docker Desktop**, or Docker Engine with the Compose plugin
 - An `.env` file configured with your own credentials, as described in [Run Locally](#2-configure-the-environment)
+
+Use the same hybrid/BGE values shown above. Docker reads the same `.env` template and preserves downloaded models in the mounted `var/models` directory.
 
 ### 1. Clone the repository
 

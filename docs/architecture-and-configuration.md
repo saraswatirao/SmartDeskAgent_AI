@@ -77,7 +77,7 @@ SmartDesk reads configuration from your local `.env` file. Use [.env.example](..
 
 ### Hybrid Retrieval
 
-To use the hybrid search and local reranking configuration deployed on AWS:
+The `.env.example` template selects the hybrid search and local reranking configuration used by the AWS deployment. Both local and Docker setup use these values:
 
 ```dotenv
 SMARTDESK_RETRIEVAL_MODE=hybrid

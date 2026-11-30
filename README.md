@@ -94,8 +94,6 @@ SmartDesk's architecture has six main parts:
 
 Before employees ask questions, a separate **ingestion process** reads the company documents, splits them into meaningful passages, generates embeddings, and builds the search index.
 
-See the [architecture documentation](docs/architecture/smartdesk-architecture.md) and [architecture decisions](docs/adr).
-
 ![SmartDesk components and data flow](docs/architecture/smartdesk-architecture.png)
 
 </details>
