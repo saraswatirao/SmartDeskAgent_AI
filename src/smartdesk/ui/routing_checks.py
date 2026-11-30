@@ -101,6 +101,7 @@ def routing_checks(owner: str) -> None:
     if not runs:
         st.info("No routing runs yet. Choose a batch, approve the model calls, and press Run.")
         return
+
     def run_label(index):
         created = datetime.fromisoformat(runs[index]["created"])
         if created.tzinfo is None:

@@ -194,9 +194,7 @@ def test_login_screen_wrong_password_success_and_signout(
     next(b for b in at.button if b.label == "Sign in").click().run()
     assert not at.exception
     assert at.chat_input
-    sidebar_html = "".join(
-        str(getattr(block, "value", "")) for block in at.sidebar.get("html")
-    )
+    sidebar_html = "".join(str(getattr(block, "value", "")) for block in at.sidebar.get("html"))
     assert sidebar_html.count(f">{EMAIL}</p>") == 1
     assert "mailto:" not in sidebar_html
     assert "I can't see personal records" not in sidebar_html

@@ -420,7 +420,6 @@ def test_the_tools_no_longer_hard_code_a_reference_file() -> None:
         assert "reference_file(saved.set_path)" in inspect.getsource(tool.main)
 
 
-
 def test_long_latency_uses_seconds_within_langsmith_numeric_limit():
     result = bundle(run(latency_ms=122049.5))
     feedback = {f["key"]: f["score"] for f in result.experiments[0]["runs"][0]["feedback"]}

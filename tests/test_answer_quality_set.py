@@ -1,4 +1,4 @@
-﻿"""The single 60-question development set has pinned, source-backed references."""
+"""The single 60-question development set has pinned, source-backed references."""
 
 from pathlib import Path
 
