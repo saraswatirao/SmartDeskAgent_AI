@@ -137,16 +137,16 @@ SmartDeskAgent_AI/
 <a id="submission-demo-the-three-core-flows"></a>
 
 <details open>
-<summary><strong>Submission demo: the three core flows</strong></summary>
+<summary><strong>Demo</strong></summary>
 
-Record a 3–5-minute video or annotated screenshots using OpenAI-backed answering and **live Jira**. Before recording, finish the setup, create a login account, and verify the Jira connection. The signed-in employee email supplies the ticket contact; the Jira service-account email authenticates the integration.
+[**Watch the SmartDesk AI demo**](https://drive.google.com/file/d/1v93po0VHoQNlTaHnyC5Fw7Pi2DZC7Scs/view?usp=sharing)
 
-1. **Grounded answer:** ask "How do I reset my password" Show the answer, citation, and supporting document. Ask a follow-up to demonstrate retained context.
-2. **Confirmed ticket creation:** describe a specific unresolved issue such as "My external monitor keeps flickering." Show the response or support offer, review/edit the draft, explicitly confirm, and show the returned Jira ID/link and the issue in Jira. Do not assume the model will use identical wording on every run.
-3. **Ticket status:** open **My tickets** or ask for ticket status. Show a fresh lookup and one ticket's status/update. Use an account with multiple tickets to demonstrate selection; use a separate administrator-created account with no tickets to demonstrate the empty state.
+The walkthrough demonstrates:
 
-Use test accounts and a project where creating demo issues is authorized. Keep credentials out of the recording. Mock ticketing is useful for rehearsals, but it does not demonstrate live external API integration. The older [mock rehearsal guide](docs/demo-guide.md) describes a previous UI and is not the current submission script.
+1. **Answers with sources:** company-policy guidance, the supporting document, and a follow-up using conversation context.
+2. **Confirmed ticket creation:** a support offer, draft review, employee confirmation, and the created issue in live Jira.
+3. **Ticket tracking:** a Jira status change and the updated status in SmartDesk.
 
-The required repository artifacts are source code, the KB documents, `.env.example`, `uv.lock`, setup instructions, and the architecture diagram. Add the video link or annotated screenshots to the submission when recorded. This README does not claim that a full live rubric audit or submission recording has been completed.
+It also introduces saved conversations, Discover SmartDesk, LangSmith traces, and saved evaluation results.
 
 </details>
