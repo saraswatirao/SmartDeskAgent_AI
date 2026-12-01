@@ -61,6 +61,7 @@ htmlcov/
 # Tooling, OS and editor noise
 # ---------------------------------------------------------------
 tmp/
+.scratch/smartdesk-ai/
 .scratch/**/tmp/
 .claude/settings.local.json
 .vscode/
